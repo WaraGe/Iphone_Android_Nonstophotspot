@@ -2,7 +2,7 @@ name: Publish PadLink v0.1
 on:
   push:
     branches: [main]
-    paths: ['downloads/PadLink-0.1.apk']
+    paths: ['.github/workflows/publish.yml']
 permissions:
   contents: write
 jobs:
@@ -18,7 +18,7 @@ jobs:
           set -euo pipefail
           apk=PadLink-0.1.apk
           digest=472e4f4a387602643cfc3fb5e90abdcafea028f02d9b30283d3481a485416745
-          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > "$apk"
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" --jq '.content' | base64 -d > "$apk"
           echo "$digest  $apk" | sha256sum -c -
           gh release create v0.1 "$apk" --target "$GITHUB_SHA" --title 'PadLink v0.1' --notes "아이폰 단축어를 실행하는 Android 블루투스 키보드입니다.
 
