@@ -4,12 +4,12 @@
 
 **오포패드에서 버튼을 눌러 아이폰 핫스팟을 켜고 끄세요.**
 
-![Version](https://img.shields.io/badge/PadLink-v0.4.5-0F766E?style=flat-square)
+![Version](https://img.shields.io/badge/PadLink-v0.1-0F766E?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
 ![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
 
-[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/raw/refs/heads/main/downloads/PadLink-0.4.5.apk)
+[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.1/PadLink-0.1.apk)
 
 [처음 설정하기](#setup) · [단축키](#keys) · [문제 해결](#help) · [직접 빌드](#build)
 
@@ -40,7 +40,7 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 ### 2. 패드를 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 태블릿에 [PadLink-0.4.5.apk](downloads/PadLink-0.4.5.apk)를 설치합니다. GitHub 파일 화면이 열리면 다운로드 아이콘을 누르세요.
+2. 태블릿에 [PadLink-0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.1/PadLink-0.1.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.1)에서도 받을 수 있습니다.
 3. PadLink에서 **키보드 시작 / 목록 갱신**을 누르고 주변 기기 권한을 허용합니다. 필요하면 시작 버튼을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **HID 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -109,8 +109,8 @@ python verify.py
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-0.4.5.apk](downloads/PadLink-0.4.5.apk) |
-| SHA-256 | `7fd5dcb47450d976c568938e2c38653cdacc8b88acb8d87d44257cc996d8a5a6` |
+| APK | [PadLink-0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.1/PadLink-0.1.apk) |
+| SHA-256 | `472e4f4a387602643cfc3fb5e90abdcafea028f02d9b30283d3481a485416745` |
 
 ### 참고 문서
 
