@@ -2,7 +2,7 @@ import zipfile,struct,hashlib,zlib,io
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes,serialization
 from cryptography.hazmat.primitives.asymmetric import padding
-b=open('PadLink-0.4.5.apk','rb').read()
+b=open('PadLink-0.1.apk','rb').read()
 def read(data,p=0,n=4):return int.from_bytes(data[p:p+n],'little')
 def split(d):
  n=read(d);assert len(d)>=n+4;return d[4:n+4],d[n+4:]

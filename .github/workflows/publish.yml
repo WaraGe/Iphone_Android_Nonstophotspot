@@ -1,0 +1,34 @@
+name: Publish PadLink v0.1
+on:
+  push:
+    branches: [main]
+    paths: ['downloads/PadLink-0.1.apk']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK and publish v0.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=PadLink-0.1.apk
+          digest=472e4f4a387602643cfc3fb5e90abdcafea028f02d9b30283d3481a485416745
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > "$apk"
+          echo "$digest  $apk" | sha256sum -c -
+          gh release create v0.1 "$apk" --target "$GITHUB_SHA" --title 'PadLink v0.1' --notes "아이폰 단축어를 실행하는 Android 블루투스 키보드입니다.
+
+          - Android 14 이상, Bluetooth HID 장치 모드 필요
+          - 핫스팟 켬 · 끔, O+ Connect 단축키 및 앱 내 설정 안내
+          - 기존 테스트 버전과 서명 동일 (versionCode 10)
+
+          [설정 가이드](https://github.com/$GH_REPO#setup)
+
+          SHA-256 · $digest" --latest
+          mkdir check
+          gh release download v0.1 -p "$apk" -D check
+          cmp "$apk" "check/$apk"
