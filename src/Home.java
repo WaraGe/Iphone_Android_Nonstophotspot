@@ -17,7 +17,8 @@ import java.util.concurrent.*;
 public final class Home extends Activity implements BluetoothProfile.ServiceListener {
     static final int INK=0xff132f48,MUTED=0xff486079,TEAL=0xff006b62,WHITE=0xffffffff;
     static final String[] TABS={"핫스팟","사용법","업데이트"};
-    LinearLayout body,nav;
+    LinearLayout body;
+    GlassBar nav;
     ScrollView scroll;
     TextView status,banner,versionInfo,action,check;
     Updates updates;
@@ -68,21 +69,30 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         super.onCreate(b);updates=new Updates(this);
         adapter=getSystemService(BluetoothManager.class).getAdapter();
         getWindow().setDecorFitsSystemWindows(false);
-        LinearLayout root=box(false);
+        FrameLayout root=new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xffbcece0,0xffeaf4fa,0xffcedaf7}));
         root.setOnApplyWindowInsetsListener((v,insets)->{
             Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
             v.setPadding(i.left+dp(16),i.top+dp(6),i.right+dp(16),i.bottom+dp(10));return insets;
         });
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        
         scroll=new ScrollView(this);scroll.setVerticalScrollBarEnabled(false);
-        body=box(false);body.setPadding(dp(2),dp(8),dp(2),dp(20));scroll.addView(body);
-        nav=box(true);nav.setPadding(dp(6),dp(6),dp(6),dp(6));
-        nav.setBackground(glass(0xeeffffff,0x99ffffff,28));nav.setElevation(dp(4));
-        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));root.addView(nav,new LinearLayout.LayoutParams(-1,-2));
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{0xffbcece0,0xffeaf4fa,0xffcedaf7}));
+        body=box(false);body.setPadding(dp(2),dp(8),dp(2),dp(126));scroll.addView(body);
+        nav=new GlassBar(this,scroll);
+        root.addView(scroll,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL));
+        FrameLayout.LayoutParams dock=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        dock.bottomMargin=dp(6);root.addView(nav,dock);
+        nav.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            int gap=b-t+dp(32);
+            if(body.getPaddingBottom()!=gap)body.setPadding(dp(2),dp(8),dp(2),gap);
+        });
         root.addOnLayoutChangeListener((v,l,t,r,bt,ol,ot,or,ob)->{
-            int width=Math.min(dp(660),r-l-v.getPaddingLeft()-v.getPaddingRight());
+            int available=r-l-v.getPaddingLeft()-v.getPaddingRight();
             for(View item:new View[]{scroll,nav})if(width>0&&item.getLayoutParams().width!=width){
+                int width=item==nav?Math.min(dp(462),available-dp(12)):Math.min(dp(660),available);
                 ViewGroup.LayoutParams p=item.getLayoutParams();p.width=width;item.setLayoutParams(p);
             }
         });
@@ -95,16 +105,22 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         page=index;nav.removeAllViews();body.removeAllViews();status=null;banner=null;versionInfo=null;
         for(int i=0;i<3;i++){
             final int id=i;
-            TextView tab=button(TABS[i],i==page?WHITE:INK,i==page?INK:0x55ffffff,()->show(id));
-            tab.setSelected(i==page);half(nav,tab,i==0?0:4);
+            int color=i==page?0xff003f46:INK;
+            TextView tab=label(TABS[i],13,color,i==page);
+            GlassBar.Symbol symbol=new GlassBar.Symbol(i,color);
+            symbol.setBounds(0,0,dp(22),dp(22));
+            tab.setCompoundDrawables(null,symbol,null,null);tab.setCompoundDrawablePadding(dp(3));
+            tab.setGravity(Gravity.CENTER);tab.setPadding(0,dp(7),0,dp(7));tab.setMinHeight(dp(56));
+            tab.setSelected(i==page);tab.setFocusable(true);tab.setOnClickListener(v->show(id));half(nav,tab,0);
         }
+        nav.select(index);
         LinearLayout header=box(true);header.setGravity(Gravity.CENTER_VERTICAL);add(body,header,4);
-        half(header,label("PadLink   /   0.3",16,TEAL,true),0);
+        half(header,label("PadLink   /   0.4",16,TEAL,true),0);
         if(page==0)header.addView(button("   사용법  ↗   ",INK,0xceffffff,()->show(1)));
         text(body,new String[]{"아이폰 핫스팟","처음 연결하기","앱 업데이트"}[page],29,INK,true,12);
         if(page!=2){banner=button("새 버전 보기",WHITE,TEAL,()->show(2));add(body,banner,10);}
         if(page==0)controls();else if(page==1)guide();else updatePanel();
-        updateStatus();scroll.scrollTo(0,0);
+        updateStatus();scroll.scrollTo(0,0);nav.post(nav::invalidate);
     }
     void controls(){
         LinearLayout c=card();
@@ -132,17 +148,29 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         step("05    인터넷 연결하기","아이폰 잠금을 풀고 먼저 시험하세요. 켜기를 누른 뒤 패드 Wi-Fi 목록에서 아이폰을 선택하세요. 앱을 벗어나면 키보드 연결이 해제될 수 있습니다.");
         add(body,button("핫스팟으로 돌아가기",WHITE,TEAL,()->show(0)),16);
     }
+    void github(String path){
+        try{
+            startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/"+path)));
+        }catch(ActivityNotFoundException e){
+            Toast.makeText(this,"링크를 열 수 있는 브라우저가 없습니다.",Toast.LENGTH_LONG).show();
+        }
+    }
     void updatePanel(){
-        LinearLayout c=card();text(c,"설치 버전   0.3",14,TEAL,true,0);
+        LinearLayout c=card();text(c,"설치 버전   0.4",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
         Switch toggle=new Switch(this);toggle.setText("앱을 열 때 자동 확인");toggle.setTextColor(INK);
         toggle.setChecked(updates.auto());toggle.setMinHeight(dp(48));
         toggle.setOnCheckedChangeListener((v,x)->updates.prefs.edit().putBoolean("auto",x).apply());add(c,toggle,12);
+        LinearLayout links=card();
+        text(links,"GitHub",19,INK,true,0);
+        add(links,button("WaraGe  ·  개발자 프로필  ↗",INK,0xffd7f6ef,()->github("WaraGe")),12);
+        add(links,button("PadLink  ·  프로젝트 소개  ↗",INK,0xffe0eff4,()->github(Updates.REPO+"#readme")),8);
         step("설치 안내","새 버전이 있을 때 업데이트 버튼을 누르면 앱 안에서 파일을 받아 검증합니다. 처음에는 PadLink의 ‘이 출처 허용’을 켜고 돌아오세요. 마지막 설치는 안드로이드에서 승인하세요.");
     }
     void updateStatus(){
+        nav.invalidate();
         if(banner!=null){
             banner.setVisibility(updates.available?View.VISIBLE:View.GONE);
             banner.setText("새 버전  "+updates.version+"     업데이트 보기  →");
