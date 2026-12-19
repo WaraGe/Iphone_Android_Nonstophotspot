@@ -1,0 +1,199 @@
+<div align="center">
+
+# PadLink
+
+[![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-34465A?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/English-0F766E?style=for-the-badge)](README.en.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-34465A?style=for-the-badge)](README.zh-CN.md)
+
+**Turn your iPhone’s Personal Hotspot on or off from your OPPO Pad.**
+
+![Version](https://img.shields.io/badge/PadLink-v0.11-0F766E?style=flat-square)
+![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
+![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
+
+[![Download APK](https://img.shields.io/badge/Android_APK-Download-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk)
+
+[Setup](#setup) · [Keyboard shortcuts](#keys) · [Troubleshooting](#help) · [What’s new](#changes) · [Build](#build)
+
+</div>
+
+PadLink turns an Android tablet into a **Bluetooth keyboard**. When you press a button, the tablet sends a key combination. Full Keyboard Access on the iPhone then runs the shortcut you assigned to it. No sound cues, relay server, root access or jailbreak are required.
+
+> [!IMPORTANT]
+> Create the two shortcuts and assign their keys on your iPhone first. PadLink can report that it sent the keys, but it cannot confirm that iOS ran the shortcut. Unlocking the iPhone or joining its Wi-Fi network manually may be necessary.
+
+### Find your way around
+
+The app interface and screenshots are in Korean. The four icons along the bottom appear in this order.
+
+| Tab | What you can do |
+| --- | --- |
+| Hotspot · 핫스팟 | Select an iPhone and send the On or Off command |
+| Guide · 사용법 | Set up iPhone shortcuts and assign keys |
+| Updates · 업데이트 | Check for and install updates, view the developer profile and project page |
+| Settings · 설정 | Change the theme, font or icon and check connections |
+
+| Hotspot | Connection status · Light | Settings · Dark |
+| --- | --- | --- |
+| ![Hotspot controls](docs/home.jpg) | ![Connection status](docs/connection.jpg) | ![Dark mode](docs/dark.jpg) |
+
+Tap an icon or swipe across the bar to switch tabs. Press and hold an icon to see its label. A red dot on Updates means a new version is available. The tab also links to [WaraGe](https://github.com/WaraGe) and the [project overview](README.en.md).
+
+**Settings → Icon (아이콘)** lets you change the home screen icon. A check mark identifies the current choice. Pick **Blue Wave (블루 웨이브)** to restore the default.
+
+| Choose an icon | Confirmation |
+| --- | --- |
+| ![Icon picker](docs/icon-picker.jpg) | ![Icon changed](docs/icon-done.jpg) |
+
+**Settings → Dark mode (다크 모드)** defaults to Auto (자동), which follows the system theme. On (켜기) and Off (끄기) override the system setting and persist across launches.
+
+**Settings → Font (글꼴)** lets you preview and apply a TTF or OTF file up to 32 MB. The font stays in PadLink. You can restore the system font at any time. You may need to reconnect the keyboard after leaving the app to select a file.
+
+When an update appears, choose **Update (업데이트)** or **Later (나중에)**. PadLink shows the prompt once per version while the app process is running.
+
+### Remember an iPhone
+
+Select the iPhone on the Hotspot tab once, including after upgrading from v0.7. After the first successful keyboard connection, PadLink saves the device’s Bluetooth address and name locally.
+
+- **On / Off** in the app or widget reconnects to the saved iPhone and sends the requested combination once. Opening PadLink alone sends no keys.
+- **Connect now (바로 연결)** connects the keyboard without sending a command. Select the phone again if it is missing from the paired devices list.
+- **Settings → Connection status (연결 확인) → Change device (기기 변경)** lets you choose another phone. **Forget (기억 지우기)** clears the saved phone and ends the keyboard session. Bluetooth pairing and the saved Wi-Fi network remain intact.
+
+Look for **단축키 전송 준비 완료** (Ready to send) under Connection status. The keyboard connection is independent of O+ Connect notifications. Switching between PadLink tabs keeps the session open.
+
+<a id="setup"></a>
+
+## First-time setup
+
+| Item | Requirements |
+| --- | --- |
+| Tablet | Android 14 or later with Bluetooth HID device mode |
+| iPhone | A plan that supports Personal Hotspot, the Shortcuts app and Full Keyboard Access |
+| Target devices | OPPO Pad Mini and iPhone 16 Pro. Compatibility with other models may vary. |
+
+### 1. Create two shortcuts on your iPhone
+
+1. In **Shortcuts**, tap **+** and search for **Set Personal Hotspot**.
+2. Set the action to **On** and name it **Hotspot On**.
+3. Repeat with **Off** and name it **Hotspot Off**.
+4. Run each shortcut manually. Check that **Allow Others to Join** changes in your iPhone’s Personal Hotspot settings.
+
+### 2. Connect your tablet as a keyboard
+
+1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
+2. Install [PadLink-0.11.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk) on your tablet. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.11).
+3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
+4. Choose your iPhone and keep PadLink open until **키보드 연결됨** (Keyboard connected) appears.
+
+<a id="keys"></a>
+
+### 3. Assign keyboard shortcuts on your iPhone
+
+Open **Settings → Accessibility → Keyboards & Typing → Full Keyboard Access** and turn it on. Go to **Commands → Shortcuts** and select the shortcut you created. While the iPhone waits for key input, press the corresponding PadLink button and tap **Done** on the iPhone.
+
+| PadLink button | Keys sent | iPhone shortcut |
+| --- | --- | --- |
+| On · 켜기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | Hotspot On |
+| Off · 끄기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> | Hotspot Off |
+
+If you used F8, reassign only Hotspot On to Ctrl + Shift + 1. Existing assignments for 1 and 2 still work.
+
+### 4. Use the widget and Quick Settings tile
+
+In **Settings → Dark mode → Quick launch (빠른 실행)**, add the widget and Quick Settings tile. If no prompt appears, look for PadLink in the launcher’s widget picker or the Control Center editor.
+
+After connecting the iPhone as a keyboard host once, you can send commands without opening PadLink.
+
+- **Widget** — Tap On or Off. If an older widget still opens PadLink, remove it and add it again.
+- **Quick Settings tile** — The first tap requests On. Later taps alternate based on the last command sent successfully. If you changed the hotspot directly on the iPhone, use the widget to send a specific command.
+- **Highlighted controls** indicate that PadLink is sending a command or waiting for Wi-Fi. They do not confirm the iPhone’s hotspot state.
+- **Wi-Fi wait** lasts up to 90 seconds after sending On. Both highlights clear when the tablet joins the saved network. Tap Off or the tile to request Off while waiting.
+- **Permissions** — Turn on Bluetooth and grant Nearby devices access. To check Wi-Fi, enable Location and grant precise location access. Without a saved network or access to its name, PadLink can only report the send result. Some devices restrict background keyboard registration.
+
+### Save the hotspot network and disconnect the keyboard automatically
+
+Go to **Settings → Connection status → Choose Wi-Fi (Wi-Fi 선택)**. Join your iPhone’s hotspot, entering its password on the first connection. Tap **Save current Wi-Fi (현재 Wi-Fi 등록)** and confirm the name. PadLink does not store the password. Once saved, the Wi-Fi picker is also available on the Hotspot tab.
+
+With automatic disconnect enabled, the app ends its keyboard session when the network name matches and the tablet has an IPv4 address. Choose a unique name because networks with the same name cannot be distinguished. If already connected to the hotspot, reconnect the keyboard to send Off. Leaving the app can end a manual keyboard session. Quick launch releases its keyboard registration when the request finishes.
+
+## In-app updates
+
+If upgrading from v0.2, open the latest APK in Downloads or use the download button above. A matching signature allows an in-place upgrade.
+
+Since v0.3, PadLink checks [version information](update.json) on launch. Disable automatic checks on the Updates tab if preferred. Bluetooth commands work offline.
+
+1. Tap the new version banner or **Updates → Install update (업데이트 설치)**. You can follow download progress in the app.
+2. PadLink checks the SHA-256 digest, package name, version and signing certificate. It keeps the APK in its private cache.
+3. On the first install, enable **Allow from this source** for PadLink in Android settings, then return and approve installation. If you cancel, tap **Continue installation (설치 계속하기)** to retry.
+
+<a id="changes"></a>
+
+## What’s new · v0.1–v0.11
+
+- **Icons** — Ten color-based names appear in the picker and confirmation dialog. Blue Wave is the default. The launcher may take a moment to refresh.
+- **Dialogs** — Rounded cards and pill buttons follow the app theme and font. The update prompt compares the installed and available versions.
+- **Hotspot commands** — Ctrl + Shift + 1 and 2 replace the separate F8 and O+ Connect buttons.
+- **Reconnection** — PadLink remembers the last successfully connected iPhone. Change or forget it without removing Bluetooth pairing.
+- **Automatic disconnect** — End the keyboard session when the tablet joins the saved hotspot network.
+- **Diagnostics** — Check permissions, Bluetooth, pairing, the selected phone and keyboard registration. Improved timeout messages and background key transmission keep the interface responsive.
+- **Quick launch** — Send commands from the widget or tile and track the wait for Wi-Fi on both.
+- **Navigation** — A floating bar with blur and refraction supports taps, swipes and long-press labels. The main screen has fewer headings and duplicate buttons.
+- **Appearance** — Choose light, dark or system mode. Preview custom fonts and restore the default.
+- **Help** — Follow the in-app setup guide or open the developer profile and project page.
+- **Updates** — A red dot and a dialog announce updates. PadLink verifies the APK before opening Android’s installer. Automatic checks are optional.
+
+<a id="help"></a>
+
+## Troubleshooting
+
+<details>
+<summary><strong>The keys register, but the hotspot does not change.</strong></summary>
+
+Unlock the iPhone and try from its Home Screen. Check that Full Keyboard Access is on and the assigned key matches the button. If running the shortcut manually fails too, check Personal Hotspot settings first.
+
+</details>
+
+<details>
+<summary><strong>A blue outline appears or the iPhone keyboard disappears.</strong></summary>
+
+The outline indicates Full Keyboard Access focus. Shorten the auto-hide delay under Appearance. Tap **Disconnect keyboard (키보드 종료)** in PadLink to use the onscreen keyboard again.
+
+</details>
+
+<details>
+<summary><strong>The tablet cannot find the iPhone or keeps disconnecting.</strong></summary>
+
+Check Nearby devices permission and Bluetooth pairing. If switching apps ended the session, return to PadLink and tap Connect now or Select iPhone. Other virtual keyboard apps or a physical keyboard connected to the tablet may interfere.
+
+</details>
+
+<a id="build"></a>
+
+## Build from source
+
+Install JDK 17, Android SDK Platform 35, Build Tools 35.0.0 and zip. Set ANDROID_HOME and run these commands in Bash.
+
+```bash
+bash build.sh
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks /path/to/your.jks --out local.apk unsigned.apk
+```
+
+An APK signed with a different key cannot replace the official build in place. The repository excludes the private signing key.
+
+### Publishing a release
+
+- Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
+- Sign the APK with the existing key. Publish PadLink-0.11.apk under v0.11, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English and Simplified Chinese.
+- Verify the published file before updating update.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
+
+### Verify the download
+
+| Field | Value |
+| --- | --- |
+| Package | `com.ukbuild.padlink` |
+| APK | [PadLink-0.11.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk) |
+| SHA-256 | `370c2e22c60dff5a4bf8d5dc2dd6e4a4b6b8c3344a32f536987deaab70cbab7e` |
+
+### References
+
+[Apple Full Keyboard Access](https://support.apple.com/en-us/guide/iphone/ipha4375873f/ios) · [Android BluetoothHidDevice](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice)

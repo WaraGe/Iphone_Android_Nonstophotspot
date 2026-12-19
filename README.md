@@ -2,6 +2,8 @@
 
 # PadLink
 
+[![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-0F766E?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/English-34465A?style=for-the-badge)](README.en.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-34465A?style=for-the-badge)](README.zh-CN.md)
+
 **오포패드에서 버튼을 눌러 아이폰 핫스팟을 켜고 끄세요.**
 
 ![Version](https://img.shields.io/badge/PadLink-v0.11-0F766E?style=flat-square)
@@ -177,6 +179,8 @@ bash build.sh
 소스에서 직접 서명한 버전과 공식 릴리즈의 서명이 다르면 서로 덮어 설치할 수 없습니다. 배포용 개인 키는 저장소에 포함하지 않습니다.
 
 ### 릴리즈 관리
+
+- 매 릴리즈에 [변경 내역 템플릿](.github/RELEASE_TEMPLATE.md)을 사용해 한국어, 영어, 중국어 간체로 같은 변경 사항과 주의점을 작성합니다. README 세 언어의 다운로드 링크와 검증 정보도 함께 갱신합니다.
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
 - 기존 인증서로 서명한 파일을 GitHub 정식 릴리즈에 올립니다. 예를 들어 태그가 v0.11라면 파일명은 PadLink-0.11.apk입니다.
