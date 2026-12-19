@@ -140,6 +140,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     public void onConfigurationChanged(android.content.res.Configuration config){
         super.onConfigurationChanged(config);
+        if(prompt!=null)prompt.fit();
         if(mode()==0&&dark!=systemDark())applyTheme(true);
     }
     void applyTheme(boolean animate){
@@ -161,16 +162,80 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     String previewName;
     boolean loadingFont,resumed;
     static String prompted;
-    AlertDialog prompt;
+    Sheet prompt;
+    final class Sheet extends Dialog {
+        final LinearLayout content=box(false);
+        final ScrollView viewport=new ScrollView(Home.this);
+        Sheet(int icon,String title,String subtitle){
+            super(Home.this,android.R.style.Theme_Material_Dialog_NoActionBar);
+            requestWindowFeature(Window.FEATURE_NO_TITLE);
+            setTitle(title);
+            Window w=getWindow();
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            w.setDimAmount(.38f);
+            w.setElevation(dp(16));
+            setCanceledOnTouchOutside(true);
+            viewport.setVerticalScrollBarEnabled(false);
+            viewport.setBackground(dark?glass(0xff282e32,0xff1e2228,32):glass(0xfff7fffd,WHITE,32));
+            viewport.setClipToOutline(true);
+            viewport.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            content.setPadding(dp(24),dp(26),dp(24),dp(22));
+            viewport.addView(content);
+            setContentView(viewport);
+            ImageView mark=new ImageView(Home.this);
+            mark.setImageDrawable(new GlassBar.Symbol(icon,TEAL));
+            mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            mark.setPadding(dp(13),dp(13),dp(13),dp(13));
+            mark.setBackground(dark?glass(0xff234744,0xff243938,28):glass(0xffccf6eb,0xffe4f7f5,28));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(54),dp(54));
+            lp.gravity=Gravity.CENTER_HORIZONTAL;content.addView(mark,lp);
+            text(content,title,22,INK,true,14).setGravity(Gravity.CENTER);
+            if(subtitle!=null)text(content,subtitle,15,MUTED,false,8).setGravity(Gravity.CENTER);
+            setOnDismissListener(d->{if(prompt==this){prompt=null;body.post(Home.this::promptUpdate);}});
+        }
+        TextView pill(String title,boolean primary,Runnable click){
+            TextView t=button(title,primary?(dark?0xff102920:WHITE):INK,0xffeff3f5,click);
+            int start=primary?(dark?0xff91edd4:0xff00766a):(dark?0xff393f47:0xffedf0f3);
+            int end=primary?(dark?0xff6dd9c5:0xff00685e):(dark?0xff363a42:0xffe8edf1);
+            t.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x27808080),glass(start,end,100),null));
+            t.setMinHeight(dp(52));
+            return t;
+        }
+        void actions(String no,String yes,Runnable run){
+            TextView left=pill(no,false,this::cancel);
+            if(yes==null){add(content,left,18);return;}
+            TextView right=pill(yes,true,()->{dismiss();run.run();});
+            if(getResources().getConfiguration().fontScale>1.4f||getResources().getConfiguration().screenWidthDp<340){
+                add(content,right,22);add(content,left,8);
+            }else{
+                LinearLayout row=box(true);add(content,row,22);
+                half(row,left,0);half(row,right,10);
+            }
+        }
+        void fit(){
+            int width=Home.this.getWindowManager().getCurrentWindowMetrics().getBounds().width();
+            getWindow().setLayout(Math.min(dp(392),width-dp(36)),ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        void open(){
+            if(prompt!=null)prompt.cancel();
+            prompt=this;show();fit();
+        }
+    }
     void promptUpdate(){
-        if((queuedKey!=0&&SystemClock.elapsedRealtime()<expires)||!resumed||isFinishing()||isDestroyed()||!updates.available||updates.running||
+        if(prompt!=null||(queuedKey!=0&&SystemClock.elapsedRealtime()<expires)||!resumed||isFinishing()||isDestroyed()||!updates.available||updates.running||
            updates.waiting||updates.version==null||updates.version.equals(prompted))return;
         prompted=updates.version;
-        prompt=new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert)
-            .setTitle("새 업데이트가 있어요")
-            .setMessage("PadLink  0.8  →  "+updates.version+"\n\n앱에서 업데이트 파일을 확인한 뒤 설치 화면을 엽니다.")
-            .setNegativeButton("나중에",null)
-            .setPositiveButton("지금 업데이트",(d,i)->{show(2);updates.download();}).show();
+        Sheet sheet=new Sheet(2,"새 업데이트가 있어요",null);
+        TextView version=label("PadLink  0.9   →   "+updates.version,14,TEAL,true);
+        version.setGravity(Gravity.CENTER);
+        version.setPadding(dp(14),dp(6),dp(14),dp(6));
+        version.setBackground(dark?glass(0xff233c39,0xff233c39,40):glass(0xffe4f6f1,0xffe4f6f1,40));
+        LinearLayout.LayoutParams chip=new LinearLayout.LayoutParams(-2,-2);
+        chip.topMargin=dp(10);chip.gravity=Gravity.CENTER_HORIZONTAL;
+        sheet.content.addView(version,chip);
+        text(sheet.content,"파일을 내려받아 확인한 뒤\nAndroid 설치 화면을 열어요.",15,MUTED,false,14).setGravity(Gravity.CENTER);
+        sheet.actions("나중에","업데이트",()->{show(2);updates.download();});
+        sheet.open();
     }
     File installedFont(){return new File(getFilesDir(),"user.font");}
     Typeface loadFont(File file)throws IOException{
@@ -431,13 +496,13 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(!wifiAccess()){toast("태블릿 위치 기능을 켜고 다시 시도하세요.");return;}
         String name=currentWifi();
         if(name.isEmpty()){toast("먼저 아이폰 핫스팟에 연결한 다음 다시 등록하세요.");return;}
-        new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert)
-            .setTitle("이 Wi-Fi를 등록할까요?")
-            .setMessage(name+"\n\n이 이름의 Wi-Fi에 연결되면 PadLink 키보드를 종료합니다. 아이폰 핫스팟인지 확인하세요.")
-            .setNegativeButton("취소",null).setPositiveButton("등록",(d,i)->{
-                updates.prefs.edit().putString("hotspot",name).putBoolean("closeOnWifi",true).apply();
-                show(3);watching=linked;checkWifi();
-            }).show();
+        Sheet sheet=new Sheet(0,"이 Wi-Fi를 등록할까요?",name);
+        text(sheet.content,"아이폰 핫스팟 이름을 확인하세요. 이 이름의 Wi-Fi에 연결되면 PadLink 키보드를 종료합니다.",15,MUTED,false,14).setGravity(Gravity.CENTER);
+        sheet.actions("취소","등록",()->{
+            updates.prefs.edit().putString("hotspot",name).putBoolean("closeOnWifi",true).apply();
+            show(3);watching=linked;checkWifi();
+        });
+        sheet.open();
     }
     void wifiPanel(){
         LinearLayout c=card();
@@ -561,7 +626,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"설치 버전   0.8",14,TEAL,true,0);
+        LinearLayout c=card();text(c,"설치 버전   0.9",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
@@ -624,9 +689,15 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             BluetoothDevice d=devices.get(i);
             names[i]=d.getName()==null?d.getAddress():d.getName();
         }
-        new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert).setTitle(queuedKey==0?"아이폰 선택":queuedKey==30?"선택 후 핫스팟 켜기":"선택 후 핫스팟 끄기").setItems(names,(dialog,i)->{
-            connectDevice(devices.get(i));
-        }).setNegativeButton("취소",(d,w)->queuedKey=0).setOnCancelListener(d->queuedKey=0).show();
+        Sheet sheet=new Sheet(3,queuedKey==0?"아이폰 선택":queuedKey==30?"선택 후 핫스팟 켜기":"선택 후 핫스팟 끄기","페어링된 기기에서 아이폰을 선택하세요.");
+        for(int i=0;i<names.length;i++){
+            final BluetoothDevice device=devices.get(i);
+            add(sheet.content,sheet.pill(names[i],device.getAddress().equals(savedAddress()),()->{
+                sheet.dismiss();connectDevice(device);
+            }),i==0?18:8);
+        }
+        sheet.setOnCancelListener(d->queuedKey=0);
+        sheet.actions("취소",null,null);sheet.open();
     }
     static final byte[] DESCRIPTOR={5,1,9,6,(byte)161,1,(byte)133,1,5,7,25,(byte)224,41,(byte)231,21,0,37,1,117,1,(byte)149,8,(byte)129,2,(byte)149,1,117,8,(byte)129,1,(byte)149,6,117,8,21,0,37,101,5,7,25,0,41,101,(byte)129,0,(byte)192};
     public void onServiceConnected(int id,BluetoothProfile profile){
