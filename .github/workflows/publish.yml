@@ -1,0 +1,40 @@
+name: Publish PadLink v0.7
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK and publish v0.7
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=PadLink-0.7.apk
+          digest=40f8013aa531ed43032cd5aa357147b369de4765fa64058d9f3bf67898146564
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" --jq '.content' | base64 -d > "$apk"
+          echo "$digest  $apk" | sha256sum -c -
+          gh release create v0.7 "$apk" --target "$GITHUB_SHA" --title 'PadLink v0.7' --notes "아이폰 단축어를 실행하는 Android 블루투스 키보드입니다.
+
+          - Android 14 이상, Bluetooth HID 장치 모드 필요
+          - 하단바를 아이콘 네 개와 반투명 선택 표시로 간결하게 바꿨습니다.
+          - 아이콘을 누르거나 좌우로 밀어 이동하세요. 길게 누르면 메뉴 이름이 표시됩니다.
+          - 새 버전이 있을 때 업데이트 아이콘에 빨간 점이 표시됩니다.
+          - 메인 제목과 버전 표시를 덜어내고 단축키 버튼 크기는 유지했습니다.
+          - 설정에서 TTF·OTF 글꼴을 미리 보고 적용할 수 있습니다.
+          - 업데이트 팝업에서 지금 설치하거나 나중에 받도록 선택할 수 있습니다.
+          - 설정 → 다크 모드 → 빠른 실행에서 제어센터 타일과 홈 화면 위젯을 추가할 수 있습니다.
+          - 설정 → 연결 확인에서 아이폰 Wi-Fi를 등록하면 연결 시 PadLink 키보드가 종료됩니다.
+
+          [설정 가이드](https://github.com/$GH_REPO#setup)
+
+          SHA-256 · $digest" --latest
+          mkdir check
+          gh release download v0.7 -p "$apk" -D check
+          cmp "$apk" "check/$apk"
