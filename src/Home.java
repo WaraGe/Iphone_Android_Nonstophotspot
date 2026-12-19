@@ -95,7 +95,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         root.addOnLayoutChangeListener((v,l,t,r,bt,ol,ot,or,ob)->{
             int available=r-l-v.getPaddingLeft()-v.getPaddingRight();
             for(View item:new View[]{scroll,nav}){
-                int width=item==nav?Math.min(dp(548),available-dp(12)):Math.min(dp(660),available);
+                int width=item==nav?Math.min(dp(352),Math.min(available,Math.max(dp(248),Math.round(available*.59f)))):Math.min(dp(660),available);
                 if(width<=0||item.getLayoutParams().width==width)continue;
                 ViewGroup.LayoutParams p=item.getLayoutParams();p.width=width;item.setLayoutParams(p);
             }
@@ -109,17 +109,20 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         body.removeCallbacks(refresh);page=index;nav.removeAllViews();body.removeAllViews();status=null;banner=null;versionInfo=null;
         for(int i=0;i<TABS.length;i++){
             final int id=i;
-            int color=i==page?INK:MUTED;
-            TextView tab=label(TABS[i],12,color,i==page);
-            GlassBar.Symbol symbol=new GlassBar.Symbol(new int[]{0,1,2,4}[i],color);
-            symbol.setBounds(0,0,dp(22),dp(22));
-            tab.setCompoundDrawables(null,symbol,null,null);tab.setCompoundDrawablePadding(dp(3));
-            tab.setSingleLine();tab.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);tab.setGravity(Gravity.CENTER);tab.setPadding(0,dp(7),0,dp(7));tab.setMinHeight(dp(56));
-            tab.setSelected(i==page);tab.setFocusable(true);tab.setOnClickListener(v->show(id));half(nav,tab,0);
+            int color=dark?(i==page?WHITE:0xffc8c9ce):(i==page?0xff26272b:0xff63656b);
+            ImageButton tab=new ImageButton(this);
+            tab.setBackground(null);
+            tab.setImageDrawable(new GlassBar.Symbol(new int[]{0,1,2,4}[i],color));
+            tab.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            tab.setPadding(0,dp(14),0,dp(14));
+            tab.setContentDescription(TABS[i]);tab.setTooltipText(TABS[i]);
+            tab.setSelected(i==page);tab.setFocusable(true);
+            tab.setOnClickListener(v->{if(id!=page)show(id);else scroll.smoothScrollTo(0,0);});
+            nav.addView(tab,new LinearLayout.LayoutParams(0,dp(48),1));
         }
         nav.select(index);
         LinearLayout header=box(true);header.setGravity(Gravity.CENTER_VERTICAL);add(body,header,4);
-        half(header,label("PadLink   /   0.6",16,TEAL,true),0);
+        half(header,label("PadLink   /   0.7",16,TEAL,true),0);
 
         text(body,new String[]{"아이폰 핫스팟","처음 연결하기","앱 업데이트","설정"}[page],29,INK,true,12);
         if(page!=2){banner=button("새 버전 보기",WHITE,TEAL,()->show(2));add(body,banner,10);}
@@ -269,7 +272,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"설치 버전   0.6",14,TEAL,true,0);
+        LinearLayout c=card();text(c,"설치 버전   0.7",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
@@ -283,7 +286,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         step("설치 안내","새 버전이 있을 때 업데이트 버튼을 누르면 앱 안에서 파일을 받아 검증합니다. 처음에는 PadLink의 ‘이 출처 허용’을 켜고 돌아오세요. 마지막 설치는 안드로이드에서 승인하세요.");
     }
     void updateStatus(){
-        nav.invalidate();
+        nav.badge=updates.available;nav.invalidate();
         if(banner!=null){
             banner.setVisibility(updates.available?View.VISIBLE:View.GONE);
             banner.setText("새 버전  "+updates.version+"     업데이트 보기  →");
