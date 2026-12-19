@@ -55,7 +55,7 @@ jobs:
           grep -F PadWidget /tmp/padpkg
           grep -F .Quick /tmp/padpkg
           adb shell dumpsys appwidget | grep -F PadWidget || adb shell dumpsys appwidget | head -60
-          adb shell am start -W -n com.ukbuild.padlink/.Home
+          adb shell am start -W -n com.ukbuild.padlink/.Launcher1
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
           sleep 8
@@ -77,7 +77,7 @@ jobs:
                   print('Waiting for navigation',list(labels),flush=True)
                   if page=='핫스팟 단축키':
                       adb('wm','dismiss-keyguard')
-                      adb('am','start','-W','-n','com.ukbuild.padlink/.Home')
+                      adb('am','start','-W','-n','com.ukbuild.padlink/.Launcher1')
                   time.sleep(2)
               assert list(icons)==['핫스팟','사용법','업데이트','설정'],list(icons)
               assert all(not n.get('text') for n in icons.values())
