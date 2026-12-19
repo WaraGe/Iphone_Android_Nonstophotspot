@@ -27,6 +27,8 @@ jobs:
           test -e /dev/kvm || exit 2
           sudo apt-get update -qq && sudo apt-get install -y -qq libpulse0 libxkbcommon-x11-0 libxcb-cursor0 libnss3 libxcomposite1 libxdamage1 libxrandr2 libasound2t64 >/dev/null
           sudo chown "$USER" /dev/kvm
+          curl --max-time 12 -sSL -w ' status=%{http_code}\n' https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update.json | head -c 300 || true
+          dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
           sdkmanager 'system-images;android-35;google_apis;x86_64' 'emulator' >/tmp/sdklog
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
@@ -34,13 +36,16 @@ jobs:
           if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
           ls "$ANDROID_AVD_HOME/pad.avd/config.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds
-          "$ANDROID_HOME/emulator/emulator" -avd pad -memory 2048 -cores 2 -no-snapshot-save -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -dns-server "${dns:-168.63.129.16}" -avd pad -memory 2048 -cores 2 -no-snapshot-save -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
           pid=$!
           trap 'tail -40 /tmp/emu; timeout 5 adb logcat -b crash -d | tail -40; timeout 5 adb emu kill || true' EXIT
           sleep 6; kill -0 $pid
           timeout 90 adb wait-for-device
           for i in {1..60}; do if adb shell getprop sys.boot_completed | grep -q 1; then break; fi; sleep 2; done
           adb shell input keyevent 82
+          adb shell settings put global private_dns_mode off
+          adb shell ping -c 1 -W 2 raw.githubusercontent.com || true
+          adb shell date
           adb install -r downloads/PadLink-0.3.apk
           adb shell am start -W -n com.ukbuild.padlink/.Home
           sleep 5
