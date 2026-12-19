@@ -1,0 +1,36 @@
+name: Publish PadLink v0.10
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK and publish v0.10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=PadLink-0.10.apk
+          digest=a300fa2278d7fbcf17a18b98b4fc3625d481cc254517152f0b92a610dacd752c
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" --jq '.content' | base64 -d > "$apk"
+          echo "$digest  $apk" | sha256sum -c -
+          gh release create v0.10 "$apk" --target "$GITHUB_SHA" --title 'PadLink v0.10' --notes "아이폰 단축어를 실행하는 Android 블루투스 키보드입니다.
+
+          - Android 14 이상, Bluetooth HID 장치 모드 필요
+          - 앱 기본 아이콘을 1번 파란 Wi-Fi로 변경했습니다.
+          - 설정 → 아이콘에서 10가지 디자인을 선택할 수 있습니다.
+          - 현재 선택은 체크 표시로 구분하고 변경 후에는 새 아이콘을 담은 완료 창을 표시합니다.
+          - 런처에 따라 홈 화면의 아이콘 갱신에 시간이 걸릴 수 있습니다.
+
+          [설정 가이드](https://github.com/$GH_REPO#setup)
+
+          SHA-256 · $digest" --latest
+          mkdir check
+          gh release download v0.10 -p "$apk" -D check
+          cmp "$apk" "check/$apk"
