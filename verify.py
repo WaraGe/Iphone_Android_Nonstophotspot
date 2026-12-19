@@ -2,7 +2,7 @@ import zipfile,struct,hashlib,zlib,io
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes,serialization
 from cryptography.hazmat.primitives.asymmetric import padding
-b=open('PadLink-0.1.apk','rb').read()
+b=open('PadLink-0.2.apk','rb').read()
 def read(data,p=0,n=4):return int.from_bytes(data[p:p+n],'little')
 def split(d):
  n=read(d);assert len(d)>=n+4;return d[4:n+4],d[n+4:]
@@ -37,7 +37,7 @@ for j in range(read(d,m)):
   words=struct.unpack_from('<%dH'%size,d,o);p=0;starts=set();targets=[];needed=0;assert regs>=outs and regs>=ins
   while p<size:
    starts.add(p);op=words[p]&255
-   if op in (41,50,51,52,56,57):targets.append(p+((words[p+1]+32768)%65536-32768))
+   if op in (41,50,51,52,53,56,57):targets.append(p+((words[p+1]+32768)%65536-32768))
    if op in (116,117,118,119,120):
     cnt=words[p]>>8
     assert words[p+2]+cnt<=regs
@@ -49,7 +49,7 @@ for j in range(read(d,m)):
     needed=max(needed,cnt)
     assert words[p+1]<read(d,88)
     assert words[p]>>12<=outs
-   p+={22:2,118:3,79:2,216:2,32:2,7:1,35:2,77:2,84:2,91:2,96:2,114:3,116:3,50:2,57:2,12:1,10:1,13:1,14:1,20:3,26:2,28:2,31:2,34:2,41:2,51:2,52:2,56:2,98:2,110:3,111:3,112:3,113:3}[op]
+   p+={22:2,118:3,79:2,216:2,32:2,7:1,35:2,77:2,84:2,91:2,96:2,114:3,116:3,50:2,57:2,12:1,10:1,13:1,14:1,20:3,26:2,28:2,31:2,34:2,41:2,51:2,52:2,53:2,56:2,98:2,110:3,111:3,112:3,113:3}[op]
   assert needed==outs;assert p==size and set(targets)<=starts
   o+=2*size
   if tries:
@@ -70,7 +70,7 @@ ops=next(v[1] for k,v in codes.items() if k[:2]==(H,'onClick'))
 labels=next(v[2] for k,v in codes.items() if k[:2]==(H,'onClick'))
 pc={};off=0
 for x in ops:pc[off]=x;off+=len(x)
-for n in (1,2,3,10):
+for n in (1,2):
  reg=[0]*16;reg[0]=n;reports=[];times=[]
  pos=next(k for k,x in pc.items() if x[0]==0x5423)
  for _ in range(100):
@@ -85,9 +85,6 @@ for n in (1,2,3,10):
   elif t==110 and op[1][1][1]=='sendReport':
    reports.append(bytes(reg[op[2]>>12]))
    if reports[-1]==bytes(8):break
- if n==10:
-  assert reports==[bytes([0,0,65])+bytes(5),bytes(8)] and times==[100]
-  print("F8 ok");continue
  mod=bytes([3])+bytes(7)
  assert reports==([mod,bytes([3,0,n+29])+bytes(5),mod,bytes(8)])
  assert times==[40,85,35]
@@ -115,3 +112,19 @@ if __import__('os').path.exists('PadLink-0.4.apk'):
  assert len(check_prototypes(old))==3
  assert unwrap(certs) in open('PadLink-0.4.apk','rb').read()
  print('Same certificate')
+# Exercise the two numeric version comparisons from the generated updater.
+from build import U,ROOT,REPO
+import json,re,pathlib
+update=json.loads(pathlib.Path('update.json').read_text().splitlines()[0])
+checks=[op for m,code in codes.items() if m[0]==U and m[1]=='run' for op in code[1] if op[0]&255==53]
+def check_version(remote,queued):
+ regs={2:remote,3:11,8:queued}
+ for ins,(_,label) in checks:
+  if regs[(ins>>8)&15]>=regs[ins>>12]:return label
+ return 'download'
+assert check_version(10,0)=='current' and check_version(11,0)=='current'
+assert check_version(12,0)=='download' and check_version(12,12)=='queued'
+assert update=={'versionCode':11,'version':'0.2'}
+assert (ROOT+'/download/v0.2/PadLink-0.2.apk') in pathlib.Path('README.md').read_text()
+assert 'Ctrl + Shift + 3'.encode() not in d and b'O+ Connect' not in d
+print('Version comparisons and release link OK')

@@ -4,12 +4,12 @@
 
 **오포패드에서 버튼을 눌러 아이폰 핫스팟을 켜고 끄세요.**
 
-![Version](https://img.shields.io/badge/PadLink-v0.1-0F766E?style=flat-square)
+![Version](https://img.shields.io/badge/PadLink-v0.2-0F766E?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
 ![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
 
-[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.1/PadLink-0.1.apk)
+[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.2/PadLink-0.2.apk)
 
 [처음 설정하기](#setup) · [단축키](#keys) · [문제 해결](#help) · [직접 빌드](#build)
 
@@ -40,8 +40,8 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 ### 2. 패드를 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 태블릿에 [PadLink-0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.1/PadLink-0.1.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.1)에서도 받을 수 있습니다.
-3. PadLink에서 **키보드 시작 / 목록 갱신**을 누르고 주변 기기 권한을 허용합니다. 필요하면 시작 버튼을 다시 누릅니다.
+2. 태블릿에 [PadLink-0.2.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.2/PadLink-0.2.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.2)에서도 받을 수 있습니다.
+3. PadLink에서 **블루투스 키보드 시작 · 기기 새로고침**을 누르고 주변 기기 권한을 허용합니다. 필요하면 시작 버튼을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **HID 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
 <a id="keys"></a>
@@ -52,16 +52,20 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 
 | PadLink 버튼 | 전송하는 키 | 등록할 단축어 |
 | --- | --- | --- |
-| 핫스팟 켬 | <kbd>F8</kbd> | 핫스팟 켬 |
-| 핫스팟 켬 · 다른 조합 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | F8 대신 선택 가능 |
+| 핫스팟 켜기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | 핫스팟 켬 |
 | 핫스팟 끔 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> | 핫스팟 끔 |
-| O+ Connect | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>3</kbd> | 선택 사항. O+ Connect의 ‘핫스팟 연결’ |
 
-**켬 버튼은 하나만 골라 등록하세요.** O+ Connect 동작은 별도 앱의 기능이며 아이폰의 개인용 핫스팟을 켜는 용도로 확인되지 않았습니다.
+기존에 F8을 사용했다면 아이폰에서 ‘핫스팟 켬’ 명령만 Ctrl + Shift + 1로 다시 등록하세요. 이미 1과 2를 쓰고 있다면 그대로 사용할 수 있습니다.
 
 ### 4. 평소 사용하기
 
 태블릿 빠른 설정에 **PadLink 키보드** 타일을 추가하면 앱을 바로 열 수 있습니다. 키보드를 연결하고 등록한 켬 버튼을 누른 뒤, 태블릿 Wi-Fi 목록에서 아이폰을 선택하세요. 처음 연결할 때는 아이폰의 핫스팟 암호가 필요합니다. 사용을 마치면 **핫스팟 끔 → 키보드 종료** 순서로 누르세요.
+
+## 자동 업데이트
+
+v0.2는 처음 한 번 직접 설치하세요. 이후 앱을 새로 열면 GitHub의 [버전 정보](update.json)를 조회합니다. 새 버전이 있으면 Android 다운로드 관리자에 해당 릴리즈 APK를 버전별로 한 번 요청합니다. 모바일 데이터가 사용될 수 있습니다.
+
+다운로드 알림 또는 다운로드 폴더에서 파일을 열어 설치를 승인하세요. 다운로드가 실패했다면 앱의 **GitHub에서 최신 버전 받기**를 사용하세요. 인터넷이 없어도 블루투스 버튼은 사용할 수 있습니다.
 
 <a id="help"></a>
 
@@ -109,8 +113,8 @@ python verify.py
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.1/PadLink-0.1.apk) |
-| SHA-256 | `472e4f4a387602643cfc3fb5e90abdcafea028f02d9b30283d3481a485416745` |
+| APK | [PadLink-0.2.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.2/PadLink-0.2.apk) |
+| SHA-256 | `e9f3eab5f92b1fe798e4c391ac233c5ce08b822b4594b8be16ceca4724e3f072` |
 
 ### 참고 문서
 
