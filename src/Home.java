@@ -68,7 +68,6 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         super.onCreate(b);updates=new Updates(this);
         adapter=getSystemService(BluetoothManager.class).getAdapter();
         getWindow().setDecorFitsSystemWindows(false);
-        getWindow().getInsetsController().setSystemBarsAppearance(24,24);
         LinearLayout root=box(false);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xffbcece0,0xffeaf4fa,0xffcedaf7}));
         root.setOnApplyWindowInsetsListener((v,insets)->{
@@ -88,6 +87,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             }
         });
         setContentView(root);show(b==null?0:b.getInt("page",0));
+        root.post(()->{ WindowInsetsController bars=root.getWindowInsetsController(); if(bars!=null)bars.setSystemBarsAppearance(24,24); });
         if(updates.auto())updates.check();
     }
     protected void onSaveInstanceState(Bundle out){out.putInt("page",page);super.onSaveInstanceState(out);}
