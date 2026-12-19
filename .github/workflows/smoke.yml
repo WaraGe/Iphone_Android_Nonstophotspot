@@ -7,7 +7,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,7 +20,7 @@ jobs:
           "$tools/aapt" dump badging downloads/PadLink-0.7.apk > /tmp/pkg
           grep "versionCode='16' versionName='0.7'" /tmp/pkg
       - name: Boot Android 35 and exercise navigation
-        timeout-minutes: 7
+        timeout-minutes: 9
         run: |
           set -eu
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
@@ -50,6 +50,10 @@ jobs:
           adb shell wm size 1600x2560
           adb shell wm density 310
           adb install -r downloads/PadLink-0.7.apk
+          adb shell dumpsys package com.ukbuild.padlink > /tmp/padpkg
+          grep -F PadWidget /tmp/padpkg
+          grep -F .Quick /tmp/padpkg
+          adb shell dumpsys appwidget | grep -F PadWidget || adb shell dumpsys appwidget | head -60
           adb shell am start -W -n com.ukbuild.padlink/.Home
           sleep 5
           python - <<'PY'
@@ -66,6 +70,7 @@ jobs:
               labels.update(icons)
               print(list(labels),flush=True)
               assert page in labels
+              if page=="테마 선택": assert "제어센터에 추가" in labels and "홈 화면 위젯 추가" in labels
               assert '아이폰 핫스팟' not in labels and not any(k.startswith('PadLink   /') for k in labels)
               if page=='앱 업데이트':assert any('WaraGe' in k for k in labels)
               assert '연결' not in labels and '화면' not in labels
@@ -94,10 +99,9 @@ jobs:
           print(log[-800:])
           assert 'blur-only fallback' not in log
           PY
-      - name: Test dialog and font preview in isolated fixture
-        run: |
           set -eu
           tools="$ANDROID_HOME/build-tools/35.0.0"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb uninstall com.ukbuild.padlink
           sed -i 's/if(updates.auto())updates.check();/updates.version="0.8";updates.available=true;updateStatus();section=1;show(3);try{previewFile=File.createTempFile("preview",".font",getCacheDir());java.nio.file.Files.copy(java.nio.file.Files.list(new File("\/system\/fonts").toPath()).filter(p->p.toString().endsWith(".ttf")).findFirst().get(),previewFile.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);previewName="Test font";previewFont=loadFont(previewFile);show(3);}catch(Exception e){throw new RuntimeException(e);}/' src/Home.java
           bash build.sh
