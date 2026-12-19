@@ -327,6 +327,83 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     TextView summary,details,advice;
     final Runnable refresh=this::inspect;
+    // Read only the currently associated Wi-Fi network. Never scan or store passwords.
+    boolean wifiAccess(){
+        android.location.LocationManager lm=getSystemService(android.location.LocationManager.class);
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
+                &&lm!=null&&lm.isLocationEnabled();
+    }
+    String savedHotspot(){return updates.prefs.getString("hotspot","");}
+    boolean autoClose(){return updates.prefs.getBoolean("closeOnWifi",false)&&!savedHotspot().isEmpty();}
+    @SuppressWarnings("deprecation")
+    String currentWifi(){
+        try{
+            if(!wifiAccess())return "";
+            android.net.wifi.WifiInfo info=getApplicationContext().getSystemService(android.net.wifi.WifiManager.class).getConnectionInfo();
+            if(info==null||info.getNetworkId()<0||info.getSupplicantState()!=android.net.wifi.SupplicantState.COMPLETED
+                    ||info.getIpAddress()==0)return "";
+            String ssid=info.getSSID();
+            if(ssid==null||ssid.equals(android.net.wifi.WifiManager.UNKNOWN_SSID))return "";
+            if(ssid.length()>1&&ssid.startsWith("\"")&&ssid.endsWith("\""))return ssid.substring(1,ssid.length()-1);
+        }catch(RuntimeException ignored){}
+        return "";
+    }
+    static boolean matches(String saved,String now){
+        return !saved.isEmpty()&&saved.equals(now);
+    }
+    boolean watching;
+    final Runnable wifiCheck=this::checkWifi;
+    void checkWifi(){
+        body.removeCallbacks(wifiCheck);
+        if(!active||!watching||!autoClose()||!linked||!wifiAccess())return;
+        if(!sending&&matches(savedHotspot(),currentWifi())){
+            closeKeys();note("핫스팟 연결됨 · 키보드 종료");
+            if(checking())inspect();
+            return;
+        }
+        body.postDelayed(wifiCheck,1500);
+    }
+    void openWifi(){
+        try{startActivity(new Intent(Settings.Panel.ACTION_WIFI));}
+        catch(ActivityNotFoundException e){startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));}
+    }
+    void selectWifi(){
+        if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION},41);return;
+        }
+        if(!wifiAccess()){toast("태블릿 위치 기능을 켜고 다시 시도하세요.");return;}
+        String name=currentWifi();
+        if(name.isEmpty()){toast("먼저 아이폰 핫스팟에 연결한 다음 다시 등록하세요.");return;}
+        new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert)
+            .setTitle("이 Wi-Fi를 등록할까요?")
+            .setMessage(name+"\n\n이 이름의 Wi-Fi에 연결되면 PadLink 키보드를 종료합니다. 아이폰 핫스팟인지 확인하세요.")
+            .setNegativeButton("취소",null).setPositiveButton("등록",(d,i)->{
+                updates.prefs.edit().putString("hotspot",name).putBoolean("closeOnWifi",true).apply();
+                show(3);watching=linked;checkWifi();
+            }).show();
+    }
+    void wifiPanel(){
+        LinearLayout c=card();
+        text(c,"핫스팟 연결 시 키보드 종료",17,INK,true,0);
+        text(c,"아이폰 핫스팟에 먼저 연결한 뒤 현재 Wi-Fi를 한 번 등록하세요. 이름 확인에 정확한 위치 권한과 위치 기능이 필요합니다.",14,MUTED,false,8);
+        if(!savedHotspot().isEmpty()){
+            Switch sw=new Switch(this);
+            sw.setText(savedHotspot());sw.setTextColor(INK);sw.setMinHeight(dp(48));sw.setChecked(autoClose());
+            sw.setOnCheckedChangeListener((v,on)->{
+                updates.prefs.edit().putBoolean("closeOnWifi",on).apply();
+                watching=on&&linked;
+                if(on&&!wifiAccess())toast("정확한 위치 권한과 위치 기능을 확인하세요.");
+                checkWifi();
+            });add(c,sw,10);
+            if(!wifiAccess())text(c,"Wi-Fi 확인 중지 · 위치 권한과 위치 기능을 확인하세요.",13,MUTED,false,4);
+        }
+        LinearLayout row=box(true);add(c,row,12);
+        half(row,button("Wi-Fi 선택",INK,0xffe8f1f4,this::openWifi),0);
+        half(row,button("현재 Wi-Fi 등록",WHITE,TEAL,this::selectWifi),8);
+        if(!savedHotspot().isEmpty())add(c,button("등록 삭제",INK,0xffe8f1f4,()->{
+            watching=false;updates.prefs.edit().remove("hotspot").remove("closeOnWifi").apply();show(3);
+        }),8);
+    }
     void diagnostics(){
         LinearLayout c=card();
         text(c,"BLUETOOTH   /   연결 상태",12,TEAL,true,0);
@@ -338,6 +415,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         details=text(c,"",15,INK,false,14);
         details.setLineSpacing(dp(8),1);
         add(c,button("블루투스 설정",INK,0xffe2f2f5,()->startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))),16);
+        wifiPanel();
         text(body,"앱을 사용하는 동안 자동으로 확인합니다. 아이폰의 단축어 실행 여부와 핫스팟 상태는 아이폰에서 확인하세요.",14,MUTED,false,16);
         inspect();
     }
@@ -356,7 +434,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             boolean ready=state==BluetoothProfile.STATE_CONNECTED;
             boolean connecting=state==BluetoothProfile.STATE_CONNECTING;
             if(ready)linked=true;
-            summary.setText(ready?"단축키 전송 준비 완료":!permission?"주변 기기 권한 필요":adapter==null?"블루투스 미지원":!enabled?"블루투스 꺼짐":pending?"키보드 준비 중":connecting?"아이폰 연결 중":d==null?"연결 대기 중":"키보드 연결 끊김");
+            summary.setText(ready?"단축키 전송 준비 완료":!permission?"주변 기기 권한 필요":adapter==null?"블루투스 미지원":!enabled?"블루투스 꺼짐":pending?"키보드 준비 중":connecting?"아이폰 연결 중":d==null?(connection.equals("핫스팟 연결됨 · 키보드 종료")?"키보드 자동 종료됨":"연결 대기 중"):"키보드 연결 끊김");
             advice.setText(!permission?"핫스팟 탭에서 ‘아이폰 선택’을 눌러 권한을 허용하세요.":
                 adapter==null?"이 기기는 블루투스를 지원하지 않습니다.":
                 !enabled?"태블릿에서 블루투스를 켜세요.":
@@ -396,7 +474,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         c=card();text(c,"핫스팟 단축키",17,INK,true,0);
         row=box(true);add(c,row,14);
         half(row,shortcut(true),0);half(row,shortcut(false),12);
-        text(c,"전송 후 아이폰에서 핫스팟 상태를 확인하세요.",13,MUTED,false,14).setGravity(Gravity.CENTER);
+        if(autoClose())add(c,button("Wi-Fi 선택",INK,0xffeff3f5,this::openWifi),10);
+        else text(c,"전송 후 아이폰에서 핫스팟 상태를 확인하세요.",13,MUTED,false,14).setGravity(Gravity.CENTER);
     }
     void step(String title,String content){
         LinearLayout c=card();text(c,title,18,TEAL,true,0);text(c,content,15,INK,false,9);
@@ -445,6 +524,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     void note(String s){connection=s;if(status!=null)status.setText(s);if(checking()&&summary!=null)inspect();}
     public void onRequestPermissionsResult(int n,String[] p,int[] result){
         super.onRequestPermissionsResult(n,p,result);
+        if(n==41){
+            if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)selectWifi();
+            else toast("Wi-Fi 이름 확인에는 정확한 위치 권한이 필요합니다.");
+            return;
+        }
         if(n==5 && result.length>0 && result[0]==PackageManager.PERMISSION_GRANTED)startKeys();
         else note("주변 기기 권한을 허용하세요.");
     }
@@ -469,9 +553,12 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
         new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert).setTitle(queuedKey==0?"아이폰 선택":queuedKey==30?"선택 후 핫스팟 켜기":"선택 후 핫스팟 끄기").setItems(names,(dialog,i)->{
             if(hid==null)return;
-            target=devices.get(i);
+            watching=false;target=devices.get(i);
             linked=hid.getConnectionState(target)==BluetoothProfile.STATE_CONNECTED;
             note(linked?"키보드 연결됨":hid.connect(target)?"아이폰 연결 중…":"연결 요청 실패");
+            if(linked&&queuedKey==0){
+                watching=autoClose()&&!matches(savedHotspot(),currentWifi());checkWifi();
+            }
             deliver();
         }).setNegativeButton("취소",(d,w)->queuedKey=0).setOnCancelListener(d->queuedKey=0).show();
     }
@@ -489,6 +576,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             public void onConnectionStateChanged(BluetoothDevice d,int state){
                 if(profile!=hid||!d.equals(target))return;
                 linked=state==BluetoothProfile.STATE_CONNECTED;
+                if(linked)watching=autoClose()&&!matches(savedHotspot(),currentWifi());
+                if(linked&&queuedKey==0)body.post(wifiCheck);
                 if(linked&&queuedKey!=0){deliver();return;}
                 note(linked?"키보드 연결됨":state==BluetoothProfile.STATE_CONNECTING?"연결 중…":"아이폰을 다시 선택하세요.");
             }
@@ -500,7 +589,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         final BluetoothHidDevice h=hid;final BluetoothDevice d=target;
         if(h==null||d==null||!linked){note("아이폰을 먼저 선택하세요.");return;}
         if(sending)return;
-        sending=true;
+        watching=false;sending=true;
         keys.execute(()->{
             boolean ok=false;
             try{
@@ -513,11 +602,18 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             finally{
                 try{ok&=h.sendReport(d,1,new byte[8]);}catch(RuntimeException e){ok=false;}
                 final boolean sent=ok;sending=false;
-                runOnUiThread(()->{if(h==hid&&d.equals(target))note(sent?(key==30?"켜기 단축키 전송됨":"끄기 단축키 전송됨"):"전송 실패 · 다시 연결하세요.");});
+                runOnUiThread(()->{
+                    if(h!=hid||!d.equals(target))return;
+                    note(sent?(key==30?"켜기 단축키 전송됨":"끄기 단축키 전송됨"):"전송 실패 · 다시 연결하세요.");
+                    watching=sent&&key==30;
+                    if(watching&&autoClose()&&!wifiAccess())toast("자동 종료를 위해 위치 권한과 위치 기능을 확인하세요.");
+                    checkWifi();
+                });
             }
         });
     }
     void closeKeys(){
+        watching=false;body.removeCallbacks(wifiCheck);
         BluetoothHidDevice old=hid;hid=null;target=null;pending=registered=linked=false;
         if(old!=null){
             try{old.unregisterApp();}catch(RuntimeException ignored){}
@@ -526,7 +622,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         note("아이폰을 연결하세요");
     }
     protected void onStart(){super.onStart();active=true;if(checking())inspect();if(queuedKey!=0)runWidget();}
-    protected void onResume(){super.onResume();resumed=true;updates.resumed();promptUpdate();}
+    protected void onResume(){super.onResume();resumed=true;checkWifi();updates.resumed();promptUpdate();}
     protected void onPause(){resumed=false;super.onPause();}
     protected void onStop(){active=false;queuedKey=0;body.removeCallbacks(refresh);closeKeys();super.onStop();}
     protected void onDestroy(){if(prompt!=null)prompt.dismiss();if(previewFile!=null)previewFile.delete();keys.shutdown();super.onDestroy();}
