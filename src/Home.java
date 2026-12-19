@@ -121,10 +121,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             nav.addView(tab,new LinearLayout.LayoutParams(0,dp(48),1));
         }
         nav.select(index);
-        LinearLayout header=box(true);header.setGravity(Gravity.CENTER_VERTICAL);add(body,header,4);
-        half(header,label("PadLink   /   0.7",16,TEAL,true),0);
-
-        text(body,new String[]{"아이폰 핫스팟","처음 연결하기","앱 업데이트","설정"}[page],29,INK,true,12);
+        scroll.setFillViewport(page==0);
+        body.setGravity(page==0?Gravity.CENTER_VERTICAL:Gravity.TOP);
+        if(page!=0)text(body,new String[]{"","처음 연결하기","앱 업데이트","설정"}[page],26,INK,true,12);
         if(page!=2){banner=button("새 버전 보기",WHITE,TEAL,()->show(2));add(body,banner,10);}
         if(page==0)controls();else if(page==1)guide();else if(page==2)updatePanel();else settingsPanel();
         updateStatus();scroll.scrollTo(0,0);nav.post(nav::invalidate);
@@ -238,20 +237,31 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             summary.setText("연결 확인 실패");details.setText("블루투스 상태를 읽을 수 없습니다.");advice.setText("권한과 블루투스 설정을 확인하세요.");
         }
     }
+    TextView shortcut(boolean on){
+        return button((on?"켜기":"끄기")+"\nCtrl + Shift + "+(on?"1":"2"),on?WHITE:INK,on?TEAL:0xffe9edf1,()->send(on?30:31));
+    }
     void controls(){
         LinearLayout c=card();
-        text(c,"BLUETOOTH   /   키보드",12,TEAL,true,0);
-        status=text(c,connection,19,INK,true,6);
-        add(c,button("아이폰 선택",WHITE,INK,this::startKeys),16);
-        LinearLayout row=box(true);add(c,row,8);
-        half(row,button("블루투스 설정",INK,0xffe2f2f5,()->startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))),0);
-        half(row,button("키보드 종료",INK,0xffe2f2f5,this::closeKeys),8);
-        c=card();text(c,"HOTSPOT   /   단축키",12,TEAL,true,0);
-        row=box(true);add(c,row,12);
-        half(row,button("켜기\nCtrl + Shift + 1",WHITE,TEAL,()->send(30)),0);
-        half(row,button("끄기\nCtrl + Shift + 2",WHITE,INK,()->send(31)),10);
-        text(c,"단축키 전송 후 아이폰에서 핫스팟 상태를 확인하세요.",14,MUTED,false,14);
-        text(body,"  처음이라면 사용법에서 아이폰 단축키를 먼저 등록하세요.",14,MUTED,false,16);
+        boolean wide=getResources().getConfiguration().screenWidthDp>=500&&getResources().getConfiguration().fontScale<1.6f;
+        LinearLayout top=box(wide);top.setGravity(Gravity.CENTER_VERTICAL);add(c,top,0);
+        LinearLayout info=box(true);info.setGravity(Gravity.CENTER_VERTICAL);
+        if(wide)half(top,info,0);else add(top,info,0);
+        ImageView bt=new ImageView(this);bt.setImageDrawable(new GlassBar.Symbol(3,TEAL));
+        bt.setScaleType(ImageView.ScaleType.FIT_CENTER);bt.setPadding(dp(10),dp(10),dp(10),dp(10));
+        bt.setBackground(dark?glass(0xff183933,0xff22302f,22):glass(0xffd9f5ec,0xffe7f6f5,22));
+        info.addView(bt,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        LinearLayout copy=box(false);half(info,copy,12);
+        text(copy,"블루투스 키보드",13,MUTED,false,0);
+        status=text(copy,connection,18,INK,true,3);
+        TextView choose=button("아이폰 선택",WHITE,INK,this::startKeys);
+        if(wide){choose.setMinWidth(dp(130));top.addView(choose);}else add(top,choose,14);
+        LinearLayout row=box(true);add(c,row,18);
+        half(row,button("블루투스 설정",INK,0xffeff3f5,()->startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))),0);
+        half(row,button("키보드 종료",INK,0xffeff3f5,this::closeKeys),10);
+        c=card();text(c,"핫스팟 단축키",17,INK,true,0);
+        row=box(true);add(c,row,14);
+        half(row,shortcut(true),0);half(row,shortcut(false),12);
+        text(c,"전송 후 아이폰에서 핫스팟 상태를 확인하세요.",13,MUTED,false,14).setGravity(Gravity.CENTER);
     }
     void step(String title,String content){
         LinearLayout c=card();text(c,title,18,TEAL,true,0);text(c,content,15,INK,false,9);
