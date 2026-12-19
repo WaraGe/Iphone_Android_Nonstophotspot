@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ukbuild.padlink" android:versionCode="19" android:versionName="0.10">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ukbuild.padlink" android:versionCode="20" android:versionName="0.11">
   <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
@@ -6,6 +6,9 @@
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
   <application android:icon="@mipmap/link1" android:label="PadLink" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
     <activity android:name=".Home" android:exported="true" android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize">
     </activity>
@@ -70,9 +73,9 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity-alias>
-    <activity-alias android:name=".WidgetAction" android:targetActivity=".Home" android:exported="false"/>
+    <service android:name=".HotspotService" android:exported="false" android:foregroundServiceType="connectedDevice|location"/>
     <receiver android:name=".PadWidget" android:label="PadLink" android:exported="false">
-      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/pad_widget"/>
     </receiver>
     <service android:name=".Quick" android:icon="@drawable/tile" android:label="PadLink" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true">

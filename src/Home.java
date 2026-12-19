@@ -104,7 +104,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         });
         setContentView(root);page=b==null?0:b.getInt("page",0);section=b==null?0:b.getInt("section");applyTheme(false);
         root.post(()->{ WindowInsetsController bars=root.getWindowInsetsController(); if(bars!=null)bars.setSystemBarsAppearance(dark?0:24,24); });
-        if(b==null)widgetIntent(getIntent());
+
         if(updates.auto())updates.check();
     }
     protected void onSaveInstanceState(Bundle out){out.putInt("page",page);out.putInt("section",section);super.onSaveInstanceState(out);}
@@ -226,7 +226,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
            updates.waiting||updates.version==null||updates.version.equals(prompted))return;
         prompted=updates.version;
         Sheet sheet=new Sheet(2,"새 업데이트가 있어요",null);
-        TextView version=label("PadLink  0.10   →   "+updates.version,14,TEAL,true);
+        TextView version=label("PadLink  0.11   →   "+updates.version,14,TEAL,true);
         version.setGravity(Gravity.CENTER);
         version.setPadding(dp(14),dp(6),dp(14),dp(6));
         version.setBackground(dark?glass(0xff233c39,0xff233c39,40):glass(0xffe4f6f1,0xffe4f6f1,40));
@@ -329,7 +329,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             }catch(RuntimeException ignored){}
             toast("홈 화면을 길게 누른 후 위젯에서 PadLink를 추가하세요.");
         }),8);
-        text(c,"추가 창이 뜨지 않으면 제어센터 편집 또는 홈 화면 위젯 목록에서 PadLink를 찾으세요.",13,MUTED,false,10);
+        text(c,"위젯의 켜기·끄기는 바로 전송합니다. 제어센터는 마지막 전송 명령에 따라 켜기와 끄기를 번갈아 요청합니다. 등록한 Wi-Fi 연결을 최대 90초 기다립니다.",13,MUTED,false,10);
     }
     TextView deviceButton,deviceLabel;
     boolean manualSelection;
@@ -344,12 +344,15 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     void rememberConnected(){
         if(!linked||target==null||target.getBondState()!=BluetoothDevice.BOND_BONDED)return;
         String name=target.getName();
+        if(!target.getAddress().equals(savedAddress()))HotspotService.reset(this);
         updates.prefs.edit().putString("lastHidAddress",target.getAddress())
                 .putString("lastHidName",name==null?"아이폰":name).apply();
         refreshDevice();
     }
     void forget(){
         queuedKey=0;manualSelection=false;closeKeys();
+        if(HotspotService.running!=null)HotspotService.running.finish("제어 종료",false);
+        HotspotService.reset(this);
         updates.prefs.edit().remove("lastHidAddress").remove("lastHidName").apply();
         show(page);toast("저장한 아이폰을 지웠습니다. 블루투스 페어링은 유지됩니다.");
     }
@@ -387,22 +390,12 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     int queuedKey;
     long expires;
-    void widgetIntent(Intent i){
-        if(i.getComponent()==null||!(getPackageName()+".WidgetAction").equals(i.getComponent().getClassName()))return;
-        int key=i.getIntExtra("shortcut",0);i.removeExtra("shortcut");
-        if(key!=30&&key!=31)return;
-        manualSelection=false;queueShortcut(key);
-        if(active)runWidget();
-    }
     void queueShortcut(int key){
         queuedKey=key;expires=SystemClock.elapsedRealtime()+30000;
         body.postDelayed(()->{if(queuedKey!=0&&SystemClock.elapsedRealtime()>=expires){queuedKey=0;promptUpdate();}},30050);
     }
     protected void onNewIntent(Intent i){
-        super.onNewIntent(i);setIntent(i);queuedKey=0;show(0);widgetIntent(i);
-    }
-    void runWidget(){
-        if(linked)deliver();else startKeys();
+        super.onNewIntent(i);setIntent(i);queuedKey=0;show(0);
     }
     void deliver(){
         if(queuedKey==0||!linked||!active)return;
@@ -679,7 +672,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"설치 버전   0.10",14,TEAL,true,0);
+        LinearLayout c=card();text(c,"설치 버전   0.11",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
@@ -716,6 +709,12 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         else {queuedKey=0;note("주변 기기 권한을 허용하세요.");}
     }
     void startKeys(){
+        HotspotService worker=HotspotService.running;
+        if(worker!=null){
+            if(!worker.waiting){queuedKey=0;note("빠른 실행 처리 중입니다.");return;}
+            worker.finish("Wi-Fi 대기 종료",false);
+            body.postDelayed(()->{if(active)startKeys();},450);return;
+        }
         if(checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED){
             requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},5);return;
         }
@@ -798,6 +797,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 runOnUiThread(()->{
                     if(h!=hid||!d.equals(target))return;
                     note(sent?(key==30?"켜기 단축키 전송됨":"끄기 단축키 전송됨"):"전송 실패 · 다시 연결하세요.");
+                    if(sent)HotspotService.sent(this,key);
                     watching=sent&&key==30;
                     if(watching&&autoClose()&&!wifiAccess())toast("자동 종료를 위해 위치 권한과 위치 기능을 확인하세요.");
                     checkWifi();
@@ -815,9 +815,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
         refreshDevice();note("아이폰을 연결하세요");
     }
-    protected void onStart(){super.onStart();active=true;if(checking())inspect();if(queuedKey!=0)runWidget();}
+    protected void onStart(){super.onStart();active=true;if(checking())inspect();HotspotService.home=new java.lang.ref.WeakReference<>(this);}
     protected void onResume(){super.onResume();resumed=true;checkWifi();updates.resumed();promptUpdate();}
     protected void onPause(){resumed=false;super.onPause();}
-    protected void onStop(){active=false;queuedKey=0;body.removeCallbacks(refresh);closeKeys();super.onStop();}
+    protected void onStop(){if(HotspotService.home.get()==this)HotspotService.home.clear();active=false;queuedKey=0;body.removeCallbacks(refresh);closeKeys();super.onStop();}
     protected void onDestroy(){if(prompt!=null)prompt.dismiss();if(previewFile!=null)previewFile.delete();keys.shutdown();super.onDestroy();}
 }
