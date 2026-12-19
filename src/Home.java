@@ -403,6 +403,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(SystemClock.elapsedRealtime()<expires){send(k);body.postDelayed(this::promptUpdate,600);}
         else note("연결됨 · 단축키를 다시 누르세요.");
     }
+    static final String[] ICON_NAMES={"블루 웨이브", "블랙 체인", "펄 화이트", "블랙 루프", "실버 체인", "민트 라임", "코랄 선셋", "네온 퍼플", "미드나잇 블루", "아쿠아 블루"};
     static final int[] ICONS={R.mipmap.link1,R.mipmap.link2,R.mipmap.link3,R.mipmap.link4,R.mipmap.link5,
             R.mipmap.link6,R.mipmap.link7,R.mipmap.link8,R.mipmap.link9,R.mipmap.link10};
     ComponentName launcher(int i){return new ComponentName(this,getPackageName()+".Launcher"+(i+1));}
@@ -428,7 +429,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             toast("아이콘 변경에 실패했습니다. 다시 시도하세요.");return;
         }
         show(3);
-        Sheet done=new Sheet(0,"아이콘 변경 완료",(index+1)+"번 아이콘으로 변경했어요.\n홈 화면에 반영되기까지 잠시 걸릴 수 있어요.");
+        Sheet done=new Sheet(0,"아이콘 변경 완료","‘"+ICON_NAMES[index]+"’ 아이콘으로 변경했어요.\n홈 화면에 반영되기까지 잠시 걸릴 수 있어요.");
         ImageView preview=(ImageView)done.content.getChildAt(0);
         preview.setImageResource(ICONS[index]);preview.setBackground(null);preview.setPadding(0,0,0,0);
         done.actions("확인",null,null);done.open();
@@ -436,9 +437,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     void iconPanel(){
         LinearLayout c=card();
         text(c,"앱 아이콘",19,INK,true,0);
-        text(c,"홈 화면에 사용할 아이콘을 선택하세요. 기본은 1번입니다.",14,MUTED,false,6);
+        text(c,"홈 화면에 사용할 아이콘을 선택하세요. 기본은 블루 웨이브입니다.",14,MUTED,false,6);
         int current=selectedIcon();
-        int cols=getResources().getConfiguration().screenWidthDp<440?3:5;
+        int width=getResources().getConfiguration().screenWidthDp;
+        float scale=getResources().getConfiguration().fontScale;
+        int cols=width>=640&&scale<=1.1f?5:width>=420&&scale<=1.4f?3:2;
         LinearLayout row=null;
         for(int i=0;i<((ICONS.length+cols-1)/cols)*cols;i++){
             if(i%cols==0){row=box(true);add(c,row,12);}
@@ -451,8 +454,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             tile.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x3042c5a3),bg,null));
             ImageView image=new ImageView(this);image.setImageResource(ICONS[i]);image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             tile.addView(image,new LinearLayout.LayoutParams(-1,dp(60)));
-            text(tile,(on?"✓  ":"")+(i+1)+"번",14,on?TEAL:INK,true,8).setGravity(Gravity.CENTER);
-            tile.setContentDescription("아이콘 "+(i+1)+"번");tile.setSelected(on);tile.setFocusable(true);
+            TextView caption=text(tile,ICON_NAMES[i],13,on?TEAL:INK,true,8);
+            caption.setGravity(Gravity.CENTER);
+            caption.setMinLines(2);
+            if(on)caption.setText(ICON_NAMES[i]+"\n✓");
+            tile.setContentDescription("아이콘 "+ICON_NAMES[i]);tile.setSelected(on);tile.setFocusable(true);
             tile.setOnClickListener(v->setLauncher(id));half(row,tile,i%cols==0?0:8);
         }
     }

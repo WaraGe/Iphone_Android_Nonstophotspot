@@ -12,14 +12,11 @@ public final class PadWidget extends AppWidgetProvider {
     }
     static RemoteViews views(Context c){
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
-        v.setOnClickPendingIntent(R.id.open,PendingIntent.getActivity(c,0,
-                new Intent(c,Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
         v.setOnClickPendingIntent(R.id.enable,command(c,30));
         v.setOnClickPendingIntent(R.id.disable,command(c,31));
         int key=HotspotService.activeKey();
         v.setTextViewText(R.id.open,HotspotService.caption(c));
-        v.setTextViewText(R.id.enable,key==30?"켜는 중…":"켜기");
+        v.setTextViewText(R.id.enable,key==30?(HotspotService.running.waiting?"연결 대기":"켜는 중…"):"켜기");
         v.setTextViewText(R.id.disable,key==31?"끄는 중…":"끄기");
         v.setInt(R.id.enable,"setBackgroundResource",key==30?R.drawable.enable:R.drawable.disable);
         v.setInt(R.id.disable,"setBackgroundResource",key==31?R.drawable.enable:R.drawable.disable);

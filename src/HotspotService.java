@@ -69,7 +69,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
                 handler.removeCallbacksAndMessages(null);
                 waiting=false;key=31;
                 status("끄기 전송 중");
-                if(hid!=null&&registered)transmit();else begin();
+                if(hid!=null&&registered){handler.postDelayed(()->finish("끄기 전송 시간 초과",true),18000);transmit();}else begin();
             }else Toast.makeText(this,"이미 처리 중입니다.",Toast.LENGTH_SHORT).show();
             return START_NOT_STICKY;
         }
@@ -102,6 +102,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         getSystemService(NotificationManager.class).notify(ID,notification());
     }
     void begin(){
+        if(ended)return;
         try{
             adapter=getSystemService(BluetoothManager.class).getAdapter();
             if(adapter==null||!adapter.isEnabled()){finish("블루투스를 켜세요",true);return;}
