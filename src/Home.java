@@ -226,7 +226,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
            updates.waiting||updates.version==null||updates.version.equals(prompted))return;
         prompted=updates.version;
         Sheet sheet=new Sheet(2,"새 업데이트가 있어요",null);
-        TextView version=label("PadLink  0.9   →   "+updates.version,14,TEAL,true);
+        TextView version=label("PadLink  0.10   →   "+updates.version,14,TEAL,true);
         version.setGravity(Gravity.CENTER);
         version.setPadding(dp(14),dp(6),dp(14),dp(6));
         version.setBackground(dark?glass(0xff233c39,0xff233c39,40):glass(0xffe4f6f1,0xffe4f6f1,40));
@@ -410,15 +410,68 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(SystemClock.elapsedRealtime()<expires){send(k);body.postDelayed(this::promptUpdate,600);}
         else note("연결됨 · 단축키를 다시 누르세요.");
     }
+    static final int[] ICONS={R.mipmap.link1,R.mipmap.link2,R.mipmap.link3,R.mipmap.link4,R.mipmap.link5,
+            R.mipmap.link6,R.mipmap.link7,R.mipmap.link8,R.mipmap.link9,R.mipmap.link10};
+    ComponentName launcher(int i){return new ComponentName(this,getPackageName()+".Launcher"+(i+1));}
+    int selectedIcon(){
+        for(int i=0;i<ICONS.length;i++){
+            int state=getPackageManager().getComponentEnabledSetting(launcher(i));
+            if(state==PackageManager.COMPONENT_ENABLED_STATE_ENABLED||
+               (state==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT&&i==0))return i;
+        }
+        return -1;
+    }
+    void setLauncher(int index){
+        if(index==selectedIcon())return;
+        ArrayList<PackageManager.ComponentEnabledSetting> changes=new ArrayList<>();
+        for(int i=0;i<ICONS.length;i++){
+            int state=i==index?PackageManager.COMPONENT_ENABLED_STATE_ENABLED:PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            changes.add(new PackageManager.ComponentEnabledSetting(launcher(i),state,PackageManager.DONT_KILL_APP));
+        }
+        try{
+            getPackageManager().setComponentEnabledSettings(changes);
+            if(selectedIcon()!=index)throw new IllegalStateException();
+        }catch(RuntimeException e){
+            toast("아이콘 변경에 실패했습니다. 다시 시도하세요.");return;
+        }
+        show(3);
+        Sheet done=new Sheet(0,"아이콘 변경 완료",(index+1)+"번 아이콘으로 변경했어요.\n홈 화면에 반영되기까지 잠시 걸릴 수 있어요.");
+        ImageView preview=(ImageView)done.content.getChildAt(0);
+        preview.setImageResource(ICONS[index]);preview.setBackground(null);preview.setPadding(0,0,0,0);
+        done.actions("확인",null,null);done.open();
+    }
+    void iconPanel(){
+        LinearLayout c=card();
+        text(c,"앱 아이콘",19,INK,true,0);
+        text(c,"홈 화면에 사용할 아이콘을 선택하세요. 기본은 1번입니다.",14,MUTED,false,6);
+        int current=selectedIcon();
+        int cols=getResources().getConfiguration().screenWidthDp<440?3:5;
+        LinearLayout row=null;
+        for(int i=0;i<((ICONS.length+cols-1)/cols)*cols;i++){
+            if(i%cols==0){row=box(true);add(c,row,12);}
+            if(i>=ICONS.length){half(row,new Space(this),8);continue;}
+            final int id=i;
+            boolean on=current==i;
+            LinearLayout tile=box(false);tile.setGravity(Gravity.CENTER);tile.setPadding(dp(4),dp(12),dp(4),dp(10));
+            GradientDrawable bg=dark?glass(0xff323740,0xff282e36,20):glass(0xfff3f6f9,0xffeaf0f4,20);
+            if(on){bg.setColor(dark?0xff203f3c:0xffdff7f1);bg.setStroke(dp(2),TEAL);}
+            tile.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x3042c5a3),bg,null));
+            ImageView image=new ImageView(this);image.setImageResource(ICONS[i]);image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            tile.addView(image,new LinearLayout.LayoutParams(-1,dp(60)));
+            text(tile,(on?"✓  ":"")+(i+1)+"번",14,on?TEAL:INK,true,8).setGravity(Gravity.CENTER);
+            tile.setContentDescription("아이콘 "+(i+1)+"번");tile.setSelected(on);tile.setFocusable(true);
+            tile.setOnClickListener(v->setLauncher(id));half(row,tile,i%cols==0?0:8);
+        }
+    }
     void settingsPanel(){
         LinearLayout row=box(true);
         row.setPadding(dp(4),dp(4),dp(4),dp(4));
         row.setBackground(dark?glass(0xff202329,0xff292c31,22):glass(0x70c6d2d9,0x88dce2e6,22));
         add(body,row,16);
-        for(int i=0;i<3;i++){
+        for(int i=0;i<4;i++){
             final int id=i;
             boolean selected=section==id;
-            TextView tab=label(new String[]{"다크 모드","글꼴","연결 확인"}[i],14,selected?INK:MUTED,selected);
+            TextView tab=label(new String[]{"다크 모드","글꼴","연결 확인","아이콘"}[i],14,selected?INK:MUTED,selected);
             tab.setMinHeight(dp(48));tab.setGravity(Gravity.CENTER);
             if(selected)tab.setBackground(dark?glass(0xff494b50,0xff393b40,18):glass(WHITE,0xfaffffff,18));
             tab.setSelected(selected);tab.setFocusable(true);
@@ -428,7 +481,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             });
             half(row,tab,0);
         }
-        if(section==2)diagnostics();else if(section==1)fontPanel();else {settings();launchOptions();}
+        if(section==3)iconPanel();else if(section==2)diagnostics();else if(section==1)fontPanel();else {settings();launchOptions();}
     }
     void settings(){
         LinearLayout c=card();
@@ -626,7 +679,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"설치 버전   0.9",14,TEAL,true,0);
+        LinearLayout c=card();text(c,"설치 버전   0.10",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
