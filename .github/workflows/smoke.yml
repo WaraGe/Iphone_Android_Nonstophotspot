@@ -56,7 +56,7 @@ jobs:
           import re,subprocess,time,xml.etree.ElementTree as ET
           def adb(*cmd):
               return subprocess.check_output(['adb','shell',*cmd],text=True)
-          for page,tab in [('아이폰 핫스팟','사용법'),('처음 연결하기','업데이트'),('앱 업데이트','설정'),('테마 선택','연결 확인'),('연결 세부 정보','다크 모드'),('테마 선택','켜기'),('현재 화면   ·   다크','핫스팟'),('아이폰 핫스팟',None)]:
+          for page,tab in [('핫스팟 단축키','사용법'),('처음 연결하기','업데이트'),('앱 업데이트','설정'),('테마 선택','글꼴'),('글꼴 파일 선택','연결 확인'),('연결 세부 정보','다크 모드'),('테마 선택','켜기'),('현재 화면   ·   다크','핫스팟'),('핫스팟 단축키',None)]:
               adb('uiautomator','dump','/sdcard/ui.xml')
               root=ET.fromstring(adb('cat','/sdcard/ui.xml'))
               labels={n.get('text'):n for n in root.iter('node') if n.get('text')}
@@ -66,16 +66,17 @@ jobs:
               labels.update(icons)
               print(list(labels),flush=True)
               assert page in labels
+              assert '아이폰 핫스팟' not in labels and not any(k.startswith('PadLink   /') for k in labels)
               if page=='앱 업데이트':assert any('WaraGe' in k for k in labels)
               assert '연결' not in labels and '화면' not in labels
               if page=='연결 세부 정보':
                   assert any('키보드 연결' in k for k in labels) and '아이폰 선택' not in labels
                   assert labels['연결 확인'].get('selected')=='true'
-              if page=='아이폰 핫스팟':assert '아이폰 선택' in labels
+              if page=='핫스팟 단축키':assert '아이폰 선택' in labels
               if tab=='system':
                   adb('cmd','uimode','night','yes');time.sleep(2);continue
-              if page=='아이폰 핫스팟':assert not any('↗' in k for k in labels)
-              if tab in ['다크 모드','핫스팟']:
+              if page=='핫스팟 단축키':assert not any('↗' in k for k in labels)
+              if tab in ['사용법','다크 모드','핫스팟']:
                   jpg=subprocess.check_output(['adb','exec-out','screencap','-p'])
                   import base64
                   small=subprocess.check_output(['convert','png:-','-resize','460x','-quality','89','jpg:-'],input=jpg)
@@ -92,4 +93,31 @@ jobs:
           log=adb('logcat','-d','-s','PadLink:W')
           print(log[-800:])
           assert 'blur-only fallback' not in log
+          PY
+      - name: Test dialog and font preview in isolated fixture
+        run: |
+          set -eu
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          adb uninstall com.ukbuild.padlink
+          sed -i 's/if(updates.auto())updates.check();/updates.version="0.8";updates.available=true;updateStatus();section=1;show(3);try{previewFile=File.createTempFile("preview",".font",getCacheDir());java.nio.file.Files.copy(java.nio.file.Files.list(new File("\/system\/fonts").toPath()).filter(p->p.toString().endsWith(".ttf")).findFirst().get(),previewFile.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);previewName="Test font";previewFont=loadFont(previewFile);show(3);}catch(Exception e){throw new RuntimeException(e);}/' src/Home.java
+          bash build.sh
+          keytool -genkeypair -alias fixture -keystore /tmp/test.jks -storepass temporary -keypass temporary -keyalg RSA -dname CN=Fixture -validity 1
+          "$tools/apksigner" sign --ks /tmp/test.jks --ks-pass pass:temporary --out /tmp/test.apk unsigned.apk
+          adb install /tmp/test.apk
+          adb shell am start -W -n com.ukbuild.padlink/.Home
+          sleep 3
+          python - <<'PY'
+          import re,subprocess,time,xml.etree.ElementTree as ET
+          def adb(*cmd):return subprocess.check_output(['adb','shell',*cmd],text=True)
+          for label in ['나중에','이 글꼴 적용','시스템 기본으로 복원','시스템 기본']:
+              adb('uiautomator','dump','/sdcard/ui.xml')
+              root=ET.fromstring(adb('cat','/sdcard/ui.xml'))
+              labels={n.get('text'):n for n in root.iter('node') if n.get('text')}
+              print(list(labels),flush=True)
+              if label=='나중에':assert '지금 업데이트' in labels
+              else:assert '나중에' not in labels
+              if label=='시스템 기본으로 복원':assert 'Test font' in labels and '이 글꼴 적용' not in labels
+              x,y,r,b=map(int,re.findall(r'\d+',labels[label].get('bounds')))
+              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(1)
+          print('FONT AND POPUP OK')
           PY
