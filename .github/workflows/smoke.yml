@@ -1,0 +1,53 @@
+name: PadLink Android smoke test
+on:
+  push:
+    paths: ['.github/workflows/smoke.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate signature and manifest
+        run: |
+          set -eu
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose --print-certs downloads/PadLink-0.3.apk
+          "$tools/aapt" dump badging downloads/PadLink-0.3.apk > /tmp/pkg
+          grep "versionCode='12' versionName='0.3'" /tmp/pkg
+      - name: Boot Android 35 and exercise navigation
+        timeout-minutes: 7
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          test -e /dev/kvm || exit 2
+          sudo chown "$USER" /dev/kvm
+          sdkmanager 'system-images;android-35;google_apis;x86_64' 'emulator' >/tmp/sdklog
+          echo no | avdmanager create avd -n pad -k 'system-images;android-35;google_apis;x86_64' --force
+          emulator -avd pad -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/emu 2>&1 &
+          trap 'adb logcat -b crash -d | tail -40; tail -10 /tmp/emu; adb emu kill || true' EXIT
+          timeout 150 adb wait-for-device
+          for i in {1..60}; do if adb shell getprop sys.boot_completed | grep -q 1; then break; fi; sleep 2; done
+          adb shell input keyevent 82
+          adb install downloads/PadLink-0.3.apk
+          adb shell am start -W -n com.ukbuild.padlink/.Home
+          sleep 3
+          python - <<'PY'
+          import re,subprocess,time,xml.etree.ElementTree as ET
+          def adb(*cmd):
+              return subprocess.check_output(['adb','shell',*cmd],text=True)
+          for page,tab in [('아이폰 핫스팟','사용법'),('처음 연결하기','업데이트'),('앱 업데이트','핫스팟'),('아이폰 핫스팟',None)]:
+              adb('uiautomator','dump','/sdcard/ui.xml')
+              root=ET.fromstring(adb('cat','/sdcard/ui.xml'))
+              labels={n.get('text'):n for n in root.iter('node') if n.get('text')}
+              print(list(labels))
+              assert page in labels
+              if tab:
+                  x,y,r,b=map(int,re.findall(r'\d+',labels[tab].get('bounds')))
+                  adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(1)
+          print('NAVIGATION OK')
+          PY
