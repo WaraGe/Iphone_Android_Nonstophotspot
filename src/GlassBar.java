@@ -17,6 +17,7 @@ final class GlassBar extends LinearLayout {
     private final RectF bounds=new RectF(),lens=new RectF();
     private final Path clip=new Path();
     private RuntimeShader optics;
+    boolean dark;
     private float index=-1,stretch;
     private ValueAnimator motion;
     private final int margin;
@@ -26,12 +27,12 @@ final class GlassBar extends LinearLayout {
         "float2 p=xy-float2(pad); float2 q=p-extent*0.5; float r=extent.y*0.5;"+
         "float2 n=q-float2(clamp(q.x,-extent.x*0.5+r,extent.x*0.5-r),0.0);"+
         "float edge=smoothstep(0.40,1.0,length(n)/r);"+
-        "float2 k=float2(p.x-center,q.y)/float2(extent.x/6.0,r);"+
+        "float2 k=float2(p.x-center,q.y)/float2(extent.x/10.0,r);"+
         "float dome=1.0-smoothstep(0.2,1.0,length(k));"+
         "float2 uv=xy-n*edge*0.39-k*dome*r*0.32;"+
         "half3 rgb=image.eval(uv).rgb;"+
-        "rgb=mix(rgb,half3(0.94,0.99,1.0),0.36);"+
-        "rgb+=half3(0.09,0.10,0.11)*half(edge*max(0.0,-q.y/r));"+
+        ""+
+        "rgb+=half3(0.09,0.09,0.09)*half(edge*max(0.0,-q.y/r));"+
         "return half4(rgb,1.0);}";
     GlassBar(Context context,ScrollView source){
         super(context);this.source=source;unit=getResources().getDisplayMetrics().density;
@@ -41,8 +42,8 @@ final class GlassBar extends LinearLayout {
         setOutlineProvider(new ViewOutlineProvider(){
             public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),v.getHeight()/2f);}
         });
-        setElevation(10*unit);setOutlineSpotShadowColor(0xff164468);
-        setOutlineAmbientShadowColor(0xff14677d);
+        setElevation(10*unit);setOutlineSpotShadowColor(0xff111111);
+        setOutlineAmbientShadowColor(0xff151515);
         try{optics=new RuntimeShader(SHADER);}
         catch(IllegalArgumentException e){android.util.Log.w("PadLink","Using blur-only fallback",e);}
         source.setOnScrollChangeListener((v,x,y,oldX,oldY)->invalidate());
@@ -75,12 +76,12 @@ final class GlassBar extends LinearLayout {
     private void rim(Canvas c,RectF rect,float thickness){
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(unit*thickness);
         paint.setShader(new LinearGradient(0,rect.top,0,rect.bottom,
-            new int[]{0xffffffff,0x55ffffff,0x3d6ea3b5,0xe6ffffff},null,Shader.TileMode.CLAMP));
+            dark?new int[]{0x66ffffff,0x19ffffff,0x08ffffff,0x35ffffff}:new int[]{0xffffffff,0x55ffffff,0x23000000,0xe6ffffff},null,Shader.TileMode.CLAMP));
         c.drawRoundRect(rect,rect.height()/2,rect.height()/2,paint);paint.setShader(null);
     }
     @Override protected void onDraw(Canvas canvas){
         int w=getWidth(),h=getHeight();
-        float inset=getPaddingLeft(),cell=(w-inset*2)/3,mid=inset+cell*(index+.5f);
+        float inset=getPaddingLeft(),cell=(w-inset*2)/Home.TABS.length,mid=inset+cell*(index+.5f);
         int save=canvas.save();canvas.clipPath(clip);
         if(canvas.isHardwareAccelerated()&&source.getChildCount()>0){
             RecordingCanvas rc=backdrop.beginRecording();
@@ -99,12 +100,14 @@ final class GlassBar extends LinearLayout {
             }else backdrop.setRenderEffect(blur);
             canvas.save();canvas.translate(-margin,-margin);canvas.drawRenderNode(backdrop);canvas.restore();
         }else canvas.drawColor(0xffdeeff4);
-        fill(canvas,bounds,0xbfffffff,0x3ddefefa,0x66c1dbff,0xbaffffff);
+        if(dark)fill(canvas,bounds,0xd4343639,0xb4202124,0xd628292c);
+        else fill(canvas,bounds,0xbfffffff,0x76eeeeee,0x94eeeeee,0xbaffffff);
         float half=cell*(.5f+.09f*stretch);
         lens.set(mid-half,inset+stretch*unit*2,mid+half,h-inset-stretch*unit*2);
-        fill(canvas,lens,0xeaffffff,0xbd87f4de,0xca7bd3ee,0xc9f4feff);
+        if(dark)fill(canvas,lens,0x54ffffff,0x2dffffff,0x42ffffff);
+        else fill(canvas,lens,0xffffffff,0xebffffff,0xd9ffffff,0xffffffff);
         rim(canvas,lens,1.4f);
-        paint.setColor(0xbbffffff);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeWidth(1.3f*unit);
+        paint.setColor(dark?0x47ffffff:0xbbffffff);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeWidth(1.3f*unit);
         canvas.drawLine(lens.left+24*unit,lens.top+2*unit,lens.right-24*unit,lens.top+2*unit,paint);
         RectF line=new RectF(bounds);line.inset(unit,unit);rim(canvas,line,1.65f);
         canvas.restoreToCount(save);
@@ -123,6 +126,12 @@ final class GlassBar extends LinearLayout {
                 Path page=new Path();page.moveTo(12,6);page.quadTo(8,3,2,4);page.lineTo(2,18);
                 page.quadTo(8,17,12,20);page.quadTo(16,17,22,18);page.lineTo(22,4);
                 page.quadTo(16,3,12,6);page.lineTo(12,20);c.drawPath(page,p);
+            }else if(kind==3){
+                Path bt=new Path();bt.moveTo(5,6);bt.lineTo(18,17);bt.lineTo(12,22);
+                bt.lineTo(12,2);bt.lineTo(18,7);bt.lineTo(5,18);c.drawPath(bt,p);
+            }else if(kind==4){
+                c.drawCircle(12,12,3,p);c.drawCircle(12,12,7.5f,p);
+                for(int i=0;i<8;i++){c.drawLine(12,2,12,4,p);c.rotate(45,12,12);}
             }else{
                 c.drawLine(12,3,12,15,p);c.drawLine(7,10,12,15,p);c.drawLine(17,10,12,15,p);
                 Path tray=new Path();tray.moveTo(3,15);tray.lineTo(3,18);tray.quadTo(3,21,6,21);

@@ -15,8 +15,8 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public final class Home extends Activity implements BluetoothProfile.ServiceListener {
-    static final int INK=0xff132f48,MUTED=0xff486079,TEAL=0xff006b62,WHITE=0xffffffff;
-    static final String[] TABS={"핫스팟","사용법","업데이트"};
+    int INK=0xff132f48,MUTED=0xff486079,TEAL=0xff006b62,WHITE=0xffffffff;
+    static final String[] TABS={"핫스팟","연결","사용법","업데이트","설정"};
     LinearLayout body;
     GlassBar nav;
     ScrollView scroll;
@@ -33,7 +33,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     GradientDrawable glass(int a,int b,int radius){
         GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});
-        d.setCornerRadius(dp(radius));d.setStroke(dp(1),0xafffffff);return d;
+        d.setCornerRadius(dp(radius));d.setStroke(dp(1),dark?0x26ffffff:0xafffffff);return d;
     }
     LinearLayout box(boolean horizontal){
         LinearLayout l=new LinearLayout(this);l.setOrientation(horizontal?0:1);return l;
@@ -57,19 +57,20 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     TextView button(String s,int color,int bg,Runnable click){
         TextView t=label(s,15,color,true);t.setGravity(Gravity.CENTER);t.setMinHeight(dp(50));
         t.setPadding(dp(6),dp(10),dp(6),dp(10));
-        int end=bg==TEAL?0xff008476:bg==INK?0xff264968:0x80ffffff;
+        if(dark)bg=bg==INK?0xff35465b:bg==TEAL?0xff00685e:0xff34383f;
+        int end=dark?(bg==0xff00685e?0xff00766b:bg):bg==TEAL?0xff008476:bg==INK?0xff264968:0x80ffffff;
         t.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x3343acaa),glass(bg,end,18),null));
         t.setFocusable(true);t.setOnClickListener(v->click.run());return t;
     }
     LinearLayout card(){
-        LinearLayout c=box(false);c.setBackground(glass(0xf5ffffff,0xaaffffff,24));c.setPadding(dp(20),dp(18),dp(20),dp(18));
+        LinearLayout c=box(false);c.setBackground(dark?glass(0xf522252b,0xe51c2026,24):glass(0xf5ffffff,0xaaffffff,24));c.setPadding(dp(20),dp(18),dp(20),dp(18));
         add(body,c,14);return c;
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);updates=new Updates(this);
         adapter=getSystemService(BluetoothManager.class).getAdapter();
         getWindow().setDecorFitsSystemWindows(false);
-        FrameLayout root=new FrameLayout(this);
+        root=new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xffbcece0,0xffeaf4fa,0xffcedaf7}));
         root.setOnApplyWindowInsetsListener((v,insets)->{
             Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
@@ -92,36 +93,121 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         root.addOnLayoutChangeListener((v,l,t,r,bt,ol,ot,or,ob)->{
             int available=r-l-v.getPaddingLeft()-v.getPaddingRight();
             for(View item:new View[]{scroll,nav}){
-                int width=item==nav?Math.min(dp(462),available-dp(12)):Math.min(dp(660),available);
+                int width=item==nav?Math.min(dp(548),available-dp(12)):Math.min(dp(660),available);
                 if(width<=0||item.getLayoutParams().width==width)continue;
                 ViewGroup.LayoutParams p=item.getLayoutParams();p.width=width;item.setLayoutParams(p);
             }
         });
-        setContentView(root);show(b==null?0:b.getInt("page",0));
-        root.post(()->{ WindowInsetsController bars=root.getWindowInsetsController(); if(bars!=null)bars.setSystemBarsAppearance(24,24); });
+        setContentView(root);page=b==null?0:b.getInt("page",0);applyTheme(false);
+        root.post(()->{ WindowInsetsController bars=root.getWindowInsetsController(); if(bars!=null)bars.setSystemBarsAppearance(dark?0:24,24); });
         if(updates.auto())updates.check();
     }
     protected void onSaveInstanceState(Bundle out){out.putInt("page",page);super.onSaveInstanceState(out);}
     void show(int index){
-        page=index;nav.removeAllViews();body.removeAllViews();status=null;banner=null;versionInfo=null;
-        for(int i=0;i<3;i++){
+        body.removeCallbacks(refresh);page=index;nav.removeAllViews();body.removeAllViews();status=null;banner=null;versionInfo=null;
+        for(int i=0;i<TABS.length;i++){
             final int id=i;
-            int color=i==page?0xff003f46:INK;
-            TextView tab=label(TABS[i],13,color,i==page);
-            GlassBar.Symbol symbol=new GlassBar.Symbol(i,color);
+            int color=i==page?INK:MUTED;
+            TextView tab=label(TABS[i],12,color,i==page);
+            GlassBar.Symbol symbol=new GlassBar.Symbol(new int[]{0,3,1,2,4}[i],color);
             symbol.setBounds(0,0,dp(22),dp(22));
             tab.setCompoundDrawables(null,symbol,null,null);tab.setCompoundDrawablePadding(dp(3));
-            tab.setGravity(Gravity.CENTER);tab.setPadding(0,dp(7),0,dp(7));tab.setMinHeight(dp(56));
+            tab.setSingleLine();tab.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);tab.setGravity(Gravity.CENTER);tab.setPadding(0,dp(7),0,dp(7));tab.setMinHeight(dp(56));
             tab.setSelected(i==page);tab.setFocusable(true);tab.setOnClickListener(v->show(id));half(nav,tab,0);
         }
         nav.select(index);
         LinearLayout header=box(true);header.setGravity(Gravity.CENTER_VERTICAL);add(body,header,4);
-        half(header,label("PadLink   /   0.4",16,TEAL,true),0);
-        if(page==0)header.addView(button("   사용법  ↗   ",INK,0xceffffff,()->show(1)));
-        text(body,new String[]{"아이폰 핫스팟","처음 연결하기","앱 업데이트"}[page],29,INK,true,12);
-        if(page!=2){banner=button("새 버전 보기",WHITE,TEAL,()->show(2));add(body,banner,10);}
-        if(page==0)controls();else if(page==1)guide();else updatePanel();
+        half(header,label("PadLink   /   0.5",16,TEAL,true),0);
+
+        text(body,new String[]{"아이폰 핫스팟","연결 확인","처음 연결하기","앱 업데이트","설정"}[page],29,INK,true,12);
+        if(page!=3){banner=button("새 버전 보기",WHITE,TEAL,()->show(3));add(body,banner,10);}
+        if(page==0)controls();else if(page==1)diagnostics();else if(page==2)guide();else if(page==3)updatePanel();else settings();
         updateStatus();scroll.scrollTo(0,0);nav.post(nav::invalidate);
+    }
+    FrameLayout root;
+    boolean dark;
+    int mode(){return updates.prefs.getInt("theme",0);}
+    boolean systemDark(){
+        return (getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                ==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+    public void onConfigurationChanged(android.content.res.Configuration config){
+        super.onConfigurationChanged(config);
+        if(mode()==0&&dark!=systemDark())applyTheme(true);
+    }
+    void applyTheme(boolean animate){
+        dark=mode()==1||(mode()==0&&systemDark());
+        INK=dark?0xfff5f6f8:0xff17212c;
+        MUTED=dark?0xffbbc3cd:0xff516071;
+        TEAL=dark?0xff82e2d1:0xff006b62;
+        int[] colors=dark?new int[]{0xff142323,0xff111318,0xff191e26}:new int[]{0xffdaf3ee,0xfff4f6fa,0xffdfe6f3};
+        for(View view:new View[]{root,scroll})
+            view.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,colors));
+        nav.dark=dark;
+        WindowInsetsController bars=root.getWindowInsetsController();
+        if(bars!=null)bars.setSystemBarsAppearance(dark?0:24,24);
+        show(page);
+        if(animate){body.setAlpha(.65f);body.animate().alpha(1).setDuration(200).start();}
+    }
+    void settings(){
+        LinearLayout c=card();
+        text(c,"다크 모드",19,INK,true,0);
+        text(c,mode()==0?"시스템 설정에 따라 전환합니다.":"시스템 설정과 관계없이 선택한 모드를 유지합니다.",14,MUTED,false,6);
+        LinearLayout row=box(true);add(c,row,16);
+        String[] choices={"자동","켜기","끄기"};
+        for(int i=0;i<3;i++){
+            final int id=i;
+            boolean chosen=mode()==id;
+            TextView t=button((chosen?"✓  ":"")+choices[i],chosen?WHITE:INK,chosen?TEAL:0xffe6ecf2,()->{
+                if(mode()==id)return;
+                updates.prefs.edit().putInt("theme",id).apply();applyTheme(true);
+            });
+            t.setSelected(chosen);half(row,t,i==0?0:6);
+        }
+        text(c,"현재 화면   ·   "+(dark?"다크":"라이트"),14,TEAL,true,16);
+    }
+    TextView summary,details,advice;
+    final Runnable refresh=this::inspect;
+    void diagnostics(){
+        LinearLayout c=card();
+        text(c,"BLUETOOTH   /   연결 상태",12,TEAL,true,0);
+        summary=text(c,"확인 중…",20,INK,true,8);
+        advice=text(c,connection,14,MUTED,false,8);
+        add(c,button("아이폰 선택",WHITE,TEAL,this::startKeys),14);
+        c=card();
+        text(c,"연결 세부 정보",17,INK,true,0);
+        details=text(c,"",15,INK,false,14);
+        details.setLineSpacing(dp(8),1);
+        add(c,button("블루투스 설정",INK,0xffe2f2f5,()->startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))),16);
+        text(body,"앱을 사용하는 동안 자동으로 확인합니다. 아이폰의 단축어 실행 여부와 핫스팟 상태는 아이폰에서 확인하세요.",14,MUTED,false,16);
+        inspect();
+    }
+    void inspect(){
+        body.removeCallbacks(refresh);
+        if(page!=1)return;
+        if(active)body.postDelayed(refresh,2000);
+        boolean permission=checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED;
+        try{
+            boolean enabled=permission&&adapter!=null&&adapter.isEnabled();
+            BluetoothDevice d=enabled?target:null;
+            String name=d==null?"선택 안 됨":d.getName();
+            boolean bonded=d!=null&&d.getBondState()==BluetoothDevice.BOND_BONDED;
+            boolean keyboard=enabled&&registered&&hid!=null;
+            int state=keyboard&&d!=null?hid.getConnectionState(d):BluetoothProfile.STATE_DISCONNECTED;
+            boolean ready=state==BluetoothProfile.STATE_CONNECTED;
+            boolean connecting=state==BluetoothProfile.STATE_CONNECTING;
+            if(ready)linked=true;
+            summary.setText(ready?"단축키 전송 준비 완료":!permission?"주변 기기 권한 필요":adapter==null?"블루투스 미지원":!enabled?"블루투스 꺼짐":pending?"키보드 준비 중":connecting?"아이폰 연결 중":d==null?"아이폰을 선택하세요":"키보드 연결 끊김");
+            advice.setText(!permission?"아이폰 선택을 눌러 권한을 허용하세요.":!enabled?"태블릿에서 블루투스를 켜세요.":ready?"핫스팟 탭에서 켜기 또는 끄기를 누르세요.":connection);
+            details.setText("주변 기기 권한    ·    "+(permission?"허용됨":"미허용")+
+                "\n블루투스    ·    "+(!permission?"확인 불가":enabled?"켜짐":"사용 불가")+
+                "\n선택 기기    ·    "+(name==null?"이름 없음":name)+
+                "\n페어링    ·    "+(d==null?"확인 대기":bonded?"완료":"안 됨")+
+                "\n키보드 등록    ·    "+(keyboard?"완료":pending?"준비 중":"대기")+
+                "\n키보드 연결    ·    "+(ready?"연결됨":connecting?"연결 중":"연결 안 됨"));
+        }catch(RuntimeException e){
+            summary.setText("연결 확인 실패");details.setText("블루투스 상태를 읽을 수 없습니다.");advice.setText("권한과 블루투스 설정을 확인하세요.");
+        }
     }
     void controls(){
         LinearLayout c=card();
@@ -157,7 +243,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"설치 버전   0.4",14,TEAL,true,0);
+        LinearLayout c=card();text(c,"설치 버전   0.5",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
@@ -182,7 +268,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             action.setEnabled(!updates.running);action.setText(updates.ready?"설치 계속하기":"v"+updates.version+" 업데이트 설치");
         }
     }
-    void note(String s){connection=s;if(status!=null)status.setText(s);}
+    void note(String s){connection=s;if(status!=null)status.setText(s);if(page==1&&summary!=null)inspect();}
     public void onRequestPermissionsResult(int n,String[] p,int[] result){
         super.onRequestPermissionsResult(n,p,result);
         if(n==5 && result.length>0 && result[0]==PackageManager.PERMISSION_GRANTED)startKeys();
@@ -207,7 +293,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             BluetoothDevice d=devices.get(i);
             names[i]=d.getName()==null?d.getAddress():d.getName();
         }
-        new AlertDialog.Builder(this).setTitle("아이폰 선택").setItems(names,(dialog,i)->{
+        new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("아이폰 선택").setItems(names,(dialog,i)->{
             if(hid==null)return;
             target=devices.get(i);
             linked=hid.getConnectionState(target)==BluetoothProfile.STATE_CONNECTED;
@@ -262,8 +348,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
         note("아이폰을 연결하세요");
     }
-    protected void onStart(){super.onStart();active=true;}
+    protected void onStart(){super.onStart();active=true;if(page==1)inspect();}
     protected void onResume(){super.onResume();updates.resumed();}
-    protected void onStop(){active=false;closeKeys();super.onStop();}
+    protected void onStop(){active=false;body.removeCallbacks(refresh);closeKeys();super.onStop();}
     protected void onDestroy(){keys.shutdown();super.onDestroy();}
 }
