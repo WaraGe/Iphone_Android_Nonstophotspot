@@ -4,12 +4,12 @@
 
 **오포패드에서 버튼을 눌러 아이폰 핫스팟을 켜고 끄세요.**
 
-![Version](https://img.shields.io/badge/PadLink-v0.5-0F766E?style=flat-square)
+![Version](https://img.shields.io/badge/PadLink-v0.6-0F766E?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
 ![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
 
-[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.5/PadLink-0.5.apk)
+[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.6/PadLink-0.6.apk)
 
 [처음 설정하기](#setup) · [단축키](#keys) · [문제 해결](#help) · [직접 빌드](#build)
 
@@ -23,10 +23,9 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 | 탭 | 주요 기능 |
 | --- | --- |
 | 핫스팟 | 아이폰 선택 및 켜기·끄기 단축키 전송 |
-| 연결 | 주변 기기 권한, 블루투스, 선택 기기, 페어링, 키보드 등록과 연결 상태 확인 |
 | 사용법 | 아이폰 단축어 설정과 키 등록 안내 |
 | 업데이트 | 새 버전 확인 및 설치, 개발자 프로필과 프로젝트 소개 |
-| 설정 | 다크 모드 자동·켜기·끄기 |
+| 설정 | 다크 모드 · 연결 확인 |
 
 | 연결 확인 · 라이트 | 설정 · 다크 |
 | --- | --- |
@@ -36,7 +35,7 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 
 **설정 → 다크 모드**에서 기본값인 자동을 선택하면 시스템 테마를 따릅니다. 켜기와 끄기는 시스템과 독립적으로 동작하며 다음 실행에도 유지됩니다.
 
-**연결** 탭에서 ‘단축키 전송 준비 완료’를 확인하세요. O+ Connect의 알림 연결과 PadLink의 블루투스 키보드 연결은 별개입니다. 앱 내 탭을 이동해도 키보드 세션은 유지됩니다.
+**핫스팟 → 아이폰 선택**으로 연결한 뒤 **설정 → 연결 확인**에서 ‘단축키 전송 준비 완료’를 확인하세요. O+ Connect의 알림 연결과 PadLink의 블루투스 키보드 연결은 별개입니다. 앱 내 탭을 이동해도 키보드 세션은 유지됩니다.
 
 <a id="setup"></a>
 
@@ -58,7 +57,7 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 ### 2. 패드를 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 태블릿에 [PadLink-0.5.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.5/PadLink-0.5.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.5)에서도 받을 수 있습니다.
+2. 태블릿에 [PadLink-0.6.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.6/PadLink-0.6.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.6)에서도 받을 수 있습니다.
 3. PadLink에서 **아이폰 선택**을 누르고 주변 기기 권한을 허용합니다. 필요하면 시작 버튼을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **키보드 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -130,7 +129,7 @@ bash build.sh
 ### 릴리즈 관리
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
-- 기존 인증서로 서명한 파일을 GitHub 정식 릴리즈에 올립니다. 예를 들어 태그가 v0.5라면 파일명은 PadLink-0.5.apk입니다.
+- 기존 인증서로 서명한 파일을 GitHub 정식 릴리즈에 올립니다. 예를 들어 태그가 v0.6라면 파일명은 PadLink-0.6.apk입니다.
 - 릴리즈 파일을 확인한 다음 main의 update.json을 한 줄 JSON으로 갱신하세요. versionCode는 이전보다 큰 정수, version은 v를 제외한 문자열, sha256은 최종 APK의 소문자 해시입니다.
 
 ### 배포 파일 확인
@@ -138,8 +137,8 @@ bash build.sh
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-0.5.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.5/PadLink-0.5.apk) |
-| SHA-256 | `2f099a974e2908b7f246fabe1c96fae76d8dbfe00c07dedb57e2427e7a8d7ae0` |
+| APK | [PadLink-0.6.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.6/PadLink-0.6.apk) |
+| SHA-256 | `44e08a3f35f73e86cc34331053337b19d44139c9dbe292c88c14a24bcf63de85` |
 
 ### 참고 문서
 
