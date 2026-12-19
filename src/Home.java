@@ -85,14 +85,15 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         root.addView(scroll,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL));
         FrameLayout.LayoutParams dock=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         dock.bottomMargin=dp(6);root.addView(nav,dock);
-        nav.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
-            int gap=b-t+dp(32);
+        nav.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,or,ob)->{
+            int gap=bottom-t+dp(32);
             if(body.getPaddingBottom()!=gap)body.setPadding(dp(2),dp(8),dp(2),gap);
         });
         root.addOnLayoutChangeListener((v,l,t,r,bt,ol,ot,or,ob)->{
             int available=r-l-v.getPaddingLeft()-v.getPaddingRight();
-            for(View item:new View[]{scroll,nav})if(width>0&&item.getLayoutParams().width!=width){
+            for(View item:new View[]{scroll,nav}){
                 int width=item==nav?Math.min(dp(462),available-dp(12)):Math.min(dp(660),available);
+                if(width<=0||item.getLayoutParams().width==width)continue;
                 ViewGroup.LayoutParams p=item.getLayoutParams();p.width=width;item.setLayoutParams(p);
             }
         });
