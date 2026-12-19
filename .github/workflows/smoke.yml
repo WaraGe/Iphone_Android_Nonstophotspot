@@ -75,6 +75,7 @@ jobs:
               if page=='앱 업데이트':assert any('WaraGe' in k for k in labels)
               assert '연결' not in labels and '화면' not in labels
               if page=='연결 세부 정보':
+                  assert "Wi-Fi 선택" in labels and "현재 Wi-Fi 등록" in labels
                   assert any('키보드 연결' in k for k in labels) and '아이폰 선택' not in labels
                   assert labels['연결 확인'].get('selected')=='true'
               if page=='핫스팟 단축키':assert '아이폰 선택' in labels
@@ -103,7 +104,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb uninstall com.ukbuild.padlink
-          sed -i 's/if(updates.auto())updates.check();/updates.version="0.8";updates.available=true;updateStatus();section=1;show(3);try{previewFile=File.createTempFile("preview",".font",getCacheDir());java.nio.file.Files.copy(java.nio.file.Files.list(new File("\/system\/fonts").toPath()).filter(p->p.toString().endsWith(".ttf")).findFirst().get(),previewFile.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);previewName="Test font";previewFont=loadFont(previewFile);show(3);}catch(Exception e){throw new RuntimeException(e);}/' src/Home.java
+          sed -i 's/if(updates.auto())updates.check();/if(matches("","")||matches("Pad","pad")||matches("Pad","Pad2")||!matches("Pad","Pad"))throw new AssertionError();updates.version="0.8";updates.available=true;updateStatus();section=1;show(3);try{previewFile=File.createTempFile("preview",".font",getCacheDir());java.nio.file.Files.copy(java.nio.file.Files.list(new File("\/system\/fonts").toPath()).filter(p->p.toString().endsWith(".ttf")).findFirst().get(),previewFile.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);previewName="Test font";previewFont=loadFont(previewFile);show(3);}catch(Exception e){throw new RuntimeException(e);}/' src/Home.java
           bash build.sh
           keytool -genkeypair -alias fixture -keystore /tmp/test.jks -storepass temporary -keypass temporary -keyalg RSA -dname CN=Fixture -validity 1
           "$tools/apksigner" sign --ks /tmp/test.jks --ks-pass pass:temporary --out /tmp/test.apk unsigned.apk
