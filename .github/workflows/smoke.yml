@@ -49,6 +49,7 @@ jobs:
           which convert || sudo apt-get install -qq -y imagemagick
           adb shell wm size 1600x2560
           adb shell wm density 310
+          sleep 12
           adb install -r downloads/PadLink-0.10.apk
           adb shell dumpsys package com.ukbuild.padlink > /tmp/padpkg
           grep -F PadWidget /tmp/padpkg
@@ -69,6 +70,10 @@ jobs:
                   labels={n.get('text'):n for n in root.iter('node') if n.get('text')}
                   icons={n.get('content-desc'):n for n in root.iter('node') if n.get('class')=='android.widget.ImageButton'}
                   if icons:break
+                  if 'Wait' in labels and any('Pixel Launcher' in title for title in labels):
+                      x,y,r,b=map(int,re.findall(r'\d+',labels['Wait'].get('bounds')))
+                      adb('input','tap',str((x+r)//2),str((y+b)//2))
+                      time.sleep(3)
                   print('Waiting for navigation',list(labels),flush=True)
                   if page=='핫스팟 단축키':
                       adb('wm','dismiss-keyguard')
