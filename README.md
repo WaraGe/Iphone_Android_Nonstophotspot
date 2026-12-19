@@ -4,12 +4,12 @@
 
 **오포패드에서 버튼을 눌러 아이폰 핫스팟을 켜고 끄세요.**
 
-![Version](https://img.shields.io/badge/PadLink-v0.10-0F766E?style=flat-square)
+![Version](https://img.shields.io/badge/PadLink-v0.11-0F766E?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
 ![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
 
-[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.10/PadLink-0.10.apk)
+[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk)
 
 [처음 설정하기](#setup) · [단축키](#keys) · [문제 해결](#help) · [업데이트 내역](#changes) · [직접 빌드](#build)
 
@@ -33,7 +33,7 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 
 하단 아이콘은 왼쪽부터 **핫스팟 · 사용법 · 업데이트 · 설정** 순서입니다. 아이콘을 누르거나 좌우로 밀어 이동하세요. 길게 누르면 메뉴 이름이 보이고, 새 버전이 있으면 업데이트 아이콘에 빨간 점이 표시됩니다. 업데이트 탭에서 [WaraGe 프로필](https://github.com/WaraGe)과 [프로젝트 소개](https://github.com/WaraGe/Iphone_Android_Nonstophotspot#readme)를 열 수 있습니다.
 
-**설정 → 아이콘**에서 원하는 그림을 누르면 홈 화면 아이콘이 바뀝니다. 체크 표시가 현재 아이콘입니다. 처음 모습으로 돌아가려면 1번을 선택하세요.
+**설정 → 아이콘**에서 원하는 그림을 누르면 홈 화면 아이콘이 바뀝니다. 체크 표시가 현재 아이콘입니다. 처음 모습으로 돌아가려면 **블루 웨이브**를 선택하세요.
 
 | 아이콘 선택 | 변경 완료 |
 | --- | --- |
@@ -73,7 +73,7 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 ### 2. 패드를 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 태블릿에 [PadLink-0.10.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.10/PadLink-0.10.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.10)에서도 받을 수 있습니다.
+2. 태블릿에 [PadLink-0.11.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.11)에서도 받을 수 있습니다.
 3. PadLink에서 **아이폰 선택**을 누르고 주변 기기 권한을 허용합니다. 필요하면 시작 버튼을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **키보드 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -92,13 +92,23 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 
 ### 4. 평소 사용하기
 
-**설정 → 다크 모드 → 빠른 실행**에서 제어센터 타일 또는 홈 위젯 추가를 요청합니다. 추가 창이 뜨지 않으면 제어센터 편집이나 홈 화면 위젯 목록에서 PadLink를 찾으세요. 위젯 제목을 누르면 앱이 열립니다. 켜기·끄기를 누르면 앱이 열리고 필요할 때 아이폰을 선택합니다. 30초 안에 키보드가 연결되면 요청한 단축키를 한 번 전송합니다.
+**설정 → 다크 모드 → 빠른 실행**에서 제어센터 타일과 홈 화면 위젯을 추가할 수 있습니다. 추가 창이 뜨지 않으면 제어센터 편집이나 홈 화면 위젯 목록에서 PadLink를 찾으세요.
+
+### 위젯과 제어센터에서 바로 제어하기
+
+처음 한 번은 앱에서 아이폰을 선택해 블루투스 키보드 연결을 완료하세요. 그다음부터는 앱 화면을 열지 않고 사용할 수 있습니다.
+
+- **홈 위젯**에서 켜기 또는 끄기를 직접 누르세요. 기존 위젯이 계속 앱을 열면 위젯을 삭제한 뒤 다시 추가하세요.
+- **제어센터 타일**은 처음엔 켜기를 요청합니다. 이후 마지막으로 전송에 성공한 명령의 반대 동작을 요청합니다. 아이폰에서 직접 상태를 바꾼 경우 위젯에서 원하는 동작을 지정하세요.
+- **활성 표시**는 명령 처리 중이거나 등록한 Wi-Fi 연결을 기다린다는 뜻입니다. 아이폰에서 핫스팟이 실제로 켜졌는지는 확인할 수 없습니다.
+- **Wi-Fi 대기**는 켜기 전송 후 최대 90초입니다. 등록된 Wi-Fi에 연결되면 두 곳의 강조 표시가 해제됩니다. 대기 중 위젯의 끄기나 타일을 누르면 끄기를 요청할 수 있습니다.
+- **실행 조건**은 주변 기기 권한과 블루투스입니다. 등록한 Wi-Fi 확인에는 정확한 위치 권한과 위치 기능이 필요합니다. Wi-Fi를 등록하지 않았거나 위치 확인이 제한되면 전송 결과만 표시합니다. 기기에 따라 백그라운드 키보드 등록이 제한될 수 있습니다.
 
 **설정 → 연결 확인 → Wi-Fi 선택**에서 아이폰 핫스팟에 연결한 다음 **현재 Wi-Fi 등록**을 누르고 이름을 확인합니다. Android에서 Wi-Fi 이름을 확인하려면 정확한 위치 권한과 위치 기능이 필요합니다. 비밀번호는 저장하지 않습니다. 등록을 마치면 메인에서도 Wi-Fi 선택을 열 수 있습니다.
 
 앱을 열어 둔 상태에서 등록한 Wi-Fi 이름과 일치하고 IPv4 주소를 받으면 PadLink 키보드만 종료합니다. 같은 이름의 다른 네트워크와 구분할 수 없으므로 고유한 이름을 사용하세요. 이미 핫스팟에 연결된 상태에서 키보드를 다시 연결하면 끄기 단축키를 보낼 수 있습니다. 백그라운드로 전환하면 기존처럼 키보드 세션이 종료될 수 있습니다.
 
-태블릿 빠른 설정에 **PadLink** 타일을 추가하면 앱을 바로 열 수 있습니다. 키보드를 연결하고 등록한 켬 버튼을 누른 뒤, 태블릿 Wi-Fi 목록에서 아이폰을 선택하세요. 처음 연결할 때는 아이폰의 핫스팟 암호가 필요합니다. 사용을 마치면 **핫스팟 끔 → 키보드 종료** 순서로 누르세요.
+태블릿 Wi-Fi 목록에서 아이폰을 선택하세요. 처음 연결할 때는 아이폰의 핫스팟 암호가 필요합니다. 빠른 실행 서비스는 요청이 끝나면 키보드 등록을 해제합니다.
 
 ## 인앱 업데이트
 
@@ -112,9 +122,9 @@ v0.2에서 처음 업그레이드할 때는 다운로드 폴더의 최신 APK를
 
 <a id="changes"></a>
 
-## 업데이트 내역 · v0.1 ~ v0.10
+## 업데이트 내역 · v0.1 ~ v0.11
 
-- **앱 아이콘** — 설정 → 아이콘에서 10가지 디자인을 선택합니다. 기본은 1번 파란 Wi-Fi이며, 변경이 완료되면 새 아이콘과 확인 버튼이 나타납니다. 런처에 따라 홈 화면 반영에 잠시 시간이 걸릴 수 있습니다.
+- **앱 아이콘** — 설정과 변경 완료 창에 색상과 그림을 반영한 이름을 표시합니다. 기본은 블루 웨이브입니다.
 
 - **팝업 디자인** — 업데이트, 아이폰 선택, Wi-Fi 등록 창에 둥근 카드와 알약 모양 버튼을 적용했습니다. 앱의 테마와 글꼴을 따르며, 업데이트 창에는 현재 버전과 새 버전을 함께 표시합니다.
 
@@ -122,7 +132,7 @@ v0.2에서 처음 업그레이드할 때는 다운로드 폴더의 최신 APK를
 - **아이폰 기억 및 재연결** — 마지막으로 연결에 성공한 아이폰을 기억합니다. 메인이나 위젯에서 켜기·끄기를 누르면 해당 기기에 다시 연결해 단축키를 보냅니다. 기기를 바꾸거나 시스템 페어링을 유지한 채 앱의 기록만 지울 수 있습니다.
 - **키보드 자동 종료** — 아이폰 핫스팟의 Wi-Fi 이름을 등록하면 해당 네트워크에 연결됐을 때 PadLink 키보드 세션을 종료합니다.
 - **연결 확인** — 주변 기기 권한, 블루투스 전원, 선택 기기, 페어링과 키보드 등록·연결 상태를 한곳에서 확인할 수 있습니다. 연결 시간 초과 안내를 개선하고 단축키 전송을 별도 스레드에서 처리합니다.
-- **빠른 실행** — 제어센터 타일로 앱을 열고 홈 화면 위젯으로 켜기·끄기를 요청할 수 있습니다. 앱 설정에서 타일과 위젯을 추가하는 버튼도 제공합니다.
+- **빠른 실행** — 홈 위젯과 제어센터에서 앱 화면을 열지 않고 켜기·끄기를 요청합니다. 등록한 Wi-Fi 연결을 기다리는 동안 두 곳에 진행 상태를 표시합니다.
 - **화면 구성** — 메인에서 제목과 버전 표시, 중복 버튼을 덜어냈습니다. 배경 흐림과 굴절 효과를 적용한 하단바에서 핫스팟·사용법·업데이트·설정을 누르거나 좌우로 밀어 이동합니다. 아이콘을 길게 누르면 메뉴 이름이 표시됩니다.
 - **테마와 글꼴** — 다크 모드를 켜거나 끄고 시스템 설정을 따르도록 선택할 수 있습니다. TTF·OTF 파일을 미리 보고 앱에 적용하거나 기본 글꼴로 복원할 수 있습니다.
 - **사용법과 지원** — 아이폰 단축어 만들기부터 키 등록까지 앱 안에서 안내합니다. 업데이트 탭에는 개발자 프로필과 프로젝트 소개 링크를 추가했습니다.
@@ -169,7 +179,7 @@ bash build.sh
 ### 릴리즈 관리
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
-- 기존 인증서로 서명한 파일을 GitHub 정식 릴리즈에 올립니다. 예를 들어 태그가 v0.10라면 파일명은 PadLink-0.10.apk입니다.
+- 기존 인증서로 서명한 파일을 GitHub 정식 릴리즈에 올립니다. 예를 들어 태그가 v0.11라면 파일명은 PadLink-0.11.apk입니다.
 - 릴리즈 파일을 확인한 다음 main의 update.json을 한 줄 JSON으로 갱신하세요. versionCode는 이전보다 큰 정수, version은 v를 제외한 문자열, sha256은 최종 APK의 소문자 해시입니다.
 
 ### 배포 파일 확인
@@ -177,8 +187,8 @@ bash build.sh
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-0.10.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.10/PadLink-0.10.apk) |
-| SHA-256 | `a300fa2278d7fbcf17a18b98b4fc3625d481cc254517152f0b92a610dacd752c` |
+| APK | [PadLink-0.11.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk) |
+| SHA-256 | `370c2e22c60dff5a4bf8d5dc2dd6e4a4b6b8c3344a32f536987deaab70cbab7e` |
 
 ### 참고 문서
 
