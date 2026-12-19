@@ -27,7 +27,7 @@ final class GlassBar extends LinearLayout {
         "float2 p=xy-float2(pad); float2 q=p-extent*0.5; float r=extent.y*0.5;"+
         "float2 n=q-float2(clamp(q.x,-extent.x*0.5+r,extent.x*0.5-r),0.0);"+
         "float edge=smoothstep(0.40,1.0,length(n)/r);"+
-        "float2 k=float2(p.x-center,q.y)/float2(extent.x/10.0,r);"+
+        "float2 k=float2(p.x-center,q.y)/float2(extent.x/8.0,r);"+
         "float dome=1.0-smoothstep(0.2,1.0,length(k));"+
         "float2 uv=xy-n*edge*0.39-k*dome*r*0.32;"+
         "half3 rgb=image.eval(uv).rgb;"+
