@@ -12,6 +12,7 @@ import android.provider.Settings;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
+import java.io.*;
 import java.util.concurrent.*;
 
 public final class Home extends Activity implements BluetoothProfile.ServiceListener {
@@ -23,8 +24,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     TextView status,banner,versionInfo,action,check;
     Updates updates;
     int page;
-    boolean connectionTab;
-    boolean checking(){return page==3&&connectionTab;}
+    int section;
+    boolean checking(){return page==3&&section==2;}
     String connection="아이폰을 연결하세요";
     BluetoothAdapter adapter;
     BluetoothHidDevice hid;
@@ -50,7 +51,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     TextView label(String s,int size,int color,boolean bold){
         TextView t=new TextView(this);t.setText(s);t.setTextColor(color);t.setTextSize(size);
-        t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));
+        t.setTypeface(appFont==null?Typeface.DEFAULT:appFont,bold?Typeface.BOLD:Typeface.NORMAL);
         t.setLineSpacing(dp(2),1);return t;
     }
     TextView text(LinearLayout l,String s,int size,int c,boolean bold,int margin){
@@ -70,6 +71,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);updates=new Updates(this);
+        if(installedFont().isFile())try{appFont=loadFont(installedFont());}catch(Exception ignored){installedFont().delete();}
         adapter=getSystemService(BluetoothManager.class).getAdapter();
         getWindow().setDecorFitsSystemWindows(false);
         root=new FrameLayout(this);
@@ -100,11 +102,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 ViewGroup.LayoutParams p=item.getLayoutParams();p.width=width;item.setLayoutParams(p);
             }
         });
-        setContentView(root);page=b==null?0:b.getInt("page",0);connectionTab=b!=null&&b.getBoolean("connectionTab");applyTheme(false);
+        setContentView(root);page=b==null?0:b.getInt("page",0);section=b==null?0:b.getInt("section");applyTheme(false);
         root.post(()->{ WindowInsetsController bars=root.getWindowInsetsController(); if(bars!=null)bars.setSystemBarsAppearance(dark?0:24,24); });
         if(updates.auto())updates.check();
     }
-    protected void onSaveInstanceState(Bundle out){out.putInt("page",page);out.putBoolean("connectionTab",connectionTab);super.onSaveInstanceState(out);}
+    protected void onSaveInstanceState(Bundle out){out.putInt("page",page);out.putInt("section",section);super.onSaveInstanceState(out);}
     void show(int index){
         body.removeCallbacks(refresh);page=index;nav.removeAllViews();body.removeAllViews();status=null;banner=null;versionInfo=null;
         for(int i=0;i<TABS.length;i++){
@@ -153,25 +155,115 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         show(page);
         if(animate){body.setAlpha(.65f);body.animate().alpha(1).setDuration(200).start();}
     }
+    Typeface appFont,previewFont;
+    File previewFile;
+    String previewName;
+    boolean loadingFont,resumed;
+    static String prompted;
+    AlertDialog prompt;
+    void promptUpdate(){
+        if(!resumed||isFinishing()||isDestroyed()||!updates.available||updates.running||
+           updates.waiting||updates.version==null||updates.version.equals(prompted))return;
+        prompted=updates.version;
+        prompt=new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert)
+            .setTitle("새 업데이트가 있어요")
+            .setMessage("PadLink  0.7  →  "+updates.version+"\n\n앱에서 업데이트 파일을 확인한 뒤 설치 화면을 엽니다.")
+            .setNegativeButton("나중에",null)
+            .setPositiveButton("지금 업데이트",(d,i)->{show(2);updates.download();}).show();
+    }
+    File installedFont(){return new File(getFilesDir(),"user.font");}
+    Typeface loadFont(File file)throws IOException{
+        try(DataInputStream in=new DataInputStream(new FileInputStream(file))){
+            int header=in.readInt();
+            if(header!=0x00010000&&header!=0x4f54544f&&header!=0x74727565)throw new IOException();
+        }
+        android.graphics.fonts.Font f=new android.graphics.fonts.Font.Builder(file).build();
+        return new Typeface.CustomFallbackBuilder(new android.graphics.fonts.FontFamily.Builder(f).build())
+                .setSystemFallback("sans-serif").build();
+    }
+    void fontPanel(){
+        LinearLayout c=card();
+        text(c,"사용 중인 글꼴",14,MUTED,false,0);
+        text(c,appFont==null?"시스템 기본":updates.prefs.getString("fontName","사용자 글꼴"),18,INK,true,5);
+        text(c,"PadLink에만 적용됩니다. 한글이 없는 글꼴은 시스템 글꼴로 보완합니다.",14,MUTED,false,10);
+        TextView pick=button(loadingFont?"읽는 중…":"글꼴 파일 선택",WHITE,TEAL,()->{
+            try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),73);}
+            catch(ActivityNotFoundException e){toast("파일 앱을 열 수 없습니다.");}
+        });
+        pick.setEnabled(!loadingFont);add(c,pick,16);
+        text(c,"TTF 또는 OTF  ·  최대 32 MB",13,MUTED,false,8);
+        c=card();text(c,previewFont==null?"미리보기":previewName,14,TEAL,true,0);
+        TextView sample=text(c,"아이폰을 연결하세요\nPadLink   0123456789",21,INK,false,12);
+        if(previewFont!=null){
+            sample.setTypeface(previewFont);
+            add(c,button("이 글꼴 적용",WHITE,TEAL,()->{
+                if(!previewFile.renameTo(installedFont())){toast("글꼴을 저장하지 못했습니다.");return;}
+                appFont=previewFont;previewFont=null;previewFile=null;
+                updates.prefs.edit().putString("fontName",previewName).apply();show(3);
+            }),14);
+        }
+        if(appFont!=null||previewFont!=null)add(c,button("시스템 기본으로 복원",INK,0xffedf1f3,()->{
+            if(installedFont().exists()&&!installedFont().delete()){toast("글꼴을 삭제하지 못했습니다.");return;}
+            if(previewFile!=null)previewFile.delete();
+            previewFile=null;appFont=null;previewFont=null;updates.prefs.edit().remove("fontName").apply();show(3);
+        }),10);
+    }
+    void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
+    protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request!=73||result!=RESULT_OK||data==null||data.getData()==null)return;
+        android.net.Uri uri=data.getData();
+        if(!"content".equals(uri.getScheme()))return;
+        loadingFont=true;show(3);
+        new Thread(()->{
+            File tmp=null;
+            try{
+                String name="사용자 글꼴";
+                try(android.database.Cursor cursor=getContentResolver().query(uri,new String[]{"_display_name"},null,null,null)){
+                    if(cursor!=null&&cursor.moveToFirst()&&cursor.getString(0)!=null)name=cursor.getString(0);
+                }
+                final String title=name;
+                tmp=File.createTempFile("preview",".font",getCacheDir());
+                try(InputStream in=getContentResolver().openInputStream(uri);FileOutputStream out=new FileOutputStream(tmp)){
+                    byte[] b=new byte[32768];int n,total=0;
+                    while((n=in.read(b))!=-1){
+                        if((total+=n)>32*1024*1024)throw new IOException();
+                        out.write(b,0,n);
+                    }
+                }
+                final File file=tmp;
+                Typeface font=loadFont(file);
+                runOnUiThread(()->{
+                    if(isDestroyed()||isFinishing()){file.delete();return;}
+                    if(previewFile!=null)previewFile.delete();
+                    previewFile=file;previewFont=font;previewName=title;loadingFont=false;
+                    if(page==3&&section==1)show(3);
+                });
+            }catch(Exception e){
+                if(tmp!=null)tmp.delete();
+                runOnUiThread(()->{if(!isDestroyed()){loadingFont=false;if(page==3&&section==1)show(3);toast("32 MB 이하의 올바른 TTF 또는 OTF 파일을 선택하세요.");}});
+            }
+        }).start();
+    }
     void settingsPanel(){
         LinearLayout row=box(true);
         row.setPadding(dp(4),dp(4),dp(4),dp(4));
         row.setBackground(dark?glass(0xff202329,0xff292c31,22):glass(0x70c6d2d9,0x88dce2e6,22));
         add(body,row,16);
-        for(int i=0;i<2;i++){
-            final boolean diagnosticsTab=i==1;
-            boolean selected=connectionTab==diagnosticsTab;
-            TextView tab=label(diagnosticsTab?"연결 확인":"다크 모드",15,selected?INK:MUTED,selected);
+        for(int i=0;i<3;i++){
+            final int id=i;
+            boolean selected=section==id;
+            TextView tab=label(new String[]{"다크 모드","글꼴","연결 확인"}[i],14,selected?INK:MUTED,selected);
             tab.setMinHeight(dp(48));tab.setGravity(Gravity.CENTER);
             if(selected)tab.setBackground(dark?glass(0xff494b50,0xff393b40,18):glass(WHITE,0xfaffffff,18));
             tab.setSelected(selected);tab.setFocusable(true);
             tab.setOnClickListener(v->{
-                if(connectionTab==diagnosticsTab)return;
-                connectionTab=diagnosticsTab;show(3);
+                if(section==id)return;
+                section=id;show(3);
             });
             half(row,tab,0);
         }
-        if(connectionTab)diagnostics();else settings();
+        if(section==2)diagnostics();else if(section==1)fontPanel();else settings();
     }
     void settings(){
         LinearLayout c=card();
@@ -286,7 +378,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
-        Switch toggle=new Switch(this);toggle.setText("앱을 열 때 자동 확인");toggle.setTextColor(INK);
+        Switch toggle=new Switch(this);toggle.setText("앱을 열 때 자동 확인");toggle.setTextColor(INK);toggle.setTypeface(appFont);
         toggle.setChecked(updates.auto());toggle.setMinHeight(dp(48));
         toggle.setOnCheckedChangeListener((v,x)->updates.prefs.edit().putBoolean("auto",x).apply());add(c,toggle,12);
         LinearLayout links=card();
@@ -296,7 +388,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         step("설치 안내","새 버전이 있을 때 업데이트 버튼을 누르면 앱 안에서 파일을 받아 검증합니다. 처음에는 PadLink의 ‘이 출처 허용’을 켜고 돌아오세요. 마지막 설치는 안드로이드에서 승인하세요.");
     }
     void updateStatus(){
-        nav.badge=updates.available;nav.invalidate();
+        promptUpdate();nav.badge=updates.available;nav.invalidate();
         if(banner!=null){
             banner.setVisibility(updates.available?View.VISIBLE:View.GONE);
             banner.setText("새 버전  "+updates.version+"     업데이트 보기  →");
@@ -388,7 +480,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         note("아이폰을 연결하세요");
     }
     protected void onStart(){super.onStart();active=true;if(checking())inspect();}
-    protected void onResume(){super.onResume();updates.resumed();}
+    protected void onResume(){super.onResume();resumed=true;updates.resumed();promptUpdate();}
+    protected void onPause(){resumed=false;super.onPause();}
     protected void onStop(){active=false;body.removeCallbacks(refresh);closeKeys();super.onStop();}
-    protected void onDestroy(){keys.shutdown();super.onDestroy();}
+    protected void onDestroy(){if(prompt!=null)prompt.dismiss();if(previewFile!=null)previewFile.delete();keys.shutdown();super.onDestroy();}
 }
