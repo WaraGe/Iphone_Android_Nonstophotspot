@@ -29,14 +29,16 @@ jobs:
           sudo chown "$USER" /dev/kvm
           curl --max-time 12 -sSL -w ' status=%{http_code}\n' https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update.json | head -c 300 || true
           dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
-          sdkmanager 'system-images;android-35;google_apis;x86_64' 'emulator' >/tmp/sdklog
+          sdkmanager 'system-images;android-35;default;x86_64' 'emulator' >/tmp/sdklog
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-35;google_apis;x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
+          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-35;default;x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
           if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
           ls "$ANDROID_AVD_HOME/pad.avd/config.ini"
+          sed -i -E "/^hw.lcd.(width|height|density) *=/d" "$ANDROID_AVD_HOME/pad.avd/config.ini"
+          printf "\nhw.lcd.width=1000\nhw.lcd.height=1600\nhw.lcd.density=200\n" >> "$ANDROID_AVD_HOME/pad.avd/config.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds
-          "$ANDROID_HOME/emulator/emulator" -dns-server "${dns:-168.63.129.16}" -avd pad -memory 2048 -cores 2 -no-snapshot-save -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -dns-server "${dns:-168.63.129.16}" -avd pad -memory 3072 -cores 2 -no-snapshot-save -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
           pid=$!
           trap 'tail -40 /tmp/emu; timeout 5 adb logcat -b crash -d | tail -40; timeout 5 adb emu kill || true' EXIT
           sleep 6; kill -0 $pid
@@ -47,8 +49,6 @@ jobs:
           adb shell ping -c 1 -W 2 raw.githubusercontent.com || true
           adb shell date
           which convert || sudo apt-get install -qq -y imagemagick
-          adb shell wm size 1600x2560
-          adb shell wm density 310
           sleep 12
           adb install -r downloads/PadLink-0.10.apk
           adb shell dumpsys package com.ukbuild.padlink > /tmp/padpkg
@@ -70,8 +70,8 @@ jobs:
                   labels={n.get('text'):n for n in root.iter('node') if n.get('text')}
                   icons={n.get('content-desc'):n for n in root.iter('node') if n.get('class')=='android.widget.ImageButton'}
                   if icons:break
-                  if 'Wait' in labels and any('Pixel Launcher' in title for title in labels):
-                      x,y,r,b=map(int,re.findall(r'\d+',labels['Wait'].get('bounds')))
+                  if 'Wait' in labels and any('Launcher' in title for title in labels):
+                      x,y,r,b=map(int,re.findall(r'\d+',labels['Close app'].get('bounds')))
                       adb('input','tap',str((x+r)//2),str((y+b)//2))
                       time.sleep(3)
                   print('Waiting for navigation',list(labels),flush=True)
