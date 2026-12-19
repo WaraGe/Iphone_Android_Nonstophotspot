@@ -104,6 +104,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         });
         setContentView(root);page=b==null?0:b.getInt("page",0);section=b==null?0:b.getInt("section");applyTheme(false);
         root.post(()->{ WindowInsetsController bars=root.getWindowInsetsController(); if(bars!=null)bars.setSystemBarsAppearance(dark?0:24,24); });
+        if(b==null)widgetIntent(getIntent());
         if(updates.auto())updates.check();
     }
     protected void onSaveInstanceState(Bundle out){out.putInt("page",page);out.putInt("section",section);super.onSaveInstanceState(out);}
@@ -162,7 +163,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     static String prompted;
     AlertDialog prompt;
     void promptUpdate(){
-        if(!resumed||isFinishing()||isDestroyed()||!updates.available||updates.running||
+        if((queuedKey!=0&&SystemClock.elapsedRealtime()<expires)||!resumed||isFinishing()||isDestroyed()||!updates.available||updates.running||
            updates.waiting||updates.version==null||updates.version.equals(prompted))return;
         prompted=updates.version;
         prompt=new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert)
@@ -245,6 +246,48 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             }
         }).start();
     }
+    void launchOptions(){
+        LinearLayout c=card();
+        text(c,"빠른 실행",18,INK,true,0);
+        add(c,button("제어센터에 추가",INK,0xffe8f1f4,()->{
+            try{
+                getSystemService(android.app.StatusBarManager.class).requestAddTileService(
+                    new ComponentName(this,Quick.class),"PadLink",Icon.createWithResource(this,R.drawable.tile),
+                    getMainExecutor(),r->toast(r==android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED?"제어센터에 추가했습니다.":
+                    r==android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED?"이미 추가되어 있습니다.":"제어센터 편집에서 PadLink를 추가하세요."));
+            }catch(RuntimeException e){toast("제어센터 편집에서 PadLink를 추가하세요.");}
+        }),14);
+        add(c,button("홈 화면 위젯 추가",INK,0xffe8f1f4,()->{
+            try{
+                android.appwidget.AppWidgetManager m=android.appwidget.AppWidgetManager.getInstance(this);
+                if(m.isRequestPinAppWidgetSupported()&&m.requestPinAppWidget(new ComponentName(this,PadWidget.class),null,null))return;
+            }catch(RuntimeException ignored){}
+            toast("홈 화면을 길게 누른 후 위젯에서 PadLink를 추가하세요.");
+        }),8);
+        text(c,"추가 창이 뜨지 않으면 제어센터 편집 또는 홈 화면 위젯 목록에서 PadLink를 찾으세요.",13,MUTED,false,10);
+    }
+    int queuedKey;
+    long expires;
+    void widgetIntent(Intent i){
+        if(i.getComponent()==null||!(getPackageName()+".WidgetAction").equals(i.getComponent().getClassName()))return;
+        int key=i.getIntExtra("shortcut",0);i.removeExtra("shortcut");
+        if(key!=30&&key!=31)return;
+        queuedKey=key;expires=SystemClock.elapsedRealtime()+30000;
+        body.postDelayed(()->{if(queuedKey!=0&&SystemClock.elapsedRealtime()>=expires){queuedKey=0;promptUpdate();}},30050);
+        if(active)runWidget();
+    }
+    protected void onNewIntent(Intent i){
+        super.onNewIntent(i);setIntent(i);queuedKey=0;show(0);widgetIntent(i);
+    }
+    void runWidget(){
+        if(linked)deliver();else startKeys();
+    }
+    void deliver(){
+        if(queuedKey==0||!linked||!active)return;
+        int k=queuedKey;queuedKey=0;
+        if(SystemClock.elapsedRealtime()<expires){send(k);body.postDelayed(this::promptUpdate,600);}
+        else note("연결됨 · 단축키를 다시 누르세요.");
+    }
     void settingsPanel(){
         LinearLayout row=box(true);
         row.setPadding(dp(4),dp(4),dp(4),dp(4));
@@ -263,7 +306,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             });
             half(row,tab,0);
         }
-        if(section==2)diagnostics();else if(section==1)fontPanel();else settings();
+        if(section==2)diagnostics();else if(section==1)fontPanel();else {settings();launchOptions();}
     }
     void settings(){
         LinearLayout c=card();
@@ -345,11 +388,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         LinearLayout copy=box(false);half(info,copy,12);
         text(copy,"블루투스 키보드",13,MUTED,false,0);
         status=text(copy,connection,18,INK,true,3);
-        TextView choose=button("아이폰 선택",WHITE,INK,this::startKeys);
+        TextView choose=button("아이폰 선택",WHITE,INK,()->{queuedKey=0;startKeys();});
         if(wide){choose.setMinWidth(dp(130));top.addView(choose);}else add(top,choose,14);
         LinearLayout row=box(true);add(c,row,18);
         half(row,button("블루투스 설정",INK,0xffeff3f5,()->startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))),0);
-        half(row,button("키보드 종료",INK,0xffeff3f5,this::closeKeys),10);
+        half(row,button("키보드 종료",INK,0xffeff3f5,()->{queuedKey=0;closeKeys();}),10);
         c=card();text(c,"핫스팟 단축키",17,INK,true,0);
         row=box(true);add(c,row,14);
         half(row,shortcut(true),0);half(row,shortcut(false),12);
@@ -424,12 +467,13 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             BluetoothDevice d=devices.get(i);
             names[i]=d.getName()==null?d.getAddress():d.getName();
         }
-        new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("아이폰 선택").setItems(names,(dialog,i)->{
+        new AlertDialog.Builder(this,dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert).setTitle(queuedKey==0?"아이폰 선택":queuedKey==30?"선택 후 핫스팟 켜기":"선택 후 핫스팟 끄기").setItems(names,(dialog,i)->{
             if(hid==null)return;
             target=devices.get(i);
             linked=hid.getConnectionState(target)==BluetoothProfile.STATE_CONNECTED;
             note(linked?"키보드 연결됨":hid.connect(target)?"아이폰 연결 중…":"연결 요청 실패");
-        }).setNegativeButton("취소",null).show();
+            deliver();
+        }).setNegativeButton("취소",(d,w)->queuedKey=0).setOnCancelListener(d->queuedKey=0).show();
     }
     static final byte[] DESCRIPTOR={5,1,9,6,(byte)161,1,(byte)133,1,5,7,25,(byte)224,41,(byte)231,21,0,37,1,117,1,(byte)149,8,(byte)129,2,(byte)149,1,117,8,(byte)129,1,(byte)149,6,117,8,21,0,37,101,5,7,25,0,41,101,(byte)129,0,(byte)192};
     public void onServiceConnected(int id,BluetoothProfile profile){
@@ -445,12 +489,14 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             public void onConnectionStateChanged(BluetoothDevice d,int state){
                 if(profile!=hid||!d.equals(target))return;
                 linked=state==BluetoothProfile.STATE_CONNECTED;
+                if(linked&&queuedKey!=0){deliver();return;}
                 note(linked?"키보드 연결됨":state==BluetoothProfile.STATE_CONNECTING?"연결 중…":"아이폰을 다시 선택하세요.");
             }
         })){closeKeys();note("키보드 등록 실패 · 다른 키보드 앱을 확인하세요.");}
     }
     public void onServiceDisconnected(int id){hid=null;closeKeys();}
     void send(int key){
+        queuedKey=0;
         final BluetoothHidDevice h=hid;final BluetoothDevice d=target;
         if(h==null||d==null||!linked){note("아이폰을 먼저 선택하세요.");return;}
         if(sending)return;
@@ -479,9 +525,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
         note("아이폰을 연결하세요");
     }
-    protected void onStart(){super.onStart();active=true;if(checking())inspect();}
+    protected void onStart(){super.onStart();active=true;if(checking())inspect();if(queuedKey!=0)runWidget();}
     protected void onResume(){super.onResume();resumed=true;updates.resumed();promptUpdate();}
     protected void onPause(){resumed=false;super.onPause();}
-    protected void onStop(){active=false;body.removeCallbacks(refresh);closeKeys();super.onStop();}
+    protected void onStop(){active=false;queuedKey=0;body.removeCallbacks(refresh);closeKeys();super.onStop();}
     protected void onDestroy(){if(prompt!=null)prompt.dismiss();if(previewFile!=null)previewFile.delete();keys.shutdown();super.onDestroy();}
 }
