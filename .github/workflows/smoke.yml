@@ -25,12 +25,15 @@ jobs:
           set -eu
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           test -e /dev/kvm || exit 2
+          sudo apt-get update -qq && sudo apt-get install -y -qq libpulse0 libxkbcommon-x11-0 libxcb-cursor0 libnss3 libxcomposite1 libxdamage1 libxrandr2 libasound2t64 >/dev/null
           sudo chown "$USER" /dev/kvm
           sdkmanager 'system-images;android-35;google_apis;x86_64' 'emulator' >/tmp/sdklog
           echo no | avdmanager create avd -n pad -k 'system-images;android-35;google_apis;x86_64' --force
-          emulator -avd pad -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/emu 2>&1 &
-          trap 'adb logcat -b crash -d | tail -40; tail -10 /tmp/emu; adb emu kill || true' EXIT
-          timeout 150 adb wait-for-device
+          "$ANDROID_HOME/emulator/emulator" -avd pad -memory 2048 -cores 2 -no-metrics -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
+          pid=$!
+          trap 'tail -40 /tmp/emu; timeout 5 adb logcat -b crash -d | tail -40; timeout 5 adb emu kill || true' EXIT
+          sleep 6; kill -0 $pid
+          timeout 90 adb wait-for-device
           for i in {1..60}; do if adb shell getprop sys.boot_completed | grep -q 1; then break; fi; sleep 2; done
           adb shell input keyevent 82
           adb install downloads/PadLink-0.3.apk
