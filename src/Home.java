@@ -159,7 +159,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         for(int i=0;i<2;i++){
             final boolean diagnosticsTab=i==1;
             boolean selected=connectionTab==diagnosticsTab;
-            TextView tab=label(diagnosticsTab?"연결 확인":"화면",15,selected?INK:MUTED,selected);
+            TextView tab=label(diagnosticsTab?"연결 확인":"다크 모드",15,selected?INK:MUTED,selected);
             tab.setMinHeight(dp(48));tab.setGravity(Gravity.CENTER);
             if(selected)tab.setBackground(dark?glass(0xff494b50,0xff393b40,18):glass(WHITE,0xfaffffff,18));
             tab.setSelected(selected);tab.setFocusable(true);
@@ -173,7 +173,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     void settings(){
         LinearLayout c=card();
-        text(c,"다크 모드",19,INK,true,0);
+        text(c,"테마 선택",19,INK,true,0);
         text(c,mode()==0?"시스템 설정에 따라 전환합니다.":"시스템 설정과 관계없이 선택한 모드를 유지합니다.",14,MUTED,false,6);
         LinearLayout row=box(true);add(c,row,16);
         String[] choices={"자동","켜기","끄기"};
