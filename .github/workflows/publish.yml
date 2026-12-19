@@ -1,0 +1,36 @@
+name: Publish PadLink v0.4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK and publish v0.4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=PadLink-0.4.apk
+          digest=91402877bef0fd5d5da3d0e95d3d971d96e0e938f7cd5d35f06e410fa4ebda5a
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" --jq '.content' | base64 -d > "$apk"
+          echo "$digest  $apk" | sha256sum -c -
+          gh release create v0.4 "$apk" --target "$GITHUB_SHA" --title 'PadLink v0.4' --notes "아이폰 단축어를 실행하는 Android 블루투스 키보드입니다.
+
+          - Android 14 이상, Bluetooth HID 장치 모드 필요
+          - 화면 내용이 비치는 하단바에 실시간 배경 흐림과 가장자리 굴절을 적용했습니다.
+          - 선택한 탭을 따라 유리 렌즈가 이동하고 탭별 아이콘을 표시합니다.
+          - 업데이트 탭에 [WaraGe 프로필](https://github.com/WaraGe)과 프로젝트 소개 링크를 추가했습니다.
+          - 기존 단축키와 서명을 유지합니다 (versionCode 13). v0.3에서 인앱 업데이트를 이용할 수 있습니다.
+
+          [설정 가이드](https://github.com/$GH_REPO#setup)
+
+          SHA-256 · $digest" --latest
+          mkdir check
+          gh release download v0.4 -p "$apk" -D check
+          cmp "$apk" "check/$apk"
