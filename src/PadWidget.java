@@ -15,9 +15,10 @@ public final class PadWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.enable,command(c,30));
         v.setOnClickPendingIntent(R.id.disable,command(c,31));
         v.setOnClickPendingIntent(R.id.launch_app,PendingIntent.getActivity(c,0,new Intent(c,Home.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
+        HotspotService service=HotspotService.running;
         int key=HotspotService.activeKey();
         v.setTextViewText(R.id.open,Lang.t(c,HotspotService.caption(c)));
-        v.setTextViewText(R.id.enable,Lang.t(c,key==30?(HotspotService.running.waiting?"연결 대기":"켜는 중…"):"켜기"));
+        v.setTextViewText(R.id.enable,Lang.t(c,key==30?(service!=null&&service.waiting?"연결 대기":"켜는 중…"):"켜기"));
         v.setTextViewText(R.id.disable,Lang.t(c,key==31?"끄는 중…":"끄기"));
         v.setInt(R.id.enable,"setBackgroundResource",key==30?R.drawable.enable:R.drawable.widget_on);
         v.setInt(R.id.disable,"setBackgroundResource",key==31?R.drawable.enable:R.drawable.widget_off);
