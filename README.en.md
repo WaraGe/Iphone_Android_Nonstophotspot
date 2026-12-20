@@ -2,18 +2,18 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="100" alt="PadLink">
 
-# PadLink 1.0 (Beta)
+# PadLink 1.0.1 (Beta)
 
 [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-34465A?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/English-0F766E?style=for-the-badge)](README.en.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-34465A?style=for-the-badge)](README.zh-CN.md)
 
 **Turn your iPhone’s Personal Hotspot on or off from your OPPO Pad.**
 
-![Version](https://img.shields.io/badge/PadLink-v1.0_Beta-0F766E?style=flat-square)
+![Version](https://img.shields.io/badge/PadLink-v1.0.1_Beta-0F766E?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
 ![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
 
-[![Download APK](https://img.shields.io/badge/Android_APK-Download-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk)
+[![Download APK](https://img.shields.io/badge/Android_APK-Download-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk)
 
 [Setup](#setup) · [Keyboard shortcuts](#keys) · [Troubleshooting](#help) · [What’s new](#changes) · [Build](#build)
 
@@ -35,7 +35,7 @@ The app interface and screenshots are in Korean. The four icons along the bottom
 | Updates · 업데이트 | Check for and install updates, view the developer profile and project page |
 | Settings · 설정 | Change the theme, font or icon and check connections |
 
-| Hotspot | Connection status · Light | Settings · Dark |
+| Hotspot | Connection status · Light | Hotspot · Dark |
 | --- | --- | --- |
 | ![Hotspot controls](docs/home.jpg) | ![Connection status](docs/connection.jpg) | ![Dark mode](docs/dark.jpg) |
 
@@ -83,7 +83,7 @@ Look for **단축키 전송 준비 완료** (Ready to send) under Connection sta
 ### 2. Connect your tablet as a keyboard
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
-2. Install [PadLink-1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk) on your tablet. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0).
+2. Install [PadLink-1.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk) on your tablet. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0.1).
 3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **키보드 연결됨** (Keyboard connected) appears.
 
@@ -130,7 +130,11 @@ Since v0.3, PadLink checks [version information](update.json) on launch. Disable
 
 <a id="changes"></a>
 
-## What’s new · v0.1–v1.0 (Beta)
+## What’s new · v0.1–v1.0.1 (Beta)
+
+- Light mode pairs the sky blue and mint of Aurora Link with white cards and navy text.
+- Connection status and iPhone selection now sit at the top. Tap the mint **On** tile or the peach **Off** tile. Bluetooth settings and keyboard disconnect are below them.
+- Dark mode uses the same layout. Your keyboard shortcuts stay the same.
 
 - **Icons** — Aurora Link is the new default in v1.0 Beta. All ten previous icons, including Blue Wave, are still available. The launcher may take a moment to refresh.
 - **Dialogs** — Rounded cards and pill buttons follow the app theme and font. The update prompt compares the installed and available versions.
@@ -185,7 +189,7 @@ An APK signed with a different key cannot replace the official build in place. T
 ### Publishing a release
 
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
-- Sign the APK with the existing key. Publish PadLink-1.0.apk under v1.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English and Simplified Chinese.
+- Sign the APK with the existing key. Publish PadLink-1.0.1.apk under v1.0.1, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English and Simplified Chinese.
 - Verify the published file before updating update.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
 
 ### Verify the download
@@ -193,8 +197,8 @@ An APK signed with a different key cannot replace the official build in place. T
 | Field | Value |
 | --- | --- |
 | Package | `com.ukbuild.padlink` |
-| APK | [PadLink-1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk) |
-| SHA-256 | `20c4842d412fdd8db531cd9a84789370696b921c0fdb03992b3aafa2028387c7` |
+| APK | [PadLink-1.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk) |
+| SHA-256 | `c3fc85a453e76cdf2c1d9e30db475e0e19a8b087904812ba64579aab131662f5` |
 
 ### References
 

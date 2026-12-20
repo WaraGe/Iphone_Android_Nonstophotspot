@@ -2,18 +2,18 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="100" alt="PadLink">
 
-# PadLink 1.0 (Beta)
+# PadLink 1.0.1 (Beta)
 
 [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-0F766E?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/English-34465A?style=for-the-badge)](README.en.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-34465A?style=for-the-badge)](README.zh-CN.md)
 
 **오포패드에서 버튼을 눌러 아이폰 핫스팟을 켜고 끄세요.**
 
-![Version](https://img.shields.io/badge/PadLink-v1.0_Beta-0F766E?style=flat-square)
+![Version](https://img.shields.io/badge/PadLink-v1.0.1_Beta-0F766E?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
 ![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
 
-[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk)
+[![APK 다운로드](https://img.shields.io/badge/Android_APK-다운로드-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk)
 
 [처음 설정하기](#setup) · [단축키](#keys) · [문제 해결](#help) · [업데이트 내역](#changes) · [직접 빌드](#build)
 
@@ -31,7 +31,7 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 | 업데이트 | 새 버전 확인 및 설치, 개발자 프로필과 프로젝트 소개 |
 | 설정 | 다크 모드 · 글꼴 · 연결 확인 · 아이콘 |
 
-| 핫스팟 | 연결 확인 · 라이트 | 설정 · 다크 |
+| 핫스팟 | 연결 확인 · 라이트 | 핫스팟 · 다크 |
 | --- | --- | --- |
 | ![핫스팟](docs/home.jpg) | ![연결 확인](docs/connection.jpg) | ![다크 모드](docs/dark.jpg) |
 
@@ -77,7 +77,7 @@ PadLink는 안드로이드 태블릿을 **블루투스 키보드**로 사용합�
 ### 2. 패드를 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 태블릿에 [PadLink-1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0)에서도 받을 수 있습니다.
+2. 태블릿에 [PadLink-1.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0.1)에서도 받을 수 있습니다.
 3. PadLink에서 **아이폰 선택**을 누르고 주변 기기 권한을 허용합니다. 필요하면 시작 버튼을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **키보드 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -126,7 +126,11 @@ v0.2에서 처음 업그레이드할 때는 다운로드 폴더의 최신 APK를
 
 <a id="changes"></a>
 
-## 업데이트 내역 · v0.1 ~ v1.0 (Beta)
+## 업데이트 내역 · v0.1 ~ v1.0.1 (Beta)
+
+- 라이트 모드에 오로라 링크 아이콘의 하늘색과 민트색을 담고, 흰 카드에 짙은 남색 글씨를 사용했습니다.
+- 연결 상태와 아이폰 선택을 맨 위에 모았습니다. **켜기**는 민트색, **끄기**는 살구색으로 구분하고 블루투스 설정과 키보드 종료는 아래로 옮겼습니다.
+- 다크 모드에서도 같은 위치에 버튼이 표시됩니다. 단축키는 기존 그대로입니다.
 
 - **앱 아이콘** — 설정과 변경 완료 창에 색상과 그림을 반영한 이름을 표시합니다. v1.0 베타에서 오로라 링크를 기본으로 추가했습니다. 블루 웨이브를 포함한 기존 10종도 그대로 선택할 수 있습니다.
 
@@ -185,7 +189,7 @@ bash build.sh
 - 매 릴리즈에 [변경 내역 템플릿](.github/RELEASE_TEMPLATE.md)을 사용해 한국어, 영어, 중국어 간체로 같은 변경 사항과 주의점을 작성합니다. README 세 언어의 다운로드 링크와 검증 정보도 함께 갱신합니다.
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
-- 기존 인증서로 서명한 파일을 GitHub 정식 릴리즈에 올립니다. 예를 들어 태그가 v1.0라면 파일명은 PadLink-1.0.apk입니다.
+- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v1.0.1라면 파일명은 PadLink-1.0.1.apk입니다.
 - 릴리즈 파일을 확인한 다음 main의 update.json을 한 줄 JSON으로 갱신하세요. versionCode는 이전보다 큰 정수, version은 v를 제외한 문자열, sha256은 최종 APK의 소문자 해시입니다.
 
 ### 배포 파일 확인
@@ -193,8 +197,8 @@ bash build.sh
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk) |
-| SHA-256 | `20c4842d412fdd8db531cd9a84789370696b921c0fdb03992b3aafa2028387c7` |
+| APK | [PadLink-1.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk) |
+| SHA-256 | `c3fc85a453e76cdf2c1d9e30db475e0e19a8b087904812ba64579aab131662f5` |
 
 ### 참고 문서
 
