@@ -13,8 +13,10 @@ jobs:
             curl --retry 2 --max-time 20 -fsS "https://www.icloud.com/shortcuts/api/records/$id" -o record.json || continue
             jq -c '{id:.recordName,name:.fields.name.value,count:.fields.actionCount.value,types:.fields.actionIdentifiers.value,keys:(.fields|keys)}' record.json
             url=$(jq -r '.fields.shortcut.value.downloadURL' record.json)
-            if [[ "$url" == https://*.icloud.com/* || "$url" == https://*.apple.com/* ]]; then
-              curl --max-time 20 -fsS "$url" -o raw.plist || continue
+            jq -r ".fields.signingStatus.value,.fields.signedShortcut.value.size" record.json
+            echo "$url" | cut -d / -f 3
+            if [[ "$url" == https://* ]]; then
+              curl --proto "=https" --max-time 20 -fsSL "$url" -o raw.plist || continue
               python -c "import plistlib;print(str(plistlib.load(open('raw.plist','rb'))['WFWorkflowActions'])[:600])" || true
             fi
           done
