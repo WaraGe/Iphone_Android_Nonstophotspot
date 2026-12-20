@@ -1,17 +1,19 @@
 <div align="center">
 
-# PadLink
+<img src="res/mipmap-xxxhdpi/aurora.webp" width="100" alt="PadLink">
+
+# PadLink 1.0 (Beta)
 
 [![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-34465A?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/English-34465A?style=for-the-badge)](README.en.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0F766E?style=for-the-badge)](README.zh-CN.md)
 
 **在 OPPO 平板上轻点一下，即可开启或关闭 iPhone 的个人热点。**
 
-![Version](https://img.shields.io/badge/PadLink-v0.11-0F766E?style=flat-square)
+![Version](https://img.shields.io/badge/PadLink-v1.0_Beta-0F766E?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
 ![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
 
-[![下载 APK](https://img.shields.io/badge/Android_APK-%E4%B8%8B%E8%BD%BD-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk)
+[![下载 APK](https://img.shields.io/badge/Android_APK-%E4%B8%8B%E8%BD%BD-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk)
 
 [首次设置](#setup) · [快捷键](#keys) · [常见问题](#help) · [更新记录](#changes) · [自行构建](#build)
 
@@ -39,7 +41,7 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 
 点按图标或在底栏左右滑动即可切换页面，长按图标可查看名称。更新图标上的红点表示有新版本。进入更新页还可以访问 [WaraGe 的主页](https://github.com/WaraGe)和[项目介绍](README.zh-CN.md)。
 
-在**设置 → 图标（아이콘）**中点选图片即可更换桌面图标。对勾表示当前选择。选择**蓝色波纹（블루 웨이브）**可恢复默认图标。
+在**设置 → 图标（아이콘）**中点选图片即可更换桌面图标。对勾表示当前选择。选择**极光互联（오로라 링크）**可恢复默认图标。
 
 | 选择图标 | 更换成功 |
 | --- | --- |
@@ -81,7 +83,7 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 ### 2. 将平板连接为蓝牙键盘
 
 1. 通过蓝牙配对两台设备。已配对的设备无需取消配对。
-2. 在平板上安装 [PadLink-0.11.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v0.11)下载。
+2. 在平板上安装 [PadLink-1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0)下载。
 3. 在 PadLink 中点按**选择 iPhone（아이폰 선택）**，允许「附近的设备」权限。如有需要，再点按一次。
 4. 从列表中选择 iPhone，保持应用在前台，直到出现 **키보드 연결됨**（键盘已连接）。
 
@@ -128,9 +130,9 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 
 <a id="changes"></a>
 
-## 更新记录 · v0.1 至 v0.11
+## 更新记录 · v0.1 至 v1.0 测试版
 
-- **应用图标** — 提供十种按颜色和图案命名的图标，默认使用蓝色波纹。桌面可能需要一点时间才能刷新。
+- **应用图标** — v1.0 测试版新增默认图标「极光互联」，并保留「蓝色波纹」等原有十款图标。桌面可能需要一点时间才能刷新。
 - **弹窗** — 更新、选择 iPhone 和登记 Wi-Fi 的弹窗采用圆角卡片和胶囊按钮，跟随应用主题和字体。更新弹窗同时显示当前版本和新版本。
 - **热点控制** — 移除单独的 F8 和 O+ Connect 按钮，统一使用 Ctrl + Shift + 1 和 2。
 - **自动重连** — 记住上次成功连接的 iPhone，支持更换设备或清除记录，同时保留系统配对。
@@ -183,7 +185,7 @@ bash build.sh
 ### 发布管理
 
 - 递增 AndroidManifest.xml 中的版本名称和版本号，并更新应用内的版本显示。
-- 使用原有证书签名，将 PadLink-0.11.apk 上传到 v0.11 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语和简体中文更新记录。
+- 使用原有证书签名，将 PadLink-1.0.apk 上传到 v1.0 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语和简体中文更新记录。
 - 核对发布文件后，在 main 分支更新单行 JSON 文件 update.json。versionCode 为递增整数，version 不带 v，sha256 为最终 APK 的小写哈希值。
 
 ### 核对安装包
@@ -191,8 +193,8 @@ bash build.sh
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.ukbuild.padlink` |
-| APK | [PadLink-0.11.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v0.11/PadLink-0.11.apk) |
-| SHA-256 | `370c2e22c60dff5a4bf8d5dc2dd6e4a4b6b8c3344a32f536987deaab70cbab7e` |
+| APK | [PadLink-1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0/PadLink-1.0.apk) |
+| SHA-256 | `20c4842d412fdd8db531cd9a84789370696b921c0fdb03992b3aafa2028387c7` |
 
 ### 参考资料
 
