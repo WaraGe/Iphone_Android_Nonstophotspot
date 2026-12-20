@@ -483,34 +483,24 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         LinearLayout row=box(true);
         row.setPadding(dp(4),dp(4),dp(4),dp(4));
         row.setBackground(dark?glass(0xff202329,0xff292c31,22):glass(0x99c6e7ff,0x99b9f5ea,22));
-        String[] tabs={"다크 모드","글꼴","연결 확인","빠른 실행","아이콘"};
-        HorizontalScrollView strip=new HorizontalScrollView(this);
-        strip.setFillViewport(true);
-        strip.setHorizontalScrollBarEnabled(false);
-        strip.addView(row);
-        add(body,strip,16);
+        String[] tabs={"다크 모드","테마","연결 확인","빠른 실행"};
+        if(section==4)section=1;
+        add(body,row,16);
         for(int i=0;i<tabs.length;i++){
             final int id=i;
             boolean selected=section==id;
-            TextView tab=label(tabs[i],14,selected?TEAL:MUTED,selected);
-            tab.setMinHeight(dp(48));tab.setGravity(Gravity.CENTER);
+            TextView tab=label(tabs[i],15,selected?TEAL:MUTED,selected);
+            tab.setMinHeight(dp(56));tab.setGravity(Gravity.CENTER);
             if(selected)tab.setBackground(dark?glass(0xff494b50,0xff393b40,18):glass(WHITE,0xfaffffff,18));
             tab.setSelected(selected);tab.setFocusable(true);
-            tab.setOnClickListener(v->{
-                if(section==id)return;
-                section=id;show(3);
-            });
-            tab.setSingleLine(true);
-            tab.setPadding(dp(6),0,dp(6),0);
-            tab.setMinWidth(dp(48));
-            row.addView(tab,new LinearLayout.LayoutParams(-2,-2,1));
-            if(selected)strip.post(()->strip.scrollTo(tab.getLeft()+(tab.getWidth()-strip.getWidth())/2,0));
+            tab.setOnClickListener(v->{if(section!=id){section=id;show(3);}});
+            tab.setPadding(dp(2),0,dp(2),0);
+            row.addView(tab,new LinearLayout.LayoutParams(0,-2,1));
         }
         switch(section){
-            case 1: fontPanel();break;
+            case 1: fontPanel();iconPanel();break;
             case 2: diagnostics();break;
             case 3: launchOptions();break;
-            case 4: iconPanel();break;
             default: settings();
         }
     }
