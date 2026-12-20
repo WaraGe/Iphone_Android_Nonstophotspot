@@ -1,6 +1,6 @@
 <div align="center">
 
-[한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)
+[한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)　·　[日本語](README.ja.md)　·　[Русский](README.ru.md)
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
@@ -21,7 +21,7 @@ Android 14+　·　[1.0.0 · 정식 출시](https://github.com/WaraGe/Iphone_And
 ## v1.1.0 변경 예정 사항
 
 - 설정 탭 4개 복원 및 글꼴·아이콘을 테마로 통합
-- 한국어(기본), 영어, 중국어 간체 언어 선택 및 저장
+- 시스템 언어 자동 감지 및 한국어·영어·중국어 간체·일본어·러시아어 선택 (기타 언어는 영어)
 - 투명 위젯의 비대칭 켜기·끄기 버튼과 앱 열기 기능
 - iPhone 단축어 켬·끔 전용 다운로드 버튼
 
