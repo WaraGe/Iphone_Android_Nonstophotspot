@@ -10,11 +10,14 @@
 
 Android 14+　·　[1.0.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0.0)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.0/PadLink-1.0.0.apk) [![Hotspot On](https://img.shields.io/badge/Hotspot_On-00796F?style=for-the-badge&logo=apple&logoColor=white)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125) [![Hotspot Off](https://img.shields.io/badge/Hotspot_Off-AA4B20?style=for-the-badge&logo=apple&logoColor=white)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
+[![Hotspot off](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
 [Setup](#setup) · [Keyboard shortcuts](#keys) · [Troubleshooting](#help) · [What’s new](#changes) · [Build](#build)
 
 </div>
+
+> In development: four settings tabs, unified theme controls and a refreshed transparent widget. Screenshots below show 1.0.0.
+
 
 PadLink connects your Android phone or tablet as a **virtual Bluetooth keyboard**. The Android device sends a key combination and Full Keyboard Access on your iPhone runs the assigned shortcut. Select the hotspot in the Android device’s Wi-Fi settings to get online.
 
