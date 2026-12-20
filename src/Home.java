@@ -354,7 +354,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     void refreshDevice(){
         boolean saved=!savedAddress().isEmpty();
         if(deviceButton!=null)deviceButton.setText(Lang.t(this,!saved?"아이폰 선택":linked?"기기 변경":"바로 연결"));
-        if(deviceLabel!=null)deviceLabel.setText(saved?"가상 블루투스 키보드  ·  "+savedName():"가상 블루투스 키보드");
+        if(deviceLabel!=null)deviceLabel.setText(Lang.t(this,"가상 블루투스 키보드")+(saved?"  ·  "+savedName():""));
     }
     void rememberConnected(){
         if(!linked||target==null||target.getBondState()!=BluetoothDevice.BOND_BONDED)return;
@@ -510,7 +510,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         String[] names={"한국어","English","简体中文"};
         LinearLayout choicesRow=box(true);add(language,choicesRow,12);
         for(int i=0;i<names.length;i++){final int id=i;boolean selected=Lang.mode(this)==i;
-            half(choicesRow,button((selected?"✓ ":"")+names[i],selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("language",id).apply();show(3);PadWidget.refresh(this);}),i==0?0:6);
+            half(choicesRow,button((selected?"✓ ":"")+names[i],selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("language",id).apply();show(3);PadWidget.refresh(this);Quick.refresh();}),i==0?0:6);
         }
         LinearLayout c=card();
         text(c,"테마 선택",19,INK,true,0);
@@ -648,20 +648,20 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             boolean ready=state==BluetoothProfile.STATE_CONNECTED;
             boolean connecting=state==BluetoothProfile.STATE_CONNECTING;
             if(ready)linked=true;
-            summary.setText(ready?"단축키 전송 준비 완료":!permission?"주변 기기 권한 필요":adapter==null?"블루투스 미지원":!enabled?"블루투스 꺼짐":pending?"가상 키보드 준비 중":connecting?"아이폰 연결 중":d==null?(connection.equals("핫스팟 연결됨 · 키보드 종료")?"키보드 자동 종료됨":"연결 대기 중"):"키보드 연결 끊김");
-            advice.setText(!permission?"핫스팟 탭에서 ‘아이폰 선택’을 눌러 권한을 허용하세요.":
+            summary.setText(Lang.t(this,ready?"단축키 전송 준비 완료":!permission?"주변 기기 권한 필요":adapter==null?"블루투스 미지원":!enabled?"블루투스 꺼짐":pending?"가상 키보드 준비 중":connecting?"아이폰 연결 중":d==null?(connection.equals("핫스팟 연결됨 · 키보드 종료")?"키보드 자동 종료됨":"연결 대기 중"):"키보드 연결 끊김"));
+            advice.setText(Lang.t(this,!permission?"핫스팟 탭에서 ‘아이폰 선택’을 눌러 권한을 허용하세요.":
                 adapter==null?"이 기기는 블루투스를 지원하지 않습니다.":
                 !enabled?"이 기기에서 블루투스를 켜세요.":
                 ready?"핫스팟 탭에서 켜기 또는 끄기를 누르세요.":
-                pending||connecting?"잠시 기다려 주세요.":"핫스팟 탭에서 아이폰을 선택하세요.");
-            details.setText("주변 기기 권한    ·    "+(permission?"허용됨":"미허용")+
-                "\n블루투스    ·    "+(!permission?"확인 불가":enabled?"켜짐":"사용 불가")+
-                "\n선택 기기    ·    "+(name==null?"이름 없음":name)+
-                "\n페어링    ·    "+(d==null?"확인 대기":bonded?"완료":"안 됨")+
-                "\n가상 키보드 등록    ·    "+(keyboard?"완료":pending?"준비 중":"대기")+
-                "\n가상 키보드 연결    ·    "+(ready?"연결됨":connecting?"연결 중":"연결 안 됨"));
+                pending||connecting?"잠시 기다려 주세요.":"핫스팟 탭에서 아이폰을 선택하세요."));
+            details.setText((Lang.t(this,"주변 기기 권한")+"    ·    ")+(permission?Lang.t(this,"허용됨"):Lang.t(this,"미허용"))+
+                ("\n"+Lang.t(this,"블루투스")+"    ·    ")+(!permission?Lang.t(this,"확인 불가"):enabled?Lang.t(this,"켜짐"):Lang.t(this,"사용 불가"))+
+                ("\n"+Lang.t(this,"선택 기기")+"    ·    ")+(name==null?Lang.t(this,"이름 없음"):name)+
+                ("\n"+Lang.t(this,"페어링")+"    ·    ")+(d==null?Lang.t(this,"확인 대기"):bonded?Lang.t(this,"완료"):Lang.t(this,"안 됨"))+
+                ("\n"+Lang.t(this,"가상 키보드 등록")+"    ·    ")+(keyboard?Lang.t(this,"완료"):pending?Lang.t(this,"준비 중"):Lang.t(this,"대기"))+
+                ("\n"+Lang.t(this,"가상 키보드 연결")+"    ·    ")+(ready?Lang.t(this,"연결됨"):connecting?Lang.t(this,"연결 중"):Lang.t(this,"연결 안 됨")));
         }catch(RuntimeException e){
-            summary.setText("연결 확인 실패");details.setText("블루투스 상태를 읽을 수 없습니다.");advice.setText("권한과 블루투스 설정을 확인하세요.");
+            summary.setText(Lang.t(this,"연결 확인 실패"));details.setText(Lang.t(this,"블루투스 상태를 읽을 수 없습니다."));advice.setText(Lang.t(this,"권한과 블루투스 설정을 확인하세요."));
         }
     }
     View shortcut(boolean on){
@@ -763,7 +763,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         try{
             startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/"+path)));
         }catch(ActivityNotFoundException e){
-            Toast.makeText(this,"링크를 열 수 있는 브라우저가 없습니다.",Toast.LENGTH_LONG).show();
+            Toast.makeText(this,Lang.t(this,"링크를 열 수 있는 브라우저가 없습니다."),Toast.LENGTH_LONG).show();
         }
     }
     void updatePanel(){
@@ -784,12 +784,12 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         promptUpdate();nav.badge=updates.available;nav.invalidate();
         if(banner!=null){
             banner.setVisibility(updates.available?View.VISIBLE:View.GONE);
-            banner.setText("새 버전  "+updates.version+"     업데이트 보기  →");
+            banner.setText(Lang.t(this,"새 버전")+"  "+updates.version+"     "+Lang.t(this,"새 버전 보기")+"  →");
         }
         if(versionInfo!=null){
             versionInfo.setText(Lang.t(this,updates.state));check.setEnabled(!updates.running);
             action.setVisibility(updates.available?View.VISIBLE:View.GONE);
-            action.setEnabled(!updates.running);action.setText(updates.ready?"설치 계속하기":"v"+updates.version+" 업데이트 설치");
+            action.setEnabled(!updates.running);action.setText(updates.ready?Lang.t(this,"설치 계속하기"):"v"+updates.version+" "+Lang.t(this,"업데이트 설치"));
         }
     }
     void note(String s){connection=s;if(status!=null)status.setText(Lang.t(this,s));if(checking()&&summary!=null)inspect();}
