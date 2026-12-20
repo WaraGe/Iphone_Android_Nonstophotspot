@@ -14,6 +14,9 @@ Android 14+　·　[1.0.0 · 正式发布](https://github.com/WaraGe/Iphone_Andr
 
 [![开启热点](docs/shortcut-zh-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![关闭热点](docs/shortcut-zh-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
+<p align="center"><a href="https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125"><img src="res/drawable-nodpi/hotspot_on.png" width="132" alt="开启热点 QR"></a>　<a href="https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5"><img src="res/drawable-nodpi/hotspot_off.png" width="132" alt="关闭热点 QR"></a></p>
+<p align="center"><sub>开启热点　　·　　关闭热点<br>使用 iPhone 相机扫描二维码。</sub></p>
+
 [首次设置](#setup) · [快捷键](#keys) · [常见问题](#help) · [更新记录](#changes) · [自行构建](#build)
 
 </div>
@@ -94,7 +97,7 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 
 在 iPhone 上分别打开下面的链接，或用 iPhone 相机扫描安卓设备「使用说明（사용법）」中的两个二维码。已安装的用户可以跳过此步骤。请在[第 3 步](#keys)中单独绑定组合键。
 
-[开启热点](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　·　[关闭热点](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
+[![开启热点](docs/shortcut-zh-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![关闭热点](docs/shortcut-zh-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
 <details>
 <summary>手动创建</summary>
