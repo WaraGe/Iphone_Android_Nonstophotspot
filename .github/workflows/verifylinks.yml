@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for id in 9a6b82f1cb504213a80ec5f06bc6a7c1 65697dd36c844694bcdbb4859df00139; do
+          for id in b7cc111f6c814d4a82384d76876b9125 1b438c12e0ba418ab6820beef6da96b5; do
             curl --retry 2 --max-time 20 -fsS "https://www.icloud.com/shortcuts/api/records/$id" -o record.json || continue
             jq -c '{id:.recordName,name:.fields.name.value,count:.fields.actionCount.value,types:.fields.actionIdentifiers.value,keys:(.fields|keys)}' record.json
             url=$(jq -r '.fields.shortcut.value.downloadURL' record.json)
@@ -17,6 +17,6 @@ jobs:
             echo "$url" | cut -d / -f 3
             if [[ "$url" == https://* ]]; then
               curl --proto "=https" --max-time 20 -fsSL "$url" -o raw.plist || continue
-              python -c "import plistlib;print(str(plistlib.load(open('raw.plist','rb'))['WFWorkflowActions'])[:600])" || true
+              python -c "import plistlib;a=plistlib.load(open('raw.plist','rb'))['WFWorkflowActions'];print([(v['WFWorkflowActionIdentifier'],v['WFWorkflowActionParameters'].get('On','default')) for v in a])" 
             fi
           done
