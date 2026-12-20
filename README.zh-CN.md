@@ -10,11 +10,14 @@
 
 Android 14+　·　[1.0.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0.0)
 
-[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.0/PadLink-1.0.0.apk) [![开启热点](https://img.shields.io/badge/%E5%BC%80%E5%90%AF%E7%83%AD%E7%82%B9-00796F?style=for-the-badge&logo=apple&logoColor=white)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125) [![关闭热点](https://img.shields.io/badge/%E5%85%B3%E9%97%AD%E7%83%AD%E7%82%B9-AA4B20?style=for-the-badge&logo=apple&logoColor=white)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
+[![Hotspot off](docs/shortcut-zh-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
 [首次设置](#setup) · [快捷键](#keys) · [常见问题](#help) · [更新记录](#changes) · [自行构建](#build)
 
 </div>
+
+> 开发中：恢复四个设置标签、合并主题设置并优化透明小组件。下方截图为 1.0.0 版本。
+
 
 PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。安卓设备发出组合键后，iPhone 的「全键盘控制」会运行对应的快捷指令。开启热点后，请在安卓设备上选择相应的 Wi-Fi 网络。
 
