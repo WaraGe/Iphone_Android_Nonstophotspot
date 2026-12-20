@@ -42,7 +42,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         prefs(c).edit().putString("shortcutResult",text).apply();refresh(c);
     }
     static void error(Context c,String text){
-        result(c,text);Toast.makeText(c,text,Toast.LENGTH_SHORT).show();
+        result(c,text);Toast.makeText(c,Lang.t(c,text),Toast.LENGTH_SHORT).show();
     }
     static void sent(Context c,int k){
         prefs(c).edit().putBoolean("lastOn",k==30).apply();
@@ -54,7 +54,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     public IBinder onBind(Intent intent){return null;}
     Notification notification(){
         return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.tile)
-            .setContentTitle("PadLink").setContentText(message).setOnlyAlertOnce(true)
+            .setContentTitle("PadLink").setContentText(Lang.t(this,message)).setOnlyAlertOnce(true)
             .setOngoing(true).setCategory(Notification.CATEGORY_SERVICE).build();
     }
     boolean canReadWifi(){
@@ -70,7 +70,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
                 waiting=false;key=31;
                 status("끄기 전송 중");
                 if(hid!=null&&registered){handler.postDelayed(()->finish("끄기 전송 시간 초과",true),18000);transmit();}else begin();
-            }else Toast.makeText(this,"이미 처리 중입니다.",Toast.LENGTH_SHORT).show();
+            }else Toast.makeText(this,Lang.t(this,"이미 처리 중입니다."),Toast.LENGTH_SHORT).show();
             return START_NOT_STICKY;
         }
         ended=false;key=k;running=this;
