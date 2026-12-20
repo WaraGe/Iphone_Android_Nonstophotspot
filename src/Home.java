@@ -577,11 +577,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
             requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION},41);return;
         }
-        if(!wifiAccess()){toast("태블릿 위치 기능을 켜고 다시 시도하세요.");return;}
+        if(!wifiAccess()){toast("이 기기의 위치 기능을 켜고 다시 시도하세요.");return;}
         String name=currentWifi();
         if(name.isEmpty()){toast("먼저 아이폰 핫스팟에 연결한 다음 다시 등록하세요.");return;}
         Sheet sheet=new Sheet(0,"이 Wi-Fi를 등록할까요?",name);
-        text(sheet.content,"아이폰 핫스팟 이름을 확인하세요. 이 이름의 Wi-Fi에 연결되면 PadLink 가상 키보드만 종료합니다. 태블릿의 블루투스는 켜져 있습니다.",15,MUTED,false,14).setGravity(Gravity.CENTER);
+        text(sheet.content,"아이폰 핫스팟 이름을 확인하세요. 이 이름의 Wi-Fi에 연결되면 PadLink 가상 키보드만 종료합니다. 기기의 블루투스는 켜져 있습니다.",15,MUTED,false,14).setGravity(Gravity.CENTER);
         sheet.actions("취소","등록",()->{
             updates.prefs.edit().putString("hotspot",name).putBoolean("closeOnWifi",true).apply();
             refreshWifiCard();watching=linked;checkWifi();
@@ -654,7 +654,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             summary.setText(ready?"단축키 전송 준비 완료":!permission?"주변 기기 권한 필요":adapter==null?"블루투스 미지원":!enabled?"블루투스 꺼짐":pending?"가상 키보드 준비 중":connecting?"아이폰 연결 중":d==null?(connection.equals("핫스팟 연결됨 · 키보드 종료")?"키보드 자동 종료됨":"연결 대기 중"):"키보드 연결 끊김");
             advice.setText(!permission?"핫스팟 탭에서 ‘아이폰 선택’을 눌러 권한을 허용하세요.":
                 adapter==null?"이 기기는 블루투스를 지원하지 않습니다.":
-                !enabled?"태블릿에서 블루투스를 켜세요.":
+                !enabled?"이 기기에서 블루투스를 켜세요.":
                 ready?"핫스팟 탭에서 켜기 또는 끄기를 누르세요.":
                 pending||connecting?"잠시 기다려 주세요.":"핫스팟 탭에서 아이폰을 선택하세요.");
             details.setText("주변 기기 권한    ·    "+(permission?"허용됨":"미허용")+
@@ -750,14 +750,14 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     void guide(){
         LinearLayout c=card();
         text(c,"01    아이폰에 단축어 추가",18,INK,true,0);
-        text(c,"태블릿이 가상 블루투스 키보드로 단축키를 보내면 아이폰이 단축어를 실행합니다. 아래 QR 코드를 하나씩 열어 아이폰 카메라로 스캔하세요.",15,MUTED,false,10);
+        text(c,"안드로이드 스마트폰이나 태블릿이 가상 블루투스 키보드로 단축키를 보내면 아이폰이 단축어를 실행합니다. 아래 QR 코드를 하나씩 열어 아이폰 카메라로 스캔하세요.",15,MUTED,false,10);
         LinearLayout codes=box(true);add(c,codes,14);
         half(codes,button("켬 QR 코드",WHITE,TEAL,()->shortcutCode(true)),0);
         half(codes,button("끔 QR 코드",INK,0xffeff3f5,()->shortcutCode(false)),8);
         text(c,"두 단축어를 아이폰에서 직접 실행해 보세요. 링크가 열리지 않으면 단축어 앱에서 ‘개인용 핫스팟 설정’ 동작으로 켬과 끔을 각각 만드세요.",14,MUTED,false,12);
         step("02    전체 키보드 접근 켜기","설정 → 손쉬운 사용 → 키보드 및 입력 → 전체 키보드 접근을 켜세요. 파란 테두리가 불편하면 모양에서 자동 가리기 시간을 줄이세요.");
         step("03    두 기기 연결하기","먼저 블루투스로 페어링하세요. 핫스팟 탭에서 아이폰 선택을 누르고 주변 기기 권한을 허용한 다음 아이폰을 선택하세요. 한 번 연결하면 다음부터 켜기·끄기로 바로 연결됩니다. 설정 → 연결 확인에서 기기를 바꾸거나 기억을 지울 수 있습니다.");
-        step("04    키 등록하기","아이폰 전체 키보드 접근 → 명령 → 단축어에서 ‘개인용 핫스팟 켬’을 선택하세요. 키 입력 대기 중 패드에서 켜기를 누르고 완료하세요. ‘개인용 핫스팟 끔’에는 끄기 버튼을 등록하세요.\n\n켜기    Ctrl + Shift + 1\n끄기    Ctrl + Shift + 2");
+        step("04    키 등록하기","아이폰 전체 키보드 접근 → 명령 → 단축어에서 ‘개인용 핫스팟 켬’을 선택하세요. 키 입력 대기 중 PadLink에서 켜기를 누르고 완료하세요. ‘개인용 핫스팟 끔’에는 끄기 버튼을 등록하세요.\n\n켜기    Ctrl + Shift + 1\n끄기    Ctrl + Shift + 2");
         step("05    인터넷 연결하기","아이폰 잠금을 풀고 먼저 시험하세요. 켜기를 누른 뒤 핫스팟 탭의 Wi-Fi 선택에서 아이폰에 연결하세요. 현재 Wi-Fi를 등록하면 다음 연결부터 키보드가 자동으로 종료됩니다. 앱을 벗어나면 키보드 연결이 해제될 수 있습니다.");
         step("06    앱을 열지 않고 사용하기","설정 → 빠른 실행에서 제어센터 타일이나 홈 화면 위젯을 추가하세요. 위젯에서는 켜기와 끄기를 따로 선택할 수 있습니다.");
         add(body,button("핫스팟으로 돌아가기",WHITE,TEAL,()->show(0)),16);
