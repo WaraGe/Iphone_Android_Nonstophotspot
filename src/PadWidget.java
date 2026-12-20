@@ -14,14 +14,15 @@ public final class PadWidget extends AppWidgetProvider {
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
         v.setOnClickPendingIntent(R.id.enable,command(c,30));
         v.setOnClickPendingIntent(R.id.disable,command(c,31));
+        v.setOnClickPendingIntent(R.id.launch_app,PendingIntent.getActivity(c,0,new Intent(c,Home.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
         int key=HotspotService.activeKey();
         v.setTextViewText(R.id.open,HotspotService.caption(c));
         v.setTextViewText(R.id.enable,key==30?(HotspotService.running.waiting?"연결 대기":"켜는 중…"):"켜기");
         v.setTextViewText(R.id.disable,key==31?"끄는 중…":"끄기");
-        v.setInt(R.id.enable,"setBackgroundResource",key==30?R.drawable.enable:R.drawable.disable);
-        v.setInt(R.id.disable,"setBackgroundResource",key==31?R.drawable.enable:R.drawable.disable);
-        v.setTextColor(R.id.enable,key==30?0xff003e44:0xffc0ffef);
-        v.setTextColor(R.id.disable,key==31?0xff102837:0xffffe0be);
+        v.setInt(R.id.enable,"setBackgroundResource",key==30?R.drawable.enable:R.drawable.widget_on);
+        v.setInt(R.id.disable,"setBackgroundResource",key==31?R.drawable.enable:R.drawable.widget_off);
+        v.setTextColor(R.id.enable,key==30?0xff003e44:0xff185d50);
+        v.setTextColor(R.id.disable,key==31?0xff102837:0xff713d32);
         return v;
     }
     static void refresh(Context c){
