@@ -226,7 +226,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
            updates.waiting||updates.version==null||updates.version.equals(prompted))return;
         prompted=updates.version;
         Sheet sheet=new Sheet(2,"새 업데이트가 있어요",null);
-        TextView version=label("PadLink  0.11   →   "+updates.version,14,TEAL,true);
+        TextView version=label("PadLink  1.0 (Beta)   →   "+updates.version,14,TEAL,true);
         version.setGravity(Gravity.CENTER);
         version.setPadding(dp(14),dp(6),dp(14),dp(6));
         version.setBackground(dark?glass(0xff233c39,0xff233c39,40):glass(0xffe4f6f1,0xffe4f6f1,40));
@@ -403,10 +403,12 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(SystemClock.elapsedRealtime()<expires){send(k);body.postDelayed(this::promptUpdate,600);}
         else note("연결됨 · 단축키를 다시 누르세요.");
     }
-    static final String[] ICON_NAMES={"블루 웨이브", "블랙 체인", "펄 화이트", "블랙 루프", "실버 체인", "민트 라임", "코랄 선셋", "네온 퍼플", "미드나잇 블루", "아쿠아 블루"};
-    static final int[] ICONS={R.mipmap.link1,R.mipmap.link2,R.mipmap.link3,R.mipmap.link4,R.mipmap.link5,
+    static final String[] ICON_NAMES={"오로라 링크", "블루 웨이브", "블랙 체인", "펄 화이트", "블랙 루프", "실버 체인", "민트 라임", "코랄 선셋", "네온 퍼플", "미드나잇 블루", "아쿠아 블루"};
+    static final int[] ICONS={R.mipmap.aurora,R.mipmap.link1,R.mipmap.link2,R.mipmap.link3,R.mipmap.link4,R.mipmap.link5,
             R.mipmap.link6,R.mipmap.link7,R.mipmap.link8,R.mipmap.link9,R.mipmap.link10};
-    ComponentName launcher(int i){return new ComponentName(this,getPackageName()+".Launcher"+(i+1));}
+    // Preserve existing launcher component IDs when inserting a new first choice.
+    static final int[] LAUNCHER_IDS={1,11,2,3,4,5,6,7,8,9,10};
+    ComponentName launcher(int i){return new ComponentName(this,getPackageName()+".Launcher"+LAUNCHER_IDS[i]);}
     int selectedIcon(){
         for(int i=0;i<ICONS.length;i++){
             int state=getPackageManager().getComponentEnabledSetting(launcher(i));
@@ -437,7 +439,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     void iconPanel(){
         LinearLayout c=card();
         text(c,"앱 아이콘",19,INK,true,0);
-        text(c,"홈 화면에 사용할 아이콘을 선택하세요. 기본은 블루 웨이브입니다.",14,MUTED,false,6);
+        text(c,"홈 화면에 사용할 아이콘을 선택하세요. 기본은 오로라 링크입니다.",14,MUTED,false,6);
         int current=selectedIcon();
         int width=getResources().getConfiguration().screenWidthDp;
         float scale=getResources().getConfiguration().fontScale;
@@ -678,7 +680,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"설치 버전   0.11",14,TEAL,true,0);
+        LinearLayout c=card();text(c,"설치 버전   1.0 (Beta)",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
