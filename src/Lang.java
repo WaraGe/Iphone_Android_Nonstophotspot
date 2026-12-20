@@ -196,11 +196,40 @@ final class Lang {
   words.put("설정 → 빠른 실행에서 제어센터 타일이나 홈 화면 위젯을 추가하세요. 위젯에서는 켜기와 끄기를 따로 선택할 수 있습니다.",new String[]{"Add a quick settings tile or home screen widget in Settings → Quick access. The widget offers separate On and Off controls.","在设置 → 快捷操作中添加磁贴或主屏幕小组件。小组件提供独立的开启和关闭按钮。"});
   words.put("링크를 열 수 있는 브라우저가 없습니다.",new String[]{"No browser available to open the link.","没有可打开链接的浏览器。"});
   words.put("새 버전이 있을 때 업데이트 버튼을 누르면 앱 안에서 파일을 받아 검증합니다. 처음에는 PadLink의 ‘이 출처 허용’을 켜고 돌아오세요. 마지막 설치는 안드로이드에서 승인하세요.",new String[]{"Tap Update to download and verify the APK. On first use, allow installation from PadLink and return. Confirm installation in Android.","点按更新以下载并验证 APK。首次使用请允许 PadLink 安装应用后返回，并在安卓系统中确认安装。"});
+  words.put("핫스팟",new String[]{"Hotspot","热点","ホットスポット","Точка доступа"});
+  words.put("사용법",new String[]{"Guide","使用指南","使い方","Руководство"});
+  words.put("업데이트",new String[]{"Update","更新","更新","Обновление"});
+  words.put("설정",new String[]{"Settings","设置","設定","Настройки"});
+  words.put("언어",new String[]{"Language","语言","言語","Язык"});
+  words.put("시스템 자동",new String[]{"System default","跟随系统","システムに従う","Язык системы"});
+  words.put("켜기",new String[]{"On","开启","オン","Вкл."});
+  words.put("끄기",new String[]{"Off","关闭","オフ","Выкл."});
+  words.put("다크 모드",new String[]{"Dark mode","深色模式","ダークモード","Тёмный режим"});
+  words.put("테마",new String[]{"Theme","主题","テーマ","Тема"});
+  words.put("연결 확인",new String[]{"Connection","连接检查","接続確認","Подключение"});
+  words.put("빠른 실행",new String[]{"Quick access","快捷操作","クイック操作","Быстрый доступ"});
+  words.put("아이폰을 연결하세요",new String[]{"Connect your iPhone","请连接 iPhone","iPhoneを接続してください","Подключите iPhone"});
+  words.put("아이폰 선택",new String[]{"Choose iPhone","选择 iPhone","iPhoneを選択","Выбрать iPhone"});
+  words.put("가상 블루투스 키보드",new String[]{"Virtual Bluetooth keyboard","虚拟蓝牙键盘","仮想Bluetoothキーボード","Виртуальная Bluetooth-клавиатура"});
+  words.put("핫스팟 단축키",new String[]{"Hotspot shortcuts","热点快捷键","ホットスポットのショートカット","Команды точки доступа"});
+  words.put("햅틱 피드백",new String[]{"Haptic feedback","触觉反馈","触覚フィードバック","Виброотклик"});
+  words.put("진단 정보 복사",new String[]{"Copy diagnostics","复制诊断信息","診断情報をコピー","Копировать диагностику"});
+  words.put("진단 정보를 복사했습니다.",new String[]{"Diagnostics copied.","已复制诊断信息。","診断情報をコピーしました。","Диагностика скопирована."});
+  words.put("최근 실행 기록",new String[]{"Latest activity","最近操作记录","最近の操作","Последнее действие"});
+  words.put("기록 없음",new String[]{"No activity","暂无记录","履歴なし","Нет записей"});
+  words.put("기록 지우기",new String[]{"Clear history","清除记录","履歴を消去","Очистить историю"});
+  words.put("위젯 스타일",new String[]{"Widget style","小组件样式","ウィジェットのスタイル","Стиль виджета"});
+  words.put("글래스",new String[]{"Glass","玻璃","ガラス","Стекло"});
+  words.put("미니멀",new String[]{"Minimal","极简","ミニマル","Минимализм"});
+  words.put("선명",new String[]{"Solid","实色","ソリッド","Сплошной"});
+  words.put("변경 내역",new String[]{"Changelog","更新记录","変更履歴","Список изменений"});
+  words.put("릴리즈 노트 보기",new String[]{"View release notes","查看发布说明","リリースノートを見る","Примечания к выпуску"});
  }
- static int mode(Context c){return c.getSharedPreferences("updates",0).getInt("language",0);}
+ static int selection(Context c){return c.getSharedPreferences("updates",0).getInt("language",-1);}
+ static int mode(Context c){int s=selection(c);if(s>=0&&s<=4)return s;String l=android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage();switch(l){case "ko":return 0;case "zh":return 2;case "ja":return 3;case "ru":return 4;default:return 1;}}
  static String t(Context c,String s){
-  int m=mode(c); if(s==null||m<1||m>2)return s;
-  String[] exact=words.get(s);if(exact!=null)return exact[m-1];
+  int m=mode(c); if(s==null||m<1||m>4)return s;
+  String[] exact=words.get(s);if(exact!=null)return exact.length>=m?exact[m-1]:exact[0];
   return s;
  }
 }
