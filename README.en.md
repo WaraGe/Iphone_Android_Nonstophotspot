@@ -1,6 +1,6 @@
 <div align="center">
 
-[한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)
+[한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)　·　[日本語](README.ja.md)　·　[Русский](README.ru.md)
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
@@ -21,7 +21,7 @@ Android 14+　·　[1.0.0 · Stable release](https://github.com/WaraGe/Iphone_An
 ## Upcoming v1.1.0
 
 - Four spacious settings tabs and unified font/icon theme controls
-- Korean (default), English and Simplified Chinese language selection
+- Automatic system language detection and Korean, English, Simplified Chinese, Japanese and Russian selection (English fallback)
 - Transparent widget with asymmetric On/Off controls and app launcher
 - Separate iPhone shortcut download buttons
 
