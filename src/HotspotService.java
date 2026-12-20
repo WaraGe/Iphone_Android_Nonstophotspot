@@ -39,7 +39,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         PadWidget.refresh(c);Quick.refresh();
     }
     static void result(Context c,String text){
-        prefs(c).edit().putString("shortcutResult",text).apply();refresh(c);
+        prefs(c).edit().putString("shortcutResult",text).putLong("resultTime",System.currentTimeMillis()).apply();refresh(c);
     }
     static void error(Context c,String text){
         result(c,text);Toast.makeText(c,Lang.t(c,text),Toast.LENGTH_SHORT).show();
@@ -49,7 +49,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         result(c,k==30?"켜기 전송됨":"끄기 전송됨");
     }
     static void reset(Context c){
-        prefs(c).edit().remove("lastOn").remove("shortcutResult").apply();refresh(c);
+        prefs(c).edit().remove("lastOn").remove("shortcutResult").remove("resultTime").apply();refresh(c);
     }
     public IBinder onBind(Intent intent){return null;}
     Notification notification(){
