@@ -237,7 +237,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
            updates.waiting||updates.version==null||updates.version.equals(prompted))return;
         prompted=updates.version;
         Sheet sheet=new Sheet(2,"새 업데이트가 있어요",null);
-        TextView version=label("PadLink  1.0.2 (Beta)   →   "+updates.version,14,TEAL,true);
+        TextView version=label("PadLink  1.0.0   →   "+updates.version,14,TEAL,true);
         version.setGravity(Gravity.CENTER);
         version.setPadding(dp(14),dp(6),dp(14),dp(6));
         version.setBackground(dark?glass(0xff233c39,0xff233c39,40):glass(0xffe4f6f1,0xffe4f6f1,40));
@@ -354,7 +354,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     void refreshDevice(){
         boolean saved=!savedAddress().isEmpty();
         if(deviceButton!=null)deviceButton.setText(!saved?"아이폰 선택":linked?"기기 변경":"바로 연결");
-        if(deviceLabel!=null)deviceLabel.setText(saved?"블루투스 키보드  ·  "+savedName():"블루투스 키보드");
+        if(deviceLabel!=null)deviceLabel.setText(saved?"가상 블루투스 키보드  ·  "+savedName():"가상 블루투스 키보드");
     }
     void rememberConnected(){
         if(!linked||target==null||target.getBondState()!=BluetoothDevice.BOND_BONDED)return;
@@ -387,7 +387,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         target=device;linked=false;
         int state=hid.getConnectionState(device);
         if(state==BluetoothProfile.STATE_CONNECTED){
-            linked=true;rememberConnected();note("키보드 연결됨");
+            linked=true;rememberConnected();note("가상 키보드 연결됨");
             if(queuedKey==0){
                 watching=autoClose()&&!matches(savedHotspot(),currentWifi());checkWifi();
             }
@@ -581,7 +581,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         String name=currentWifi();
         if(name.isEmpty()){toast("먼저 아이폰 핫스팟에 연결한 다음 다시 등록하세요.");return;}
         Sheet sheet=new Sheet(0,"이 Wi-Fi를 등록할까요?",name);
-        text(sheet.content,"아이폰 핫스팟 이름을 확인하세요. 이 이름의 Wi-Fi에 연결되면 PadLink 키보드를 종료합니다.",15,MUTED,false,14).setGravity(Gravity.CENTER);
+        text(sheet.content,"아이폰 핫스팟 이름을 확인하세요. 이 이름의 Wi-Fi에 연결되면 PadLink 가상 키보드만 종료합니다. 태블릿의 블루투스는 켜져 있습니다.",15,MUTED,false,14).setGravity(Gravity.CENTER);
         sheet.actions("취소","등록",()->{
             updates.prefs.edit().putString("hotspot",name).putBoolean("closeOnWifi",true).apply();
             refreshWifiCard();watching=linked;checkWifi();
@@ -595,7 +595,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         c.removeAllViews();
         text(c,"핫스팟 연결 시 키보드 자동 종료",17,INK,true,0);
         if(savedHotspot().isEmpty()){
-            text(c,"아이폰 핫스팟에 연결한 뒤 현재 Wi-Fi를 등록하세요. 이름을 확인하려면 정확한 위치 권한과 위치 기능이 필요합니다.",14,MUTED,false,8);
+            text(c,"아이폰 핫스팟에 연결한 뒤 현재 Wi-Fi를 등록하세요. 다음에 연결되면 가상 키보드만 종료합니다. Wi-Fi 이름 확인에는 정확한 위치 권한과 위치 기능이 필요합니다.",14,MUTED,false,8);
         }
         if(!savedHotspot().isEmpty()){
             Switch sw=new Switch(this);
@@ -633,7 +633,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             half(actions,button("기기 변경",INK,0xffe8f1f4,this::changeDevice),0);
             half(actions,button("기억 지우기",INK,0xffe8f1f4,this::forget),8);
         }
-        text(body,"앱을 사용하는 동안 자동으로 확인합니다. 아이폰의 단축어 실행 여부와 핫스팟 상태는 아이폰에서 확인하세요.",14,MUTED,false,16);
+        text(body,"가상 키보드 연결은 단축키를 보낼 준비가 됐다는 뜻입니다. 핫스팟이 켜졌는지는 아이폰에서 확인하세요.",14,MUTED,false,16);
         inspect();
     }
     void inspect(){
@@ -651,7 +651,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             boolean ready=state==BluetoothProfile.STATE_CONNECTED;
             boolean connecting=state==BluetoothProfile.STATE_CONNECTING;
             if(ready)linked=true;
-            summary.setText(ready?"단축키 전송 준비 완료":!permission?"주변 기기 권한 필요":adapter==null?"블루투스 미지원":!enabled?"블루투스 꺼짐":pending?"키보드 준비 중":connecting?"아이폰 연결 중":d==null?(connection.equals("핫스팟 연결됨 · 키보드 종료")?"키보드 자동 종료됨":"연결 대기 중"):"키보드 연결 끊김");
+            summary.setText(ready?"단축키 전송 준비 완료":!permission?"주변 기기 권한 필요":adapter==null?"블루투스 미지원":!enabled?"블루투스 꺼짐":pending?"가상 키보드 준비 중":connecting?"아이폰 연결 중":d==null?(connection.equals("핫스팟 연결됨 · 키보드 종료")?"키보드 자동 종료됨":"연결 대기 중"):"키보드 연결 끊김");
             advice.setText(!permission?"핫스팟 탭에서 ‘아이폰 선택’을 눌러 권한을 허용하세요.":
                 adapter==null?"이 기기는 블루투스를 지원하지 않습니다.":
                 !enabled?"태블릿에서 블루투스를 켜세요.":
@@ -661,8 +661,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 "\n블루투스    ·    "+(!permission?"확인 불가":enabled?"켜짐":"사용 불가")+
                 "\n선택 기기    ·    "+(name==null?"이름 없음":name)+
                 "\n페어링    ·    "+(d==null?"확인 대기":bonded?"완료":"안 됨")+
-                "\n키보드 등록    ·    "+(keyboard?"완료":pending?"준비 중":"대기")+
-                "\n키보드 연결    ·    "+(ready?"연결됨":connecting?"연결 중":"연결 안 됨"));
+                "\n가상 키보드 등록    ·    "+(keyboard?"완료":pending?"준비 중":"대기")+
+                "\n가상 키보드 연결    ·    "+(ready?"연결됨":connecting?"연결 중":"연결 안 됨"));
         }catch(RuntimeException e){
             summary.setText("연결 확인 실패");details.setText("블루투스 상태를 읽을 수 없습니다.");advice.setText("권한과 블루투스 설정을 확인하세요.");
         }
@@ -700,7 +700,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         bt.setBackground(dark?glass(0xff183933,0xff22302f,22):glass(0xffceebff,0xffbaf6ec,22));
         info.addView(bt,new LinearLayout.LayoutParams(dp(44),dp(44)));
         LinearLayout copy=box(false);half(info,copy,12);
-        deviceLabel=text(copy,"블루투스 키보드",13,MUTED,false,0);
+        deviceLabel=text(copy,"가상 블루투스 키보드",13,MUTED,false,0);
         status=text(copy,connection,18,INK,true,3);
         TextView choose=deviceButton=button("아이폰 선택",WHITE,INK,()->{queuedKey=0;manualSelection=linked;startKeys();});
         refreshDevice();
@@ -709,7 +709,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         text(c,"핫스팟 단축키",17,INK,true,0);
         LinearLayout row=box(true);add(c,row,14);
         half(row,shortcut(true),0);half(row,shortcut(false),12);
-        text(c,"전송 후 아이폰에서 핫스팟 상태를 확인하세요.",13,MUTED,false,14).setGravity(Gravity.CENTER);
+        text(c,"단축키를 보내면 아이폰이 단축어를 실행합니다. 실제 상태는 아이폰에서 확인하세요.",13,MUTED,false,14).setGravity(Gravity.CENTER);
         View line=new View(this);
         line.setBackgroundColor(dark?0x30ffffff:0x1f216cb0);
         add(c,line,18);line.getLayoutParams().height=dp(1);
@@ -730,12 +730,36 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }else text(c,title,18,TEAL,true,0);
         text(c,content,15,MUTED,false,10).setLineSpacing(dp(4),1);
     }
+    void shortcutCode(boolean on){
+        String url="https://www.icloud.com/shortcuts/"+(on?"b7cc111f6c814d4a82384d76876b9125":"1b438c12e0ba418ab6820beef6da96b5");
+        String title=on?"개인용 핫스팟 켬":"개인용 핫스팟 끔";
+        Sheet sheet=new Sheet(0,title,"아이폰 카메라로 스캔한 뒤 단축어를 추가하세요.");
+        ImageView code=new ImageView(this);
+        code.setImageResource(on?R.drawable.hotspot_on:R.drawable.hotspot_off);
+        code.setContentDescription(title+" QR 코드");
+        code.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,dp(240));
+        params.topMargin=dp(12);
+        sheet.content.addView(code,params);
+        sheet.actions("닫기","링크 공유",()->{
+            Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,url);
+            startActivity(Intent.createChooser(send,title));
+        });
+        sheet.open();
+    }
     void guide(){
-        step("01    아이폰 단축어 두 개 만들기","단축어 앱에서 +를 누르고 ‘개인용 핫스팟 설정’을 검색하세요. 켬과 끔을 각각 저장하고 직접 실행해 확인하세요.");
+        LinearLayout c=card();
+        text(c,"01    아이폰에 단축어 추가",18,INK,true,0);
+        text(c,"태블릿이 가상 블루투스 키보드로 단축키를 보내면 아이폰이 단축어를 실행합니다. 아래 QR 코드를 하나씩 열어 아이폰 카메라로 스캔하세요.",15,MUTED,false,10);
+        LinearLayout codes=box(true);add(c,codes,14);
+        half(codes,button("켬 QR 코드",WHITE,TEAL,()->shortcutCode(true)),0);
+        half(codes,button("끔 QR 코드",INK,0xffeff3f5,()->shortcutCode(false)),8);
+        text(c,"두 단축어를 아이폰에서 직접 실행해 보세요. 링크가 열리지 않으면 단축어 앱에서 ‘개인용 핫스팟 설정’ 동작으로 켬과 끔을 각각 만드세요.",14,MUTED,false,12);
         step("02    전체 키보드 접근 켜기","설정 → 손쉬운 사용 → 키보드 및 입력 → 전체 키보드 접근을 켜세요. 파란 테두리가 불편하면 모양에서 자동 가리기 시간을 줄이세요.");
         step("03    두 기기 연결하기","먼저 블루투스로 페어링하세요. 핫스팟 탭에서 아이폰 선택을 누르고 주변 기기 권한을 허용한 다음 아이폰을 선택하세요. 한 번 연결하면 다음부터 켜기·끄기로 바로 연결됩니다. 설정 → 연결 확인에서 기기를 바꾸거나 기억을 지울 수 있습니다.");
-        step("04    키 등록하기","아이폰 전체 키보드 접근 → 명령 → 단축어에서 켬을 선택하세요. 키 입력 대기 중 패드에서 켜기를 누르고 완료하세요. 끔도 같은 방식입니다.\n\n켜기    Ctrl + Shift + 1\n끄기    Ctrl + Shift + 2");
+        step("04    키 등록하기","아이폰 전체 키보드 접근 → 명령 → 단축어에서 ‘개인용 핫스팟 켬’을 선택하세요. 키 입력 대기 중 패드에서 켜기를 누르고 완료하세요. ‘개인용 핫스팟 끔’에는 끄기 버튼을 등록하세요.\n\n켜기    Ctrl + Shift + 1\n끄기    Ctrl + Shift + 2");
         step("05    인터넷 연결하기","아이폰 잠금을 풀고 먼저 시험하세요. 켜기를 누른 뒤 핫스팟 탭의 Wi-Fi 선택에서 아이폰에 연결하세요. 현재 Wi-Fi를 등록하면 다음 연결부터 키보드가 자동으로 종료됩니다. 앱을 벗어나면 키보드 연결이 해제될 수 있습니다.");
+        step("06    앱을 열지 않고 사용하기","설정 → 빠른 실행에서 제어센터 타일이나 홈 화면 위젯을 추가하세요. 위젯에서는 켜기와 끄기를 따로 선택할 수 있습니다.");
         add(body,button("핫스팟으로 돌아가기",WHITE,TEAL,()->show(0)),16);
     }
     void github(String path){
@@ -746,7 +770,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"설치 버전   1.0.2 (Beta)",14,TEAL,true,0);
+        LinearLayout c=card();text(c,"설치 버전   1.0.0",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
@@ -795,7 +819,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(adapter==null||!adapter.isEnabled()){queuedKey=0;note("블루투스를 켜세요.");return;}
         if(registered){choose();return;}
         if(pending)return;
-        pending=true;note("키보드 준비 중…");
+        pending=true;note("가상 키보드 준비 중…");
         if(!adapter.getProfileProxy(this,this,BluetoothProfile.HID_DEVICE)){pending=false;queuedKey=0;note("HID 장치 모드를 사용할 수 없습니다.");}
         body.postDelayed(()->{if(pending&&!registered){closeKeys();note("연결 시간 초과 · 다시 선택하세요.");}},10000);
     }
@@ -845,7 +869,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 if(linked)watching=autoClose()&&!matches(savedHotspot(),currentWifi());
                 if(linked&&queuedKey==0)body.post(wifiCheck);
                 if(linked&&queuedKey!=0){deliver();return;}
-                note(linked?"키보드 연결됨":state==BluetoothProfile.STATE_CONNECTING?"연결 중…":"아이폰을 다시 선택하세요.");
+                note(linked?"가상 키보드 연결됨":state==BluetoothProfile.STATE_CONNECTING?"연결 중…":"아이폰을 다시 선택하세요.");
             }
         })){closeKeys();note("키보드 등록 실패 · 다른 키보드 앱을 확인하세요.");}
     }

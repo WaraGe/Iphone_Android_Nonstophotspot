@@ -20,8 +20,8 @@ public final class PadWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.disable,key==31?"끄는 중…":"끄기");
         v.setInt(R.id.enable,"setBackgroundResource",key==30?R.drawable.enable:R.drawable.disable);
         v.setInt(R.id.disable,"setBackgroundResource",key==31?R.drawable.enable:R.drawable.disable);
-        v.setTextColor(R.id.enable,key==30?0xff102837:0xffffffff);
-        v.setTextColor(R.id.disable,key==31?0xff102837:0xffffffff);
+        v.setTextColor(R.id.enable,key==30?0xff003e44:0xffc0ffef);
+        v.setTextColor(R.id.disable,key==31?0xff102837:0xffffe0be);
         return v;
     }
     static void refresh(Context c){

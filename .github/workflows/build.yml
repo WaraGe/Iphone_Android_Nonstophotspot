@@ -24,3 +24,16 @@ jobs:
         run: |
           sha256sum unsigned.apk
           base64 -w0 unsigned.apk | jq -Rs '{encoding:"base64",content:.}' | gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha
+      - name: Confirm both hotspot actions
+        run: |
+          for id in b7cc111f6c814d4a82384d76876b9125 1b438c12e0ba418ab6820beef6da96b5; do
+            curl --retry 2 --max-time 20 -fsS "https://www.icloud.com/shortcuts/api/records/$id" -o record.json || continue
+            jq -c '{id:.recordName,name:.fields.name.value,count:.fields.actionCount.value,types:.fields.actionIdentifiers.value,keys:(.fields|keys)}' record.json
+            url=$(jq -r '.fields.shortcut.value.downloadURL' record.json)
+            jq -r ".fields.signingStatus.value,.fields.signedShortcut.value.size" record.json
+            echo "$url" | cut -d / -f 3
+            if [[ "$url" == https://* ]]; then
+              curl --proto "=https" --max-time 20 -fsSL "$url" -o raw.plist || continue
+              python -c "import plistlib;a=plistlib.load(open('raw.plist','rb'))['WFWorkflowActions'];print([(v['WFWorkflowActionIdentifier'],v['WFWorkflowActionParameters']) for v in a])" 
+            fi
+          done
