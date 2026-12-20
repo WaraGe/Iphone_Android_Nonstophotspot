@@ -14,6 +14,9 @@ Android 14+　·　[1.0.0 · 정식 출시](https://github.com/WaraGe/Iphone_And
 
 [![핫스팟 켜기](docs/shortcut-ko-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![핫스팟 끄기](docs/shortcut-ko-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
+<p align="center"><a href="https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125"><img src="res/drawable-nodpi/hotspot_on.png" width="132" alt="핫스팟 켜기 QR"></a>　<a href="https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5"><img src="res/drawable-nodpi/hotspot_off.png" width="132" alt="핫스팟 끄기 QR"></a></p>
+<p align="center"><sub>핫스팟 켜기　　·　　핫스팟 끄기<br>아이폰 카메라로 QR 코드를 스캔하세요.</sub></p>
+
 [처음 설정하기](#setup) · [단축키](#keys) · [문제 해결](#help) · [업데이트 내역](#changes) · [직접 빌드](#build)
 
 </div>
@@ -88,7 +91,7 @@ PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스
 
 아이폰에서 아래 두 링크를 열어 단축어를 각각 추가하세요. 안드로이드 기기에서는 **사용법 → 켬 QR 코드 / 끔 QR 코드**를 아이폰 카메라로 스캔하세요. 이미 등록했다면 이 단계는 건너뛰세요. 단축키 등록은 [3단계](#keys)에서 따로 진행합니다.
 
-[핫스팟 켬](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　·　[핫스팟 끔](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
+[![핫스팟 켜기](docs/shortcut-ko-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![핫스팟 끄기](docs/shortcut-ko-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
 <details>
 <summary>직접 만들기</summary>
