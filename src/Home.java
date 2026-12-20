@@ -50,7 +50,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         lp.leftMargin=dp(margin);l.addView(v,lp);
     }
     TextView label(String s,int size,int color,boolean bold){
-        TextView t=new TextView(this);t.setText(s);t.setTextColor(color);t.setTextSize(size);
+        TextView t=new TextView(this);t.setText(Lang.t(this,s));t.setTextColor(color);t.setTextSize(size);
         t.setTypeface(appFont==null?Typeface.DEFAULT:appFont,bold?Typeface.BOLD:Typeface.NORMAL);
         t.setLineSpacing(dp(2),1);return t;
     }
@@ -124,7 +124,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             tab.setImageDrawable(new GlassBar.Symbol(new int[]{0,1,2,4}[i],color));
             tab.setScaleType(ImageView.ScaleType.FIT_CENTER);
             tab.setPadding(0,dp(14),0,dp(14));
-            tab.setContentDescription(TABS[i]);tab.setTooltipText(TABS[i]);
+            tab.setContentDescription(Lang.t(this,TABS[i]));tab.setTooltipText(Lang.t(this,TABS[i]));
             tab.setSelected(i==page);tab.setFocusable(true);
             tab.setOnClickListener(v->{if(id!=page)show(id);else scroll.smoothScrollTo(0,0);});
             nav.addView(tab,new LinearLayout.LayoutParams(0,dp(48),1));
@@ -285,7 +285,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             previewFile=null;appFont=null;previewFont=null;updates.prefs.edit().remove("fontName").apply();show(3);
         }),10);
     }
-    void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
+    void toast(String s){Toast.makeText(this,Lang.t(this,s),Toast.LENGTH_LONG).show();}
     protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
         if(request!=73||result!=RESULT_OK||data==null||data.getData()==null)return;
@@ -353,7 +353,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     String savedName(){return updates.prefs.getString("lastHidName","아이폰");}
     void refreshDevice(){
         boolean saved=!savedAddress().isEmpty();
-        if(deviceButton!=null)deviceButton.setText(!saved?"아이폰 선택":linked?"기기 변경":"바로 연결");
+        if(deviceButton!=null)deviceButton.setText(Lang.t(this,!saved?"아이폰 선택":linked?"기기 변경":"바로 연결"));
         if(deviceLabel!=null)deviceLabel.setText(saved?"가상 블루투스 키보드  ·  "+savedName():"가상 블루투스 키보드");
     }
     void rememberConnected(){
@@ -474,7 +474,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             TextView caption=text(tile,ICON_NAMES[i],13,on?TEAL:INK,true,8);
             caption.setGravity(Gravity.CENTER);
             caption.setMinLines(2);
-            if(on)caption.setText(ICON_NAMES[i]+"\n✓");
+            if(on)caption.setText(Lang.t(this,ICON_NAMES[i])+"\n✓");
             tile.setContentDescription("아이콘 "+ICON_NAMES[i]);tile.setSelected(on);tile.setFocusable(true);
             tile.setOnClickListener(v->setLauncher(id));half(row,tile,i%cols==0?0:8);
         }
@@ -505,6 +505,13 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void settings(){
+        LinearLayout language=card();
+        text(language,"언어",19,INK,true,0);
+        String[] names={"한국어","English","简体中文"};
+        LinearLayout choicesRow=box(true);add(language,choicesRow,12);
+        for(int i=0;i<names.length;i++){final int id=i;boolean selected=Lang.mode(this)==i;
+            half(choicesRow,button((selected?"✓ ":"")+names[i],selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("language",id).apply();show(3);PadWidget.refresh(this);}),i==0?0:6);
+        }
         LinearLayout c=card();
         text(c,"테마 선택",19,INK,true,0);
         text(c,mode()==0?"시스템 설정에 따라 전환합니다.":"시스템 설정과 관계없이 선택한 모드를 유지합니다.",14,MUTED,false,6);
@@ -764,7 +771,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
-        Switch toggle=new Switch(this);toggle.setText("앱을 열 때 자동 확인");toggle.setTextColor(INK);toggle.setTypeface(appFont);
+        Switch toggle=new Switch(this);toggle.setText(Lang.t(this,"앱을 열 때 자동 확인"));toggle.setTextColor(INK);toggle.setTypeface(appFont);
         toggle.setChecked(updates.auto());toggle.setMinHeight(dp(48));
         toggle.setOnCheckedChangeListener((v,x)->updates.prefs.edit().putBoolean("auto",x).apply());add(c,toggle,12);
         LinearLayout links=card();
@@ -780,12 +787,12 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             banner.setText("새 버전  "+updates.version+"     업데이트 보기  →");
         }
         if(versionInfo!=null){
-            versionInfo.setText(updates.state);check.setEnabled(!updates.running);
+            versionInfo.setText(Lang.t(this,updates.state));check.setEnabled(!updates.running);
             action.setVisibility(updates.available?View.VISIBLE:View.GONE);
             action.setEnabled(!updates.running);action.setText(updates.ready?"설치 계속하기":"v"+updates.version+" 업데이트 설치");
         }
     }
-    void note(String s){connection=s;if(status!=null)status.setText(s);if(checking()&&summary!=null)inspect();}
+    void note(String s){connection=s;if(status!=null)status.setText(Lang.t(this,s));if(checking()&&summary!=null)inspect();}
     public void onRequestPermissionsResult(int n,String[] p,int[] result){
         super.onRequestPermissionsResult(n,p,result);
         if(n==41){
