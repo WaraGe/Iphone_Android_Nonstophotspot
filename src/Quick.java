@@ -11,7 +11,7 @@ public final class Quick extends TileService {
         Tile t=getQsTile();if(t==null)return;
         int key=HotspotService.activeKey();
         String hint=key!=0?HotspotService.caption(this):HotspotService.nextKey(this)==31?"핫스팟 끄기":"핫스팟 켜기";
-        t.setLabel("PadLink");t.setSubtitle(hint);t.setContentDescription("PadLink "+hint);
+        hint=Lang.t(this,hint);t.setLabel("PadLink");t.setSubtitle(hint);t.setContentDescription("PadLink "+hint);
         t.setState(key!=0?Tile.STATE_ACTIVE:Tile.STATE_INACTIVE);t.updateTile();
     }
     public void onClick(){
