@@ -1,6 +1,6 @@
 <div align="center">
 
-[한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)
+[한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)　·　[日本語](README.ja.md)　·　[Русский](README.ru.md)
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
@@ -21,7 +21,7 @@ Android 14+　·　[1.0.0 · 正式发布](https://github.com/WaraGe/Iphone_Andr
 ## v1.1.0 即将更新
 
 - 恢复四个设置标签，合并字体和图标主题设置
-- 韩语（默认）、英语、简体中文语言选择及保存
+- 自动检测系统语言，支持韩语、英语、简体中文、日语、俄语，其他语言默认英语
 - 透明小组件采用非对称开关按钮，并支持打开应用
 - 独立的 iPhone 开启和关闭快捷指令下载按钮
 
