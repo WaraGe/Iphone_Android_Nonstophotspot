@@ -1,28 +1,32 @@
 <div align="center">
 
-<img src="res/mipmap-xxxhdpi/aurora.webp" width="100" alt="PadLink">
+[한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)
 
-# PadLink 1.0.1 (Beta)
+<img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-[![한국어](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-34465A?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/English-34465A?style=for-the-badge)](README.en.md) [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0F766E?style=for-the-badge)](README.zh-CN.md)
+# PadLink
 
-**在 OPPO 平板上轻点一下，即可开启或关闭 iPhone 的个人热点。**
+**在安卓手机或平板上开关 iPhone 个人热点。**
 
-![Version](https://img.shields.io/badge/PadLink-v1.0.1_Beta-0F766E?style=flat-square)
-![Android](https://img.shields.io/badge/Android-14%2B-206040?style=flat-square&logo=android&logoColor=white)
-![Bluetooth HID](https://img.shields.io/badge/Bluetooth-HID-1756B5?style=flat-square&logo=bluetooth&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Experimental-92500C?style=flat-square)
+Android 14+　·　[1.0.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0.0)
 
-[![下载 APK](https://img.shields.io/badge/Android_APK-%E4%B8%8B%E8%BD%BD-087F72?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk)
+[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.0/PadLink-1.0.0.apk) [![开启热点](https://img.shields.io/badge/%E5%BC%80%E5%90%AF%E7%83%AD%E7%82%B9-00796F?style=for-the-badge&logo=apple&logoColor=white)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125) [![关闭热点](https://img.shields.io/badge/%E5%85%B3%E9%97%AD%E7%83%AD%E7%82%B9-AA4B20?style=for-the-badge&logo=apple&logoColor=white)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
 [首次设置](#setup) · [快捷键](#keys) · [常见问题](#help) · [更新记录](#changes) · [自行构建](#build)
 
 </div>
 
-PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，PadLink 会发送一组快捷键，iPhone 的「全键盘控制」会运行对应的快捷指令。无需声音信号、网络中转服务器、Root 或越狱。
+PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。安卓设备发出组合键后，iPhone 的「全键盘控制」会运行对应的快捷指令。开启热点后，请在安卓设备上选择相应的 Wi-Fi 网络。
+
+| 浅色 | 深色 | 快速启动 | 桌面小组件 |
+| :---: | :---: | :---: | :---: |
+| ![浅色](docs/home.jpg) | ![深色](docs/dark.jpg) | ![快速启动](docs/quick.jpg) | ![桌面小组件](docs/widget.jpg) |
 
 > [!IMPORTANT]
-> 首次使用时，请先在 iPhone 上创建两条快捷指令并绑定按键。PadLink 可以显示按键是否已发出，但无法确认 iPhone 是否执行了指令。你可能需要先解锁 iPhone，或手动连接热点 Wi-Fi。
+> 首次使用时，请先在 iPhone 上添加两条快捷指令并绑定按键。PadLink 可以显示按键是否已发出，但无法确认 iPhone 是否执行了指令。你可能需要先解锁 iPhone，或手动连接热点 Wi-Fi。
+
+<details>
+<summary>功能与设置</summary>
 
 ### 功能一览
 
@@ -33,11 +37,7 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 | 热点 · 핫스팟 | 选择 iPhone，发送开启或关闭热点的快捷键 |
 | 使用指南 · 사용법 | 查看 iPhone 快捷指令和按键绑定教程 |
 | 更新 · 업데이트 | 检查并安装新版本，访问开发者主页和项目介绍 |
-| 设置 · 설정 | 切换深色模式、更换字体和图标、查看连接状态 |
-
-| 热点 | 连接状态 · 浅色 | 热点 · 深色 |
-| --- | --- | --- |
-| ![热点控制](docs/home.jpg) | ![连接状态](docs/connection.jpg) | ![深色模式](docs/dark.jpg) |
+| 设置 · 설정 | 深色模式、字体、连接状态、快速启动和图标 |
 
 点按图标或在底栏左右滑动即可切换页面，长按图标可查看名称。更新图标上的红点表示有新版本。进入更新页还可以访问 [WaraGe 的主页](https://github.com/WaraGe)和[项目介绍](README.zh-CN.md)。
 
@@ -63,46 +63,57 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 
 连接后，请在连接状态页确认是否显示 **단축키 전송 준비 완료**（可以发送快捷键）。O+ Connect 的通知连接和 PadLink 的蓝牙键盘连接相互独立。在应用内切换标签页不会断开键盘。
 
+</details>
+
 <a id="setup"></a>
 
 ## 首次设置
 
 | 项目 | 要求 |
 | --- | --- |
-| 平板 | Android 14 或更高版本，支持蓝牙 HID 设备模式 |
+| 安卓手机或平板 | Android 14 或更高版本，支持蓝牙 HID 设备模式 |
 | iPhone | 蜂窝套餐支持个人热点，具备「快捷指令」和「全键盘控制」功能 |
-| 目标设备 | OPPO Pad Mini 搭配 iPhone 16 Pro。其他机型请自行确认兼容性。 |
+| 用户实测 | OPPO Pad Mini 搭配 iPhone 16 Pro。不同机型和固件对蓝牙 HID 的支持可能有所不同。 |
 
-### 1. 在 iPhone 上创建两条快捷指令
+### 1. 添加 iPhone 快捷指令
+
+在 iPhone 上分别打开下面的链接，或用 iPhone 相机扫描安卓设备「使用说明（사용법）」中的两个二维码。已安装的用户可以跳过此步骤。请在[第 3 步](#keys)中单独绑定组合键。
+
+[开启热点](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　·　[关闭热点](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
+
+<details>
+<summary>手动创建</summary>
 
 1. 打开**快捷指令**，点按 **+**，搜索「设置个人热点」。
 2. 将操作设为**打开**，命名为「开启热点」。
 3. 同样创建一条操作为**关闭**的指令，命名为「关闭热点」。
 4. 分别手动运行两条指令，确认 iPhone 个人热点设置中的「允许其他人加入」会相应切换。
 
-### 2. 将平板连接为蓝牙键盘
+</details>
+
+### 2. 将安卓设备连接为蓝牙键盘
 
 1. 通过蓝牙配对两台设备。已配对的设备无需取消配对。
-2. 在平板上安装 [PadLink-1.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0.1)下载。
+2. 在安卓设备上安装 [PadLink-1.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.0/PadLink-1.0.0.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.0.0)下载。
 3. 在 PadLink 中点按**选择 iPhone（아이폰 선택）**，允许「附近的设备」权限。如有需要，再点按一次。
-4. 从列表中选择 iPhone，保持应用在前台，直到出现 **키보드 연결됨**（键盘已连接）。
+4. 从列表中选择 iPhone，保持应用在前台，直到出现 **가상 키보드 연결됨**（键盘已连接）。
 
 <a id="keys"></a>
 
 ### 3. 在 iPhone 上绑定快捷键
 
-在 iPhone 上进入**设置 → 辅助功能 → 键盘与键入 → 全键盘控制**并开启该功能。进入**命令 → 快捷指令**，选择已创建的指令。当 iPhone 等待输入按键时，点按平板上对应的 PadLink 按钮，然后在 iPhone 上点按「完成」。
+在 iPhone 上进入**设置 → 辅助功能 → 键盘与键入 → 全键盘控制**并开启该功能。进入**命令 → 快捷指令**，选择已创建的指令。当 iPhone 等待输入按键时，点按安卓设备上对应的 PadLink 按钮，然后在 iPhone 上点按「完成」。
 
 | PadLink 按钮 | 发送的快捷键 | iPhone 快捷指令 |
 | --- | --- | --- |
-| 开启 · 켜기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | 开启热点 |
-| 关闭 · 끄기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> | 关闭热点 |
+| 开启 · 켜기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | 开启热点 · 개인용 핫스팟 켬 |
+| 关闭 · 끄기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> | 关闭热点 · 개인용 핫스팟 끔 |
 
 如果之前使用 F8，只需将「开启热点」重新绑定为 Ctrl + Shift + 1。已经绑定 1 和 2 的用户无需修改。
 
 ### 4. 通过桌面小组件和控制中心操作
 
-进入**设置 → 深色模式 → 快速启动（빠른 실행）**添加小组件和控制中心快捷开关。如果没有弹出添加窗口，请在桌面小组件列表或控制中心编辑页中查找 PadLink。
+进入**设置 → 快速启动（빠른 실행）**添加小组件和控制中心快捷开关。如果没有弹出添加窗口，请在桌面小组件列表或控制中心编辑页中查找 PadLink。
 
 首次在应用中选择 iPhone 并成功连接键盘后，即可直接发送指令，无需打开应用界面。
 
@@ -114,9 +125,9 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 
 ### 登记热点并自动断开键盘
 
-进入**设置 → 连接状态 → 选择 Wi-Fi（Wi-Fi 선택）**，连接 iPhone 的个人热点。首次连接时需要输入热点密码。点按**登记当前 Wi-Fi（현재 Wi-Fi 등록）**并确认名称。PadLink 不保存密码。登记后也可以从主页打开 Wi-Fi 选择器。
+进入**热点 → 连接热点后自动断开键盘 → 选择 Wi-Fi（Wi-Fi 선택）**，连接 iPhone 的个人热点。首次连接时需要输入热点密码。点按**登记当前 Wi-Fi（현재 Wi-Fi 등록）**并确认名称。PadLink 不保存密码。登记后可通过网络名称旁的开关启用或停用自动断开功能。
 
-开启自动断开功能后，当 Wi-Fi 名称匹配且平板已获得 IPv4 地址时，PadLink 会结束自身的键盘连接。请使用独特的热点名称，因为应用无法区分同名网络。如果已连上热点，可重新连接键盘来发送关闭指令。切到后台可能会结束手动建立的键盘连接。快速启动服务会在请求结束后注销键盘。
+开启自动断开功能后，当 Wi-Fi 名称匹配且安卓设备已获得 IPv4 地址时，PadLink 会结束自身的键盘连接。请使用独特的热点名称，因为应用无法区分同名网络。如果已连上热点，可重新连接键盘来发送关闭指令。切到后台可能会结束手动建立的键盘连接。快速启动服务会在请求结束后注销键盘。
 
 ## 应用内更新
 
@@ -130,7 +141,15 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 
 <a id="changes"></a>
 
-## 更新记录 · v0.1 至 v1.0.1 测试版
+## 1.0.0 · 正式发布
+
+- 主页明确标注「虚拟蓝牙键盘」。使用说明中新增了两条 iPhone 快捷指令的二维码和分享链接。
+- 在热点快捷键下方登记 Wi-Fi，并设置连接后自动断开虚拟键盘。升级后保留原有设置。
+- 在**设置 → 快速启动**中添加控制中心快捷开关和桌面小组件。小组件采用透明背景和半透明按钮。
+- 支持从 1.0.1 测试版直接升级，正式版的 Android 版本代码为 24。
+
+<details>
+<summary>历史更新</summary>
 
 - 浅色模式采用「极光互联」图标的天蓝色和薄荷绿，搭配白色卡片和深蓝色文字。
 - 连接状态和 iPhone 选择按钮移至顶部。薄荷绿表示**开启**，杏色表示**关闭**。蓝牙设置和断开键盘连接的按钮移至下方。
@@ -147,6 +166,8 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 - **主题与字体** — 支持浅色、深色和跟随系统，可预览自定义字体并恢复默认设置。
 - **使用帮助** — 内置快捷指令设置教程，提供开发者主页和项目链接。
 - **应用内更新** — 通过弹窗和红点提示更新，校验 APK 后打开系统安装界面。自动检查可关闭。
+
+</details>
 
 <a id="help"></a>
 
@@ -167,9 +188,9 @@ PadLink 让安卓平板充当**蓝牙键盘**。点按平板上的按钮后，Pa
 </details>
 
 <details>
-<summary><strong>平板找不到 iPhone 或频繁断开。</strong></summary>
+<summary><strong>安卓设备找不到 iPhone 或频繁断开。</strong></summary>
 
-检查「附近的设备」权限和蓝牙配对。切换应用后如果键盘注册失效，请返回 PadLink，点按「直接连接」或「选择 iPhone」。其他虚拟键盘应用或连接到平板的外接键盘也可能造成冲突。
+检查「附近的设备」权限和蓝牙配对。切换应用后如果键盘注册失效，请返回 PadLink，点按「直接连接」或「选择 iPhone」。其他虚拟键盘应用或连接到安卓设备的外接键盘也可能造成冲突。
 
 </details>
 
@@ -189,7 +210,7 @@ bash build.sh
 ### 发布管理
 
 - 递增 AndroidManifest.xml 中的版本名称和版本号，并更新应用内的版本显示。
-- 使用原有证书签名，将 PadLink-1.0.1.apk 上传到 v1.0.1 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语和简体中文更新记录。
+- 使用原有证书签名，将 PadLink-1.0.0.apk 上传到 v1.0.0 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语和简体中文更新记录。
 - 核对发布文件后，在 main 分支更新单行 JSON 文件 update.json。versionCode 为递增整数，version 不带 v，sha256 为最终 APK 的小写哈希值。
 
 ### 核对安装包
@@ -197,8 +218,8 @@ bash build.sh
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.ukbuild.padlink` |
-| APK | [PadLink-1.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.1/PadLink-1.0.1.apk) |
-| SHA-256 | `c3fc85a453e76cdf2c1d9e30db475e0e19a8b087904812ba64579aab131662f5` |
+| APK | [PadLink-1.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.0/PadLink-1.0.0.apk) |
+| SHA-256 | `9b525796bee6947336adc42dbd307eb5f7cd5865f8f12ac2ce0ccf125b6cbade` |
 
 ### 参考资料
 

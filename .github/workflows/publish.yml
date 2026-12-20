@@ -1,0 +1,43 @@
+name: Publish PadLink v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK and publish v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=PadLink-1.0.0.apk
+          digest=9b525796bee6947336adc42dbd307eb5f7cd5865f8f12ac2ce0ccf125b6cbade
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" --jq '.content' | base64 -d > "$apk"
+          echo "$digest  $apk" | sha256sum -c -
+          gh api "repos/$GH_REPO/contents/docs/releases/v1.0.0.md?ref=$GITHUB_SHA" --jq '.content' | base64 -d > notes.md
+          grep -Fq "$digest" notes.md
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs "$apk" > certs
+          grep -F c868e3260d923ce216cb721cf7ced9c1c9b7ae2c certs
+          "$tools/aapt" dump badging "$apk" > manifest
+          grep -F "package: name='com.ukbuild.padlink' versionCode='24' versionName='1.0.0'" manifest
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=26261808be74a5e5ce28a0ae5b1e4955d809db34" --jq '.content' | base64 -d > tested.apk
+          python - <<'PYTHON'
+          from zipfile import ZipFile
+          a,b=ZipFile('tested.apk'),ZipFile('PadLink-1.0.0.apk')
+          assert set(a.namelist())==set(b.namelist())
+          assert [k for k in a.namelist() if a.read(k)!=b.read(k)]==['classes.dex']
+          PYTHON
+          gh release create v1.0.0 "$apk" --target "$GITHUB_SHA" --title 'PadLink 1.0.0' --notes-file notes.md --latest
+          gh release view v1.0.0 --json isPrerelease --jq '.isPrerelease' | grep -Fx false
+          gh release view --json tagName --jq '.tagName' | grep -Fx v1.0.0
+          mkdir check
+          gh release download v1.0.0 -p "$apk" -D check
+          cmp "$apk" "check/$apk"
+          echo "STABLE OK"
