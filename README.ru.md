@@ -10,6 +10,9 @@
 
 [![Включить точку доступа](docs/shortcut-ru-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Выключить точку доступа](docs/shortcut-ru-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
+<p align="center"><a href="https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125"><img src="res/drawable-nodpi/hotspot_on.png" width="132" alt="Включить точку доступа QR"></a>　<a href="https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5"><img src="res/drawable-nodpi/hotspot_off.png" width="132" alt="Выключить точку доступа QR"></a></p>
+<p align="center"><sub>Включить точку доступа　　·　　Выключить точку доступа<br>Отсканируйте QR-коды камерой iPhone.</sub></p>
+
 </div>
 
 Управляйте режимом модема iPhone со смартфона или планшета Android.
@@ -30,6 +33,8 @@ PadLink использует устройство Android 14+ как вирту�
 | ![](docs/home.jpg) | ![](docs/dark.jpg) | ![](docs/quick.jpg) | ![](docs/widget.jpg) |
 
 ## Первоначальная настройка
+
+[![Включить точку доступа](docs/shortcut-ru-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Выключить точку доступа](docs/shortcut-ru-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
 1. Добавьте обе команды включения и выключения на iPhone по ссылкам выше.
 2. Включите полный клавиатурный доступ в настройках универсального доступа iPhone.
