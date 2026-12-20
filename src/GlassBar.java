@@ -122,7 +122,7 @@ final class GlassBar extends LinearLayout {
         if(canvas.isHardwareAccelerated()&&source.getChildCount()>0){
             RecordingCanvas rc=backdrop.beginRecording();
             try{
-                rc.drawColor(0xffb7ddee);
+                rc.drawColor(dark?0xff11272d:0xffb6ddfa);
                 rc.translate(margin+source.getLeft()-getLeft(),margin+source.getTop()-getTop());
                 if(source.getBackground()!=null)source.getBackground().draw(rc);
                 View body=source.getChildAt(0);
@@ -137,11 +137,11 @@ final class GlassBar extends LinearLayout {
             canvas.save();canvas.translate(-margin,-margin);canvas.drawRenderNode(backdrop);canvas.restore();
         }else canvas.drawColor(0xffdeeff4);
         if(dark)fill(canvas,bounds,0xd4343639,0xb4202124,0xd628292c);
-        else fill(canvas,bounds,0xedffffff,0xbdfafafa,0xbdfafafa,0xedffffff);
+        else fill(canvas,bounds,0xcaffffff,0x80e3f4ff,0x90dcf9f8,0xcaffffff);
         float half=cell*(.5f+.09f*stretch);
         lens.set(mid-half,inset+stretch*unit*2,mid+half,h-inset-stretch*unit*2);
         if(dark)fill(canvas,lens,0x44ffffff,0x31ffffff,0x20ffffff);
-        else fill(canvas,lens,0x2408080c,0x1808080c,0x1008080c,0x0a08080c);
+        else fill(canvas,lens,0xffffffff,0xeaffffff,0xcfffffff);
         if(badge){
             paint.setStyle(Paint.Style.FILL);paint.setColor(0xfff04e57);
             canvas.drawCircle(inset+2.5f*cell+10*unit,h*.5f-10*unit,3*unit,paint);
@@ -161,6 +161,9 @@ final class GlassBar extends LinearLayout {
             if(kind==0){
                 for(int r:new int[]{6,10})for(int start:new int[]{-48,132})c.drawArc(12-r,12-r,12+r,12+r,start,96,false,p);
                 p.setStyle(Paint.Style.FILL);c.drawCircle(12,12,2.5f,p);
+            }else if(kind==5){
+                c.drawArc(3,3,21,21,-54,288,false,p);
+                c.drawLine(12,1.8f,12,11,p);
             }else if(kind==1){
                 Path page=new Path();page.moveTo(12,6);page.quadTo(8,3,2,4);page.lineTo(2,18);
                 page.quadTo(8,17,12,20);page.quadTo(16,17,22,18);page.lineTo(22,4);
