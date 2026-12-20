@@ -14,6 +14,9 @@ Android 14+　·　[1.0.0 · Stable release](https://github.com/WaraGe/Iphone_An
 
 [![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
+<p align="center"><a href="https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125"><img src="res/drawable-nodpi/hotspot_on.png" width="132" alt="Enable hotspot QR"></a>　<a href="https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5"><img src="res/drawable-nodpi/hotspot_off.png" width="132" alt="Disable hotspot QR"></a></p>
+<p align="center"><sub>Enable hotspot　　·　　Disable hotspot<br>Scan the QR codes with your iPhone camera.</sub></p>
+
 [Setup](#setup) · [Keyboard shortcuts](#keys) · [Troubleshooting](#help) · [What’s new](#changes) · [Build](#build)
 
 </div>
@@ -94,7 +97,7 @@ Look for **단축키 전송 준비 완료** (Ready to send) under Connection sta
 
 Open both links on your iPhone or scan the QR codes under **Guide (사용법)** with the iPhone camera. Skip this step if the shortcuts are installed. Assign the keys separately in [step 3](#keys).
 
-[Hotspot On](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　·　[Hotspot Off](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
+[![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
 <details>
 <summary>Create manually</summary>
