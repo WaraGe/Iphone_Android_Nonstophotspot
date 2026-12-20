@@ -18,6 +18,16 @@ Android 14+　·　[1.0.0 · Stable release](https://github.com/WaraGe/Iphone_An
 
 </div>
 
+## Upcoming v1.1.0
+
+- Four spacious settings tabs and unified font/icon theme controls
+- Korean (default), English and Simplified Chinese language selection
+- Transparent widget with asymmetric On/Off controls and app launcher
+- Separate iPhone shortcut download buttons
+
+Development in progress; the stable APK and screenshots remain at v1.0.0 until verified.
+
+
 > In development: four settings tabs, unified theme controls and a refreshed transparent widget. Screenshots below show 1.0.0.
 
 
