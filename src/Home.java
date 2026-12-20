@@ -514,10 +514,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         vibration.setOnCheckedChangeListener((v,on)->updates.prefs.edit().putBoolean("haptic",on).apply());add(feedback,vibration,0);
         LinearLayout language=card();
         text(language,"언어",19,INK,true,0);
-        String[] names={"한국어","English","简体中文"};
-        LinearLayout choicesRow=box(true);add(language,choicesRow,12);
-        for(int i=0;i<names.length;i++){final int id=i;boolean selected=Lang.mode(this)==i;
-            half(choicesRow,button((selected?"✓ ":"")+names[i],selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("language",id).apply();show(3);PadWidget.refresh(this);Quick.refresh();}),i==0?0:6);
+        String[] names={Lang.t(this,"시스템 자동"),"한국어","English","简体中文","日本語","Русский"};
+        LinearLayout choicesRow=null;
+        for(int i=0;i<names.length;i++){final int id=i-1;boolean selected=Lang.selection(this)==id;
+            if(i%2==0){choicesRow=box(true);add(language,choicesRow,8);}
+            half(choicesRow,button((selected?"✓ ":"")+names[i],selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("language",id).apply();show(3);PadWidget.refresh(this);Quick.refresh();}),i%2==0?0:6);
         }
         LinearLayout c=card();
         text(c,"테마 선택",19,INK,true,0);
