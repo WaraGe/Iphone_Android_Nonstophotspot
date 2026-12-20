@@ -64,7 +64,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         bg=dark?(primary?0xff185987:0xff28384c):(primary?0xff1766d9:0xffe8f4ff);
         int end=dark?(primary?0xff106b76:0xff233349):(primary?0xff0077ae:0xffecf9ff);
         t.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x3343acaa),glass(bg,end,18),null));
-        t.setFocusable(true);t.setOnClickListener(v->click.run());return t;
+        t.setFocusable(true);t.setOnClickListener(v->{if(updates.prefs.getBoolean("haptic",false))v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);click.run();});return t;
     }
     LinearLayout card(){
         LinearLayout c=box(false);c.setBackground(dark?glass(0xf522252b,0xe51c2026,24):glass(0xfaffffff,0xeaffffff,26));c.setPadding(dp(20),dp(18),dp(20),dp(18));
@@ -344,6 +344,10 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             }catch(RuntimeException ignored){}
             toast("홈 화면을 길게 누른 후 위젯에서 PadLink를 추가하세요.");
         }),8);
+        LinearLayout style=card();text(style,"위젯 스타일",18,INK,true,0);
+        String[] styles={"글래스","미니멀","선명"};
+        LinearLayout styleRow=box(true);add(style,styleRow,10);
+        for(int i=0;i<styles.length;i++){final int id=i;boolean selected=updates.prefs.getInt("widgetStyle",0)==i;half(styleRow,button((selected?"✓ ":"")+Lang.t(this,styles[i]),selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("widgetStyle",id).apply();PadWidget.refresh(this);show(3);}),i==0?0:6);}
         text(body,"핫스팟 탭에서 Wi-Fi를 등록하면 켜기 요청 후 최대 90초 동안 연결을 기다립니다.",13,MUTED,false,16);
     }
     TextView deviceButton,deviceLabel;
@@ -505,6 +509,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void settings(){
+        LinearLayout feedback=card();
+        Switch vibration=new Switch(this);vibration.setText(Lang.t(this,"햅틱 피드백"));vibration.setTextColor(INK);vibration.setMinHeight(dp(48));vibration.setChecked(updates.prefs.getBoolean("haptic",false));
+        vibration.setOnCheckedChangeListener((v,on)->updates.prefs.edit().putBoolean("haptic",on).apply());add(feedback,vibration,0);
         LinearLayout language=card();
         text(language,"언어",19,INK,true,0);
         String[] names={"한국어","English","简体中文"};
@@ -622,6 +629,14 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         text(c,"연결 세부 정보",17,INK,true,0);
         details=text(c,"",15,INK,false,14);
         details.setLineSpacing(dp(8),1);
+        add(c,button("진단 정보 복사",INK,0xffe2f2f5,()->{
+            String report="PadLink / Android "+Build.VERSION.RELEASE+"\n"+Lang.t(this,connection)+"\n"+Lang.t(this,"주변 기기 권한")+" : "+(checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED)+"\n"+Lang.t(this,"가상 키보드 연결")+" : "+linked;
+            getSystemService(android.content.ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("PadLink",report));toast("진단 정보를 복사했습니다.");
+        }),10);
+        LinearLayout history=card();text(history,"최근 실행 기록",18,INK,true,0);
+        long when=updates.prefs.getLong("resultTime",0);
+        text(history,when==0?Lang.t(this,"기록 없음"):java.text.DateFormat.getDateTimeInstance().format(new Date(when))+"\n"+Lang.t(this,updates.prefs.getString("shortcutResult","PadLink")),14,MUTED,false,8);
+        add(history,button("기록 지우기",INK,0xffe2f2f5,()->{updates.prefs.edit().remove("resultTime").apply();show(3);}),8);
         add(c,button("블루투스 설정",INK,0xffe2f2f5,()->startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))),16);
         if(!savedAddress().isEmpty()){
             LinearLayout saved=card();
@@ -774,6 +789,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         Switch toggle=new Switch(this);toggle.setText(Lang.t(this,"앱을 열 때 자동 확인"));toggle.setTextColor(INK);toggle.setTypeface(appFont);
         toggle.setChecked(updates.auto());toggle.setMinHeight(dp(48));
         toggle.setOnCheckedChangeListener((v,x)->updates.prefs.edit().putBoolean("auto",x).apply());add(c,toggle,12);
+        LinearLayout changes=card();text(changes,"변경 내역",18,INK,true,0);
+        add(changes,button("릴리즈 노트 보기",INK,0xffe0eff4,()->github(Updates.REPO+"/releases")),10);
         LinearLayout links=card();
         text(links,"GitHub",19,INK,true,0);
         add(links,button("WaraGe  ·  개발자 프로필  ↗",INK,0xffd7f6ef,()->github("WaraGe")),12);
