@@ -6,7 +6,9 @@
 
 # PadLink
 
-[APK をダウンロード · v1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk)
+[APK をダウンロード · v1.5.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk)
+
+**1.4.0 からの更新** · アプリを削除せずに上書きできます。署名エラーが出た場合は、上のボタンから 1.5.0 を再度ダウンロードしてください。
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -19,17 +21,26 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 
 <a id="changes"></a>
 
-## 1.4.0 · 設定ガイド
+## 1.5.0 · 画面オフ時も Bluetooth 接続を維持
 
-![表示 · テーマ / 動作 · 自動化 / 接続確認 / クイック操作](docs/settings-140-ja.svg)
+**設定 → 動作 · 自動化 → スマートロック接続を維持**
 
-言語とフォントは「表示 · テーマ」、触覚フィードバックと自動再接続は「動作 · 自動化」で設定します。画面が狭い場合や文字が大きい場合はタブが2段になります。
+先に iPhone を選択します。画面を消すと仮想キーボードが頻繁に切断される場合のみオンにしてください。**初期設定はオフ**です。
 
-スイッチのラベルにも選択したフォントが反映されます。ダークモードではオンとオフの違いが見やすくなりました。
+20秒ごとに空のキーボード信号を送り、切断時は3秒、10秒、30秒の間隔で再接続を試みます。iPhone のロックは解除されません。
 
-| 表示 · テーマ | 動作 · 自動化 | ダークモード |
-| :---: | :---: | :---: |
-| ![表示 · テーマ](docs/140-display.jpg) | ![動作 · 自動化](docs/140-auto.jpg) | ![ダークモード](docs/140-dark.jpg) |
+| 表示 · テーマ | 動作 · 自動化 |
+| :---: | :---: |
+| ![表示 · テーマ](docs/150/ja-display.jpg) | ![動作 · 自動化](docs/150/ja-auto.jpg) |
+
+iPhone の切り替えや切断時にキーボードが二重登録される問題を修正しました。更新後に自動化の監視と自動オフタイマーが復元されます。
+
+[リリースノート](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
+
+<details>
+<summary>過去の変更履歴</summary>
+
+[PadLink 1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
 ## PadLink 1.3.1
 
@@ -65,13 +76,17 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 
 </details>
 
+</details>
+
 ## 主な機能
 
 Android 9 以降の端末を仮想 Bluetooth キーボードとして使用し、iPhone にショートカットキーを送信します。クイック設定タイル、ホーム画面ウィジェット、アプリ内更新に対応します。
 
 | ホーム | ウィジェット |
 | :---: | :---: |
-| ![ホーム](docs/home.jpg) | ![ウィジェット](docs/widget.jpg) |
+| ![ホーム](docs/150/home.jpg) | ![ウィジェット](docs/widget.jpg) |
+
+<a id="setup"></a>
 
 ## 初期設定
 
@@ -92,4 +107,4 @@ JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を�
 [詳細な英語ガイド](README.en.md) · [リリース](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [問題報告](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `a4e3e97a2646ba868a924cddb26c1c547921c1bf2d1609f5006eadf035410f20`
+SHA-256 · `89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57`

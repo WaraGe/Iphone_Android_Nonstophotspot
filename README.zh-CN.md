@@ -8,9 +8,11 @@
 
 **在安卓手机或平板上开关 iPhone 个人热点。**
 
-Android 9+　·　[1.4.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
+Android 9+　·　[1.5.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
 
-[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk)
+[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk)
+
+**从 1.4.0 升级** · 无需卸载，直接覆盖安装即可。若曾遇到签名错误，请通过上方按钮重新下载 1.5.0。
 
 [![开启热点](docs/shortcut-zh-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![关闭热点](docs/shortcut-zh-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -23,17 +25,26 @@ Android 9+　·　[1.4.0 · 正式发布](https://github.com/WaraGe/Iphone_Andro
 
 <a id="changes"></a>
 
-## 1.4.0 · 设置指南
+## 1.5.0 · 息屏时保持蓝牙连接
 
-![显示 · 主题 / 行为 · 自动化 / 连接检查 / 快捷操作](docs/settings-140-zh.svg)
+**设置 → 行为 · 自动化 → 保持智能解锁连接**
 
-在**显示 · 主题**中更改语言和字体，在**行为 · 自动化**中设置触感反馈和自动重连。窄屏或大字体下，标签分两行显示。
+请先选择 iPhone。仅当息屏后虚拟键盘经常断开时才需要开启。此选项**默认关闭**，连接稳定时请保持关闭。
 
-开关标签也会使用所选字体。深色模式下更容易区分开关状态。
+每 20 秒发送一次空键盘报告，断开后按 3、10、30 秒的间隔尝试重连。此功能不会解锁 iPhone。
 
-| 显示 · 主题 | 行为 · 自动化 | 深色模式 |
-| :---: | :---: | :---: |
-| ![显示 · 主题](docs/140-display.jpg) | ![行为 · 自动化](docs/140-auto.jpg) | ![深色模式](docs/140-dark.jpg) |
+| 显示 · 主题 | 行为 · 自动化 |
+| :---: | :---: |
+| ![显示 · 主题](docs/150/zh-display.jpg) | ![行为 · 自动化](docs/150/zh-auto.jpg) |
+
+修复了切换 iPhone 或断开连接时重复注册键盘的问题。更新后会恢复自动化监控和已设置的自动关闭定时器。
+
+[更新说明](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
+
+<details>
+<summary>历史版本</summary>
+
+[PadLink 1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
 ## PadLink 1.3.1
 
@@ -69,11 +80,13 @@ Android 9+　·　[1.4.0 · 正式发布](https://github.com/WaraGe/Iphone_Andro
 
 </details>
 
+</details>
+
 PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。安卓设备发出组合键后，iPhone 的「全键盘控制」会运行对应的快捷指令。开启热点后，请在安卓设备上选择相应的 Wi-Fi 网络。
 
 | 主页 | 桌面小组件 |
 | :---: | :---: |
-| ![主页](docs/home.jpg) | ![桌面小组件](docs/widget.jpg) |
+| ![主页](docs/150/home.jpg) | ![桌面小组件](docs/widget.jpg) |
 
 > [!IMPORTANT]
 > 首次使用时，请先在 iPhone 上添加两条快捷指令并绑定按键。PadLink 可以显示按键是否已发出，但无法确认 iPhone 是否执行了指令。你可能需要先解锁 iPhone，或手动连接热点 Wi-Fi。
@@ -94,11 +107,11 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 
 点按图标或在底栏左右滑动即可切换页面，长按图标可查看名称。更新图标上的红点表示有新版本。进入更新页还可以访问 [WaraGe 的主页](https://github.com/WaraGe)和[项目介绍](README.zh-CN.md)。
 
-在**设置 → 主题 → 图标（아이콘）**中点选图片即可更换桌面图标。对勾表示当前选择。选择**极光互联（오로라 링크）**可恢复默认图标。
+在**设置 → 显示 · 主题 → 图标（아이콘）**中点选图片即可更换桌面图标。对勾表示当前选择。选择**极光互联（오로라 링크）**可恢复默认图标。
 
 **设置 → 显示 · 主题（화면 · 테마）**默认为自动（자동），随系统切换。开启（켜기）或关闭（끄기）可单独设置应用主题，重新打开应用后仍然有效。
 
-在**设置 → 主题 → 字体（글꼴）**中选择不超过 32 MB 的 TTF 或 OTF 文件，预览后即可应用。字体仅保存在 PadLink 内，可随时恢复系统默认字体。切换到文件选择器后，可能需要重新连接蓝牙键盘。
+在**设置 → 显示 · 主题 → 字体（글꼴）**中选择不超过 32 MB 的 TTF 或 OTF 文件，预览后即可应用。字体仅保存在 PadLink 内，可随时恢复系统默认字体。切换到文件选择器后，可能需要重新连接蓝牙键盘。
 
 发现新版本时，可在弹窗中选择**更新（업데이트）**或**稍后（나중에）**。在应用进程运行期间，同一版本只弹窗一次。
 
@@ -143,7 +156,7 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 ### 2. 将安卓设备连接为蓝牙键盘
 
 1. 通过蓝牙配对两台设备。已配对的设备无需取消配对。
-2. 在安卓设备上安装 [PadLink-1.4.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)下载。
+2. 在安卓设备上安装 [PadLink-1.5.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)下载。
 3. 在 PadLink 中点按**选择 iPhone（아이폰 선택）**，允许「附近的设备」权限。如有需要，再点按一次。
 4. 从列表中选择 iPhone，保持应用在前台，直到出现 **가상 키보드 연결됨**（键盘已连接）。
 
@@ -180,15 +193,14 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 
 ## 应用内更新
 
-从 v0.2 首次升级时，请打开下载文件夹中的最新版 APK，或使用页面上方的下载按钮。签名一致即可覆盖安装。
-
 从 v0.3 起，应用启动时会检查[版本信息](update.json)。可在更新页关闭自动检查。没有互联网连接时仍可使用蓝牙按钮。
 
 1. 点按新版本横幅或**更新 → 安装更新（업데이트 설치）**。应用内会显示下载进度。
 2. PadLink 会核对 SHA-256、包名、版本和签名证书。文件保存在应用专用缓存中。
 3. 首次安装时，请在系统设置中为 PadLink 开启「允许来自此来源的应用」，返回后确认安装。如果取消，可点按**继续安装（설치 계속하기）**重试。
 
-## 1.0.0 · 正式发布
+<details>
+<summary>1.0.0 · 正式发布</summary>
 
 - 主页明确标注「虚拟蓝牙键盘」。使用说明中新增了两条 iPhone 快捷指令的二维码和分享链接。
 - 在热点快捷键下方登记 Wi-Fi，并设置连接后自动断开虚拟键盘。升级后保留原有设置。
@@ -213,6 +225,8 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 - **主题与字体** — 支持浅色、深色和跟随系统，可预览自定义字体并恢复默认设置。
 - **使用帮助** — 内置快捷指令设置教程，提供开发者主页和项目链接。
 - **应用内更新** — 通过弹窗和红点提示更新，校验 APK 后打开系统安装界面。自动检查可关闭。
+
+</details>
 
 </details>
 
@@ -257,7 +271,7 @@ bash build.sh
 ### 发布管理
 
 - 递增 AndroidManifest.xml 中的版本名称和版本号，并更新应用内的版本显示。
-- 使用原有证书签名，将 PadLink-1.4.0.apk 上传到 v1.4.0 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语、简体中文、日语和俄语更新记录。
+- 使用原有证书签名，将 PadLink-1.5.0.apk 上传到 v1.5.0 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语、简体中文、日语和俄语更新记录。
 - 核对发布文件后，在 main 分支更新单行 JSON 文件 update.json。versionCode 为递增整数，version 不带 v，sha256 为最终 APK 的小写哈希值。
 
 ### 核对安装包
@@ -265,8 +279,8 @@ bash build.sh
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.ukbuild.padlink` |
-| APK | [PadLink-1.4.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk) |
-| SHA-256 | `a4e3e97a2646ba868a924cddb26c1c547921c1bf2d1609f5006eadf035410f20` |
+| APK | [PadLink-1.5.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk) |
+| SHA-256 | `89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57` |
 
 ### 参考资料
 

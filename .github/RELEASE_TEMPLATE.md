@@ -1,4 +1,4 @@
-<!-- PadLink 릴리즈 작성 시 매번 세 언어로 같은 내용을 작성하고 대괄호 안의 안내를 교체하세요. 각 언어에 새 기능, 수정 사항, 업그레이드 시 필요한 조치와 제한 사항을 빠짐없이 반영하세요. -->
+<!-- PadLink 릴리즈 작성 시 매번 다섯 언어로 같은 내용을 작성하고 대괄호 안의 안내를 교체하세요. 각 언어에 새 기능, 수정 사항, 업그레이드 시 필요한 조치와 제한 사항을 빠짐없이 반영하세요. 배포 APK의 서명과 SHA-256을 확인하고 update.json 및 5개 README의 다운로드 버튼, 버전, 해시와 화면 사진을 함께 확인하세요. -->
 
 ## 한국어
 
@@ -20,6 +20,20 @@
 - [设置步骤和注意事项]
 
 [设置指南](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/README.zh-CN.md#setup)
+
+## 日本語
+
+- [主な変更点]
+- [設定と注意事項]
+
+[設定ガイド](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/README.ja.md#setup)
+
+## Русский
+
+- [Что изменилось]
+- [Настройка и ограничения]
+
+[Руководство по настройке](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/README.ru.md#setup)
 
 ---
 
