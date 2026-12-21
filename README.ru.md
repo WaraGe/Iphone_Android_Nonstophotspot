@@ -6,7 +6,7 @@
 
 # PadLink
 
-[Скачать APK · v1.3.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk)
+[Скачать APK · v1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk)
 
 [![Включить точку доступа](docs/shortcut-ru-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Выключить точку доступа](docs/shortcut-ru-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -24,6 +24,12 @@
 ![Экран · Тема / Поведение · Автоматизация / Подключение / Быстрый доступ](docs/settings-140-ru.svg)
 
 Язык и шрифт находятся в разделе «Экран · Тема», виброотклик и автоподключение — в разделе «Поведение · Автоматизация». На узких экранах или при крупном шрифте вкладки занимают два ряда.
+
+Подписи переключателей теперь используют выбранный шрифт. В тёмном режиме стало проще различать включённые и выключенные переключатели.
+
+| Экран · Тема | Поведение · Автоматизация | Тёмный режим |
+| :---: | :---: | :---: |
+| ![Экран · Тема](docs/140-display.jpg) | ![Поведение · Автоматизация](docs/140-auto.jpg) | ![Тёмный режим](docs/140-dark.jpg) |
 
 ## PadLink 1.3.1
 
@@ -84,3 +90,6 @@ PadLink подтверждает отправку клавиш, но не вып
 Используйте JDK 17, Android SDK 35 и Build Tools 35.0.0, затем выполните `bash build.sh`. Для обновления установленного приложения необходим прежний ключ подписи.
 
 [Подробное руководство на английском](README.en.md) · [Релизы](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [Сообщить о проблеме](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
+
+
+SHA-256 · `a4e3e97a2646ba868a924cddb26c1c547921c1bf2d1609f5006eadf035410f20`

@@ -8,9 +8,9 @@
 
 **Control your iPhone hotspot from your Android phone or tablet.**
 
-Android 9+　·　[1.3.1 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.1)
+Android 9+　·　[1.4.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk)
 
 [![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -23,11 +23,17 @@ Android 9+　·　[1.3.1 · Stable release](https://github.com/WaraGe/Iphone_And
 
 <a id="changes"></a>
 
-## 1.4.0 · Settings preview
+## 1.4.0 · Settings guide
 
 ![Display · Theme / Behavior · Automation / Connection / Quick access](docs/settings-140-en.svg)
 
 Choose a language and font in **Display · Theme**. Find haptics and automatic reconnection in **Behavior · Automation**. Tabs wrap to two rows on narrow screens or with large text.
+
+Switch labels now use your chosen font. Higher contrast makes on and off states easier to distinguish in dark mode.
+
+| Display · Theme | Behavior · Automation | Dark mode |
+| :---: | :---: | :---: |
+| ![Display · Theme](docs/140-display.jpg) | ![Behavior · Automation](docs/140-auto.jpg) | ![Dark mode](docs/140-dark.jpg) |
 
 ## PadLink 1.3.1
 
@@ -56,7 +62,7 @@ Choose a language and font in **Display · Theme**. Find haptics and automatic r
 
 
 - PadLink follows your system language and supports Korean, English, Simplified Chinese, Japanese and Russian. Other languages default to English. Select a language or enable haptics under **Settings → Dark mode**.
-- The four settings tabs are Dark mode, Theme, Connection and Quick access. Find fonts and icons together under **Theme**.
+- The four settings tabs are Display · Theme / Behavior · Automation / Connection / Quick access. Find fonts and icons together under **Theme**.
 - In **Quick access**, choose Glass, Minimal or Solid and adjust button opacity. The transparent widget sends On and Off directly. Tap ↗ to open PadLink.
 - **Connection** shows up to five recent results with timestamps. Clear the log or copy diagnostics without device addresses or Wi-Fi names.
 - Read release notes in the Update tab. The buttons and QR codes above link to the two iPhone shortcuts.
@@ -90,7 +96,7 @@ Tap an icon or swipe across the bar to switch tabs. Press and hold an icon to se
 
 **Settings → Theme → Icon (아이콘)** lets you change the home screen icon. A check mark identifies the current choice. Pick **Aurora Link (오로라 링크)** to restore the default.
 
-**Settings → Dark mode (다크 모드)** defaults to Auto (자동), which follows the system theme. On (켜기) and Off (끄기) override the system setting and persist across launches.
+**Settings → Display · Theme (화면 · 테마)** defaults to Auto (자동), which follows the system theme. On (켜기) and Off (끄기) override the system setting and persist across launches.
 
 **Settings → Theme → Font (글꼴)** lets you preview and apply a TTF or OTF file up to 32 MB. The font stays in PadLink. You can restore the system font at any time. You may need to reconnect the keyboard after leaving the app to select a file.
 
@@ -137,7 +143,7 @@ Open both links on your iPhone or scan the QR codes under **Guide (사용법)** 
 ### 2. Connect your Android device as a keyboard
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
-2. Install [PadLink-1.3.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.1).
+2. Install [PadLink-1.4.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0).
 3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **가상 키보드 연결됨** (Keyboard connected) appears.
 
@@ -251,7 +257,7 @@ An APK signed with a different key cannot replace the official build in place. T
 ### Publishing a release
 
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
-- Sign the APK with the existing key. Publish PadLink-1.3.1.apk under v1.3.1, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
+- Sign the APK with the existing key. Publish PadLink-1.4.0.apk under v1.4.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
 - Verify the published file before updating update.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
 
 ### Verify the download
@@ -259,8 +265,8 @@ An APK signed with a different key cannot replace the official build in place. T
 | Field | Value |
 | --- | --- |
 | Package | `com.ukbuild.padlink` |
-| APK | [PadLink-1.3.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk) |
-| SHA-256 | `b06daa613c529922e96061e909cc7e76e681295712673d7606d575fce2bbebcb` |
+| APK | [PadLink-1.4.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk) |
+| SHA-256 | `a4e3e97a2646ba868a924cddb26c1c547921c1bf2d1609f5006eadf035410f20` |
 
 ### References
 
