@@ -6,7 +6,7 @@
 
 # PadLink
 
-[APK をダウンロード · v1.1.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.1/PadLink-1.1.1.apk)
+[APK をダウンロード · v1.2.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk)
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -19,13 +19,15 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 
 <a id="changes"></a>
 
-## PadLink 1.1.1
+## PadLink 1.2.0
 
-- 半透明のウィジェットの上部をタップするとアプリが開きます。オン・オフは直接送信できます。
-- 高さに合わせてボタンを調整します。小さい場合は文字のみ、余裕があればテザリングと電源のアイコンも表示します。
-- 「設定 → クイック操作」で3種類のスタイルとボタンの不透明度をプレビューできます。
+| リキッドグラス | クラシック |
+| :---: | :---: |
+| ![リキッドグラス](docs/liquid.jpg) | ![クラシック](docs/classic.jpg) |
 
-[ガラス](docs/quick.jpg)　·　[ミニマル](docs/minimal.jpg)　·　[ソリッド](docs/solid.jpg)
+- 設定の「クイック操作」でリキッドグラスとクラシックを選べます。従来の3種類はクラシックで使えます。
+- 自動・小・中・大に対応。ホーム画面でウィジェットを長押しして枠を広げると、大きく表示できます。
+- 設定でデザインとボタンの不透明度を確認できます。上部でアプリを開き、オンとオフでキーを直接送信します。
 
 <details>
 <summary>PadLink 1.1.0</summary>
@@ -43,11 +45,11 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 
 Android 14 以降の端末を仮想 Bluetooth キーボードとして使用し、iPhone にショートカットキーを送信します。クイック設定タイル、ホーム画面ウィジェット、アプリ内更新に対応します。
 
-| ライト | ダーク | クイック操作 | ウィジェット |
+| ホーム | 設定 | クイック操作 | ウィジェット |
 |---|---|---|---|
-| ![](docs/home.jpg) | ![](docs/dark.jpg) | ![](docs/quick.jpg) | ![](docs/widget.jpg) |
+| ![](docs/home.jpg) | ![PadLink](docs/settings.jpg) | ![](docs/quick.jpg) | ![](docs/widget.jpg) |
 
-[設定](docs/settings.jpg) · [テーマ](docs/theme.jpg) · [接続](docs/connection.jpg) · [更新](docs/updates.jpg)
+[設定](docs/settings.jpg) · [テーマ](docs/theme.jpg) · [接続](docs/connection.jpg)
 
 ## 初期設定
 
