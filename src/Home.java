@@ -351,7 +351,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         for(int i=0;i<styles.length;i++){final int id=i;boolean selected=updates.prefs.getInt("widgetStyle",0)==i;half(styleRow,button((selected?"✓ ":"")+Lang.t(this,styles[i]),selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("widgetStyle",id).apply();PadWidget.refresh(this);show(3);}),i==0?0:6);}
         TextView opacity=text(style,"",14,INK,true,14);
         SeekBar slider=new SeekBar(this);
-        slider.setMin(35);slider.setMax(100);
+        slider.setMin(55);slider.setMax(100);
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar b){}
             public void onStopTrackingTouch(SeekBar b){PadWidget.refresh(Home.this);}

@@ -46,7 +46,7 @@ public final class PadWidget extends AppWidgetProvider {
         canvas.drawRoundRect(2,2,238,110,radius,radius,p);
         views.setImageViewBitmap(background,bitmap);
         boolean darkText=!active&&style==0;
-        views.setTextColor(label,darkText?(on?0xff003c38:0xff602710):Color.WHITE);
+        views.setTextColor(label,darkText?(on?0xff002727:0xff3b160b):Color.WHITE);
     }
     static void refresh(Context c){
         AppWidgetManager m=AppWidgetManager.getInstance(c);
