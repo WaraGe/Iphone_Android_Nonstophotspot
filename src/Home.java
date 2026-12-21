@@ -490,11 +490,14 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         connectDevice(device);
         if(reconnectTries<MAX_RECONNECT&&active&&!linked)body.postDelayed(reconnectTask,6000);
     }
+    boolean canAdvertise(){
+        return Build.VERSION.SDK_INT<31||checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE)==PackageManager.PERMISSION_GRANTED;
+    }
     void makeDiscoverable(){
         if(adapter==null){toast("이 기기는 블루투스를 지원하지 않습니다.");return;}
-        if(!bluetoothGranted()){requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},7);return;}
+        if(!canAdvertise()){requestPermissions(new String[]{Manifest.permission.BLUETOOTH_ADVERTISE},7);return;}
         try{startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION,300));}
-        catch(ActivityNotFoundException e){toast("블루투스 설정에서 기기 표시를 켜세요.");}
+        catch(ActivityNotFoundException|SecurityException e){toast("블루투스 설정에서 기기 표시를 켜세요.");}
     }
     void requestBatteryExemption(){
         try{
@@ -1030,7 +1033,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(n==5 && result.length>0 && result[0]==PackageManager.PERMISSION_GRANTED)startKeys();
         else if(n==5){queuedKey=0;note("주변 기기 권한을 허용하세요.");}
         else if(n==6&&checking())inspect();
-        else if(n==7&&result.length>0&&result[0]==PackageManager.PERMISSION_GRANTED)makeDiscoverable();
+        else if(n==7){if(canAdvertise())makeDiscoverable();else toast("주변 기기 권한을 허용하세요.");}
     }
     void startKeys(){
         HotspotService worker=HotspotService.running;
