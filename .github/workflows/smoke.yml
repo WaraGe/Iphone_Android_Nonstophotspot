@@ -1,0 +1,183 @@
+name: PadLink Android smoke test
+on:
+  push:
+    paths: ['.github/workflows/smoke.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate signature and manifest
+        run: |
+          set -eu
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose --print-certs downloads/PadLink-1.1.0.apk
+          "$tools/aapt" dump badging downloads/PadLink-1.1.0.apk > /tmp/pkg
+          grep "versionCode='25' versionName='1.1.0'" /tmp/pkg
+      - name: Boot Android 35 and exercise navigation
+        timeout-minutes: 9
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          test -e /dev/kvm || exit 2
+          sudo apt-get update -qq && sudo apt-get install -y -qq zbar-tools libpulse0 libxkbcommon-x11-0 libxcb-cursor0 libnss3 libxcomposite1 libxdamage1 libxrandr2 libasound2t64 >/dev/null
+          sudo chown "$USER" /dev/kvm
+          curl --max-time 12 -sSL -w ' status=%{http_code}\n' https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update.json | head -c 300 || true
+          dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
+          sdkmanager 'system-images;android-35;default;x86_64' 'emulator' >/tmp/sdklog
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-35;default;x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
+          if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
+          ls "$ANDROID_AVD_HOME/pad.avd/config.ini"
+          sed -i -E "/^hw.lcd.(width|height|density) *=/d" "$ANDROID_AVD_HOME/pad.avd/config.ini"
+          printf "\nhw.lcd.width=1000\nhw.lcd.height=1600\nhw.lcd.density=200\n" >> "$ANDROID_AVD_HOME/pad.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          "$ANDROID_HOME/emulator/emulator" -dns-server "${dns:-168.63.129.16}" -avd pad -memory 3072 -cores 2 -no-snapshot-save -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
+          pid=$!
+          trap 'tail -40 /tmp/emu; timeout 5 adb logcat -b crash -d | tail -40; timeout 5 adb emu kill || true' EXIT
+          sleep 6; kill -0 $pid
+          timeout 90 adb wait-for-device
+          for i in {1..60}; do if adb shell getprop sys.boot_completed | grep -q 1; then break; fi; sleep 2; done
+          adb shell input keyevent 82
+          adb shell settings put global private_dns_mode off
+          adb shell ping -c 1 -W 2 raw.githubusercontent.com || true
+          adb shell date
+          which convert || sudo apt-get install -qq -y imagemagick
+          sleep 12
+          curl --retry 3 -fLsS https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.0/PadLink-1.0.0.apk -o /tmp/previous.apk
+          echo "9b525796bee6947336adc42dbd307eb5f7cd5865f8f12ac2ce0ccf125b6cbade  /tmp/previous.apk" | sha256sum -c -
+          adb install -g /tmp/previous.apk
+          adb shell cmd location set-location-enabled true
+          adb shell am start -W -n com.ukbuild.padlink/.Launcher1
+          sleep 5
+          python - <<'PY'
+          import re,subprocess,time,xml.etree.ElementTree as ET
+          def adb(*cmd):
+              return subprocess.check_output(['adb','shell',*cmd],text=True)
+          def screen():
+              adb('uiautomator','dump','/sdcard/ui.xml')
+              nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
+              return {(n.get('content-desc') or n.get('text')):n for n in nodes.iter('node')}
+          def tap(nodes,label):
+              assert label in nodes,list(nodes)
+              x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
+              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(.65)
+          tap(screen(),'현재 Wi-Fi 등록')
+          if '등록' in screen():
+              tap(screen(),'등록')
+              assert '등록 삭제' in screen()
+              open('/tmp/registered','w').close()
+              print('Saved emulator network before upgrade')
+          PY
+          adb shell am force-stop com.ukbuild.padlink
+          adb install -r downloads/PadLink-1.1.0.apk
+          adb shell dumpsys package com.ukbuild.padlink | grep versionCode=25
+          adb shell dumpsys package com.ukbuild.padlink > /tmp/padpkg
+          grep -F PadWidget /tmp/padpkg
+          grep -F .Quick /tmp/padpkg
+          adb shell dumpsys appwidget | grep -F PadWidget || adb shell dumpsys appwidget | head -60
+          adb shell am start -W -n com.ukbuild.padlink/.Launcher1
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          sleep 8
+          python - <<'PY'
+          import re,subprocess,time,xml.etree.ElementTree as ET
+          def adb(*cmd):
+              return subprocess.check_output(['adb','shell',*cmd],text=True)
+          import base64
+          pkg='com.ukbuild.padlink'
+          def capture(name):
+              raw=subprocess.check_output(['adb','exec-out','screencap','-p'])
+              small=subprocess.check_output(['convert','png:-','-resize','460x','-quality','87','jpg:-'],input=raw)
+              for i in range(0,len(small),3000):
+                  print(name+':'+base64.b64encode(small[i:i+3000]).decode())
+          def screen():
+              adb('uiautomator','dump','/sdcard/ui.xml')
+              nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
+              return {(n.get('content-desc') or n.get('text')):n for n in nodes.iter('node')}
+          def tap(nodes,label):
+              assert label in nodes,list(nodes)
+              x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
+              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(.65)
+          def click(label):
+              tap(screen(),label)
+          def check(*labels):
+              nodes=screen()
+              assert all(l in nodes for l in labels),(labels,list(nodes))
+              print("OK",labels,flush=True)
+              return nodes
+          check('Settings','Hotspot shortcuts')
+          click('Settings')
+          for label,result in [('简体中文','设置'),('日本語','設定'),('Русский','Настройки'),('한국어','설정')]:
+              click(label)
+              check(result)
+          check('테마','연결 확인','빠른 실행','햅틱 피드백')
+          click('햅틱 피드백')
+          assert screen()['햅틱 피드백'].get('checked')=='true'
+          capture('SET11')
+          click('테마')
+          check('글꼴 파일 선택','앱 아이콘')
+          capture('THEME11')
+          click('연결 확인')
+          check('최근 실행 기록','기록 지우기','진단 정보 복사')
+          capture('CONN11')
+          click('진단 정보 복사')
+          time.sleep(2)
+          click('기록 지우기')
+          check('기록 없음')
+          click('빠른 실행')
+          for style in ['선명','미니멀','글래스']:
+              click(style)
+              check('✓ '+style)
+          check('제어센터에 추가','홈 화면 위젯 추가')
+          capture('QUICK11')
+          click('업데이트')
+          check('변경 내역','1.1.0')
+          capture('UPDATE11')
+          click('핫스팟')
+          check('핫스팟 단축키','아이폰 선택','현재 Wi-Fi 등록')
+          import os
+          if os.path.exists('/tmp/registered'):
+              check('등록 삭제')
+              click('등록 삭제')
+              print("NETWORK OK")
+          capture('DAY11')
+          click('설정')
+          click('다크 모드')
+          click('켜기')
+          click('핫스팟')
+          capture('NIGHT11')
+          click('설정')
+          click('끄기')
+          click('핫스팟')
+          adb('wm','size','720x1440')
+          adb('wm','density','320')
+          time.sleep(3)
+          check('핫스팟 단축키')
+          capture('SMALL11')
+          adb('wm','size','reset')
+          adb('wm','density','reset')
+          time.sleep(3)
+          click('설정')
+          click('빠른 실행')
+          click('홈 화면 위젯 추가')
+          prompt=screen()
+          for label in prompt:
+              if label and label.lower().startswith('add'):
+                  tap(prompt,label)
+                  time.sleep(3)
+                  adb('input','keyevent','3')
+                  time.sleep(2)
+                  check('켜기','끄기','PadLink 열기')
+                  capture('WIDGET11')
+                  click('PadLink 열기')
+                  check('설정')
+                  break
+          print('LAYOUT TEST OK')
+          PY
