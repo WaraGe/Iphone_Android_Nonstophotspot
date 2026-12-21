@@ -2,6 +2,7 @@ package com.ukbuild.padlink;
 
 import android.Manifest;
 import android.app.*;
+import android.bluetooth.*;
 import android.content.*;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
@@ -22,21 +23,64 @@ public final class AutoMonitor extends Service {
     static final String CHANNEL="automation",ALERT_CHANNEL="automationAlert";
     static final int ID=60,ALERT_ID=61;
     static final long AUTO_COOLDOWN=90000, RECOVER_COOLDOWN=120000;
+    static final long KEEP_INTERVAL=20000L;
+    static final long KEEP_CONNECT_TIMEOUT=15000L;
+    static final long[] KEEP_BACKOFF={3000L,10000L,30000L};
     static AutoMonitor running;
     final Handler handler=new Handler(Looper.getMainLooper());
     boolean power,screen,recoverEnabled,bootPending,onHotspot,eventsRegistered;
+    boolean keepAlive,keepRegistered,keepConnected,keepConnecting,keepPendingProxy,registering,ending;
+    int keepRetry,keepRegRetry;
+    BluetoothAdapter bt;
+    BluetoothHidDevice keepHid;
+    BluetoothDevice keepPhone;
+    PowerManager.WakeLock keepWake;
     ConnectivityManager cm;
     ConnectivityManager.NetworkCallback wifiCallback;
     BroadcastReceiver events;
     static SharedPreferences prefs(Context c){return HotspotService.prefs(c);}
+    static boolean keepAliveOn(Context c){
+        SharedPreferences p=prefs(c);
+        return p.getBoolean("keepAlive",false)&&!p.getString("lastHidAddress","").isEmpty();
+    }
+    static boolean isKeepAlive(Context c){return keepAliveOn(c);}
     static boolean active(Context c){
         SharedPreferences p=prefs(c);
         return p.getBoolean("autoOnPower",false)||p.getBoolean("autoOnScreen",false)
-            ||(p.getBoolean("wifiRecover",false)&&!p.getString("hotspot","").isEmpty());
+            ||(p.getBoolean("wifiRecover",false)&&!p.getString("hotspot","").isEmpty())
+            ||keepAliveOn(c);
     }
     static boolean bootOn(Context c){
         SharedPreferences p=prefs(c);
         return p.getBoolean("autoOnBoot",false)&&!p.getString("lastHidAddress","").isEmpty();
+    }
+    static BluetoothHidDevice sharedHid(){
+        AutoMonitor m=running;
+        return m!=null&&m.keepRegistered&&m.keepHid!=null?m.keepHid:null;
+    }
+    static BluetoothDevice sharedPhone(){
+        AutoMonitor m=running;
+        return m!=null&&m.keepRegistered&&m.keepPhone!=null?m.keepPhone:null;
+    }
+    static boolean sharedConnected(){
+        AutoMonitor m=running;
+        return m!=null&&m.keepRegistered&&m.keepConnected&&m.keepHid!=null;
+    }
+    static void nudgeShared(){
+        AutoMonitor m=running;
+        if(m!=null)m.keepConnectNow();
+    }
+    static void reload(Context c){
+        AutoMonitor m=running;
+        if(!active(c)&&(m==null||!m.bootPending)){
+            if(m!=null)c.stopService(new Intent(c,AutoMonitor.class));
+            return;
+        }
+        if(m!=null)m.reloadKeep();else sync(c);
+    }
+    static void suspendShared(Context c){
+        AutoMonitor m=running;
+        if(m!=null){m.releaseKeep();m.notifyState();}
     }
     static void sync(Context c){
         if(active(c)){
@@ -55,27 +99,51 @@ public final class AutoMonitor extends Service {
             if(am!=null)am.cancel(autoOffIntent(c));
         }catch(RuntimeException ignored){}
         prefs(c).edit().remove("autoOffAt").apply();
+        AutoMonitor m=running;
+        if(m!=null)m.handler.removeCallbacks(m.autoOffTask);
     }
     static void scheduleAutoOff(Context c){
         cancelAutoOff(c);
         int minutes=prefs(c).getInt("autoOffMinutes",0);
         if(minutes<=0)return;
-        AlarmManager am=c.getSystemService(AlarmManager.class);
-        if(am==null)return;
         long at=System.currentTimeMillis()+minutes*60000L;
         try{
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,autoOffIntent(c));
-            prefs(c).edit().putLong("autoOffAt",at).apply();
+            AlarmManager am=c.getSystemService(AlarmManager.class);
+            if(am!=null)am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,autoOffIntent(c));
         }catch(RuntimeException ignored){}
+        prefs(c).edit().putLong("autoOffAt",at).apply();
+        AutoMonitor m=running;
+        if(m!=null)m.armAutoOff(at);
     }
     static void restoreAutoOff(Context c){
         long at=prefs(c).getLong("autoOffAt",0);
         if(at<=System.currentTimeMillis()||prefs(c).getInt("autoOffMinutes",0)<=0){
             prefs(c).edit().remove("autoOffAt").apply();return;
         }
-        AlarmManager am=c.getSystemService(AlarmManager.class);
-        if(am==null)return;
-        try{am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,autoOffIntent(c));}catch(RuntimeException ignored){}
+        try{
+            AlarmManager am=c.getSystemService(AlarmManager.class);
+            if(am!=null)am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,autoOffIntent(c));
+        }catch(RuntimeException ignored){}
+        AutoMonitor m=running;
+        if(m!=null)m.armAutoOff(at);
+    }
+    /** Shared by AutoOffReceiver (alarm) and the in-service timer. Runs once per stored deadline. */
+    static void fireAutoOff(Context c){
+        SharedPreferences p=prefs(c);
+        long at=p.getLong("autoOffAt",0);
+        if(at<=0)return;
+        p.edit().remove("autoOffAt").apply();
+        try{
+            AlarmManager am=c.getSystemService(AlarmManager.class);
+            if(am!=null)am.cancel(autoOffIntent(c));
+        }catch(RuntimeException ignored){}
+        AutoMonitor m=running;
+        if(m!=null){
+            m.handler.removeCallbacks(m.autoOffTask);
+            if(m.startHotspot(31))return;
+        }
+        try{c.startForegroundService(HotspotService.intent(c,31));}
+        catch(RuntimeException e){notifyAutoOff(c);}
     }
     static void notifyAutoOff(Context c){
         NotificationManager nm=c.getSystemService(NotificationManager.class);
@@ -96,10 +164,17 @@ public final class AutoMonitor extends Service {
         nm.createNotificationChannel(new NotificationChannel(CHANNEL,Lang.t(this,"자동화"),NotificationManager.IMPORTANCE_LOW));
         nm.createNotificationChannel(new NotificationChannel(ALERT_CHANNEL,Lang.t(this,"자동화 알림"),NotificationManager.IMPORTANCE_DEFAULT));
     }
+    static String join(String a,String b){
+        return a==null||a.isEmpty()?b:a+" · "+b;
+    }
     String stateText(){
         String text=null;
-        if(power||screen)text=Lang.t(this,"자동 켜기 대기 중");
-        if(recoverEnabled)text=(text==null?"":text+" · ")+Lang.t(this,"Wi-Fi 끊김 감시 중");
+        if(keepAlive){
+            String k=keepConnected?"스마트 잠금 연결 유지 중":keepRegistered?"스마트 잠금 재연결 중":"스마트 잠금 연결 준비 중";
+            text=Lang.t(this,k);
+        }
+        if(power||screen)text=join(text,Lang.t(this,"자동 켜기 대기 중"));
+        if(recoverEnabled)text=join(text,Lang.t(this,"Wi-Fi 끊김 감시 중"));
         if(text==null&&bootPending)text=Lang.t(this,"재부팅 시 자동 실행");
         return text==null?Lang.t(this,"자동화"):text;
     }
@@ -124,19 +199,22 @@ public final class AutoMonitor extends Service {
             }
             startForeground(ID,n,type);
             return true;
-        }catch(RuntimeException e){stopSelf();return false;}
+        }catch(RuntimeException e){return false;}
     }
     public int onStartCommand(Intent i,int flags,int id){
-        running=this;
+        running=this;ending=false;
         SharedPreferences p=prefs(this);
         power=p.getBoolean("autoOnPower",false);
         screen=p.getBoolean("autoOnScreen",false);
         recoverEnabled=p.getBoolean("wifiRecover",false)&&!p.getString("hotspot","").isEmpty();
+        keepAlive=keepAliveOn(this);
         boolean fromBoot=i!=null&&"boot".equals(i.getAction());
         if(fromBoot&&bootOn(this))bootPending=true;
-        if(!power&&!screen&&!recoverEnabled&&!bootPending){stopSelf();return START_NOT_STICKY;}
         createChannels();
-        if(!startForegroundSafe())return START_NOT_STICKY;
+        if(!startForegroundSafe()){stopSelf();return START_NOT_STICKY;}
+        if(!power&&!screen&&!recoverEnabled&&!keepAlive&&!bootPending){
+            stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();return START_NOT_STICKY;
+        }
         configure();
         if(bootPending)tryBoot();
         return START_STICKY;
@@ -166,8 +244,253 @@ public final class AutoMonitor extends Service {
             eventsRegistered=false;
         }
         configureWifi();
+        configureKeepAlive();
+        notifyState();
+        long at=prefs(this).getLong("autoOffAt",0);
+        if(at>0)armAutoOff(at);
+    }
+    void holdWake(){
+        try{
+            if(keepWake==null){
+                PowerManager pm=getSystemService(PowerManager.class);
+                if(pm==null)return;
+                keepWake=pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"PadLink:keepAlive");
+                keepWake.setReferenceCounted(false);
+            }
+            if(!keepWake.isHeld())keepWake.acquire();
+        }catch(RuntimeException ignored){}
+    }
+    void releaseWake(){
+        try{if(keepWake!=null&&keepWake.isHeld())keepWake.release();}catch(RuntimeException ignored){}
+    }
+    void reloadKeep(){
+        if(ending)return;
+        keepAlive=keepAliveOn(this);
+        configureKeepAlive();
         notifyState();
     }
+    void configureKeepAlive(){
+        if(!keepAlive||prefs(this).getString("lastHidAddress","").isEmpty()){
+            releaseKeep();
+            return;
+        }
+        holdWake();
+        if(bt==null)bt=getSystemService(BluetoothManager.class).getAdapter();
+        if(keepRegistered&&keepHid!=null){
+            BluetoothDevice target=findKeepPhone();
+            if(target!=null&&keepPhone!=null&&!target.getAddress().equals(keepPhone.getAddress())){
+                keepPhone=target;keepConnected=false;keepConnecting=false;
+                handler.removeCallbacks(keepTick);handler.removeCallbacks(keepConnectTimeout);
+                keepConnectNow();
+            }
+            return;
+        }
+        if(keepHid==null&&!keepPendingProxy)startKeepProxy();
+        else if(keepHid!=null&&!registering)registerKeep();
+    }
+    BluetoothDevice findKeepPhone(){
+        String address=prefs(this).getString("lastHidAddress","");
+        if(address.isEmpty()||bt==null)return null;
+        if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED)return null;
+        try{
+            for(BluetoothDevice d:bt.getBondedDevices())if(address.equals(d.getAddress()))return d;
+        }catch(RuntimeException ignored){}
+        return null;
+    }
+    void startKeepProxy(){
+        if(!keepAlive||ending||keepHid!=null||keepPendingProxy)return;
+        if(bt==null)bt=getSystemService(BluetoothManager.class).getAdapter();
+        if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED)return;
+        if(bt==null||!bt.isEnabled()){scheduleKeepProxyRetry();return;}
+        keepPendingProxy=true;
+        boolean ok=false;
+        try{ok=bt.getProfileProxy(this,keepListener,BluetoothProfile.HID_DEVICE);}catch(RuntimeException e){ok=false;}
+        if(!ok){keepPendingProxy=false;scheduleKeepProxyRetry();}
+    }
+    final BluetoothProfile.ServiceListener keepListener=new BluetoothProfile.ServiceListener(){
+        public void onServiceConnected(int id,BluetoothProfile profile){
+            if(!keepAlive||ending||keepHid!=null){
+                if(profile!=keepHid&&bt!=null)try{bt.closeProfileProxy(id,profile);}catch(RuntimeException ignored){}
+                return;
+            }
+            keepHid=(BluetoothHidDevice)profile;keepPendingProxy=false;
+            registerKeep();
+        }
+        public void onServiceDisconnected(int id){
+            keepHid=null;keepRegistered=false;keepConnected=false;keepConnecting=false;registering=false;
+            handler.removeCallbacks(keepTick);handler.removeCallbacks(keepConnectTimeout);
+            if(keepAlive&&!ending)scheduleKeepProxyRetry();
+        }
+    };
+    void registerKeep(){
+        if(!keepAlive||ending||keepHid==null||keepRegistered||registering)return;
+        final BluetoothHidDevice profile=keepHid;
+        registering=true;
+        try{
+            BluetoothHidDeviceAppSdpSettings sdp=new BluetoothHidDeviceAppSdpSettings("PadLink","Smart Lock keep-alive","PadLink",(byte)64,Home.DESCRIPTOR);
+            BluetoothHidDevice.Callback callback=new BluetoothHidDevice.Callback(){
+                public void onAppStatusChanged(BluetoothDevice d,boolean ok){
+                    if(keepHid!=profile||ending||!keepAlive)return;
+                    registering=false;
+                    if(!ok){scheduleKeepRegister();return;}
+                    keepRegistered=true;keepRegRetry=0;keepRetry=0;
+                    BluetoothDevice target=findKeepPhone();
+                    if(target==null){keepPhone=null;notifyState();return;}
+                    keepPhone=target;
+                    int state=BluetoothProfile.STATE_DISCONNECTED;
+                    try{state=profile.getConnectionState(target);}catch(RuntimeException ignored){}
+                    if(state==BluetoothProfile.STATE_CONNECTED){onKeepConnected();return;}
+                    if(state==BluetoothProfile.STATE_CONNECTING){keepConnecting=true;armKeepConnectTimeout();}
+                    notifyState();
+                    Home h=HotspotService.home.get();
+                    if(h!=null)h.onKeepAliveState(false);
+                    if(state!=BluetoothProfile.STATE_CONNECTING)keepConnectNow();
+                }
+                public void onConnectionStateChanged(BluetoothDevice d,int state){
+                    if(keepHid!=profile||ending||d==null)return;
+                    BluetoothDevice target=keepPhone!=null?keepPhone:findKeepPhone();
+                    if(target==null||!d.getAddress().equals(target.getAddress()))return;
+                    keepPhone=target;
+                    if(state==BluetoothProfile.STATE_CONNECTED)onKeepConnected();
+                    else if(state==BluetoothProfile.STATE_CONNECTING){keepConnecting=true;notifyState();}
+                    else if(state==BluetoothProfile.STATE_DISCONNECTED)onKeepDisconnected();
+                }
+            };
+            boolean sent=profile.registerApp(sdp,null,null,getMainExecutor(),callback);
+            if(sent){
+                handler.postDelayed(()->{
+                    if(keepHid==profile&&registering&&!keepRegistered){registering=false;scheduleKeepRegister();}
+                },8000);
+            }else{registering=false;scheduleKeepRegister();}
+        }catch(RuntimeException e){registering=false;scheduleKeepRegister();}
+    }
+    void onKeepConnected(){
+        keepConnected=true;keepConnecting=false;keepRetry=0;keepRegRetry=0;
+        handler.removeCallbacks(keepReconnectTask);
+        handler.removeCallbacks(keepConnectTimeout);
+        handler.removeCallbacks(keepTick);
+        handler.postDelayed(keepTick,KEEP_INTERVAL);
+        notifyState();
+        Home h=HotspotService.home.get();
+        if(h!=null)h.onKeepAliveState(true);
+    }
+    void onKeepDisconnected(){
+        boolean was=keepConnected||keepConnecting;
+        keepConnected=false;keepConnecting=false;
+        handler.removeCallbacks(keepTick);
+        handler.removeCallbacks(keepConnectTimeout);
+        if(!was)return;
+        notifyState();
+        Home h=HotspotService.home.get();
+        if(h!=null)h.onKeepAliveState(false);
+        scheduleKeepReconnect();
+    }
+    void keepConnectNow(){
+        if(!keepAlive||ending||keepHid==null||!keepRegistered||keepConnected||keepConnecting)return;
+        handler.removeCallbacks(keepReconnectTask);
+        BluetoothDevice target=findKeepPhone();
+        if(target==null){keepPhone=null;notifyState();return;}
+        keepPhone=target;
+        try{
+            int state=keepHid.getConnectionState(target);
+            if(state==BluetoothProfile.STATE_CONNECTED){onKeepConnected();return;}
+            if(state==BluetoothProfile.STATE_CONNECTING){keepConnecting=true;armKeepConnectTimeout();notifyState();return;}
+            boolean sent=keepHid.connect(target);
+            if(sent){keepConnecting=true;armKeepConnectTimeout();notifyState();}
+            else scheduleKeepReconnect();
+        }catch(RuntimeException e){scheduleKeepReconnect();}
+    }
+    void armKeepConnectTimeout(){
+        handler.removeCallbacks(keepConnectTimeout);
+        handler.postDelayed(keepConnectTimeout,KEEP_CONNECT_TIMEOUT);
+    }
+    final Runnable keepConnectTimeout=()->{
+        if(ending||!keepAlive)return;
+        if(!keepConnected&&keepConnecting){
+            keepConnecting=false;
+            scheduleKeepReconnect();
+        }
+    };
+    void scheduleKeepReconnect(){
+        if(!keepAlive||ending||keepHid==null||!keepRegistered||keepConnected||keepConnecting)return;
+        long delay=KEEP_BACKOFF[Math.min(keepRetry,KEEP_BACKOFF.length-1)];
+        keepRetry++;
+        handler.removeCallbacks(keepReconnectTask);
+        handler.postDelayed(keepReconnectTask,delay);
+    }
+    final Runnable keepReconnectTask=()->keepConnectNow();
+    final Runnable keepTick=()->runKeepTick();
+    void runKeepTick(){
+        if(!keepAlive||ending||keepHid==null||keepPhone==null||!keepConnected)return;
+        if(HotspotService.sendingGesture){
+            handler.postDelayed(keepTick,1200);
+            return;
+        }
+        boolean ok=false;
+        try{ok=keepHid.sendReport(keepPhone,1,new byte[8]);}catch(RuntimeException e){ok=false;}
+        if(ok){
+            handler.postDelayed(keepTick,KEEP_INTERVAL);
+        }else{
+            keepConnected=false;keepConnecting=false;
+            notifyState();
+            Home h=HotspotService.home.get();
+            if(h!=null)h.onKeepAliveState(false);
+            scheduleKeepReconnect();
+        }
+    }
+    void scheduleKeepRegister(){
+        if(!keepAlive||ending)return;
+        registering=false;keepRegistered=false;keepConnected=false;keepConnecting=false;keepPendingProxy=false;
+        handler.removeCallbacks(keepTick);
+        handler.removeCallbacks(keepConnectTimeout);
+        handler.removeCallbacks(keepReconnectTask);
+        BluetoothHidDevice old=keepHid;keepHid=null;
+        if(old!=null){
+            try{old.unregisterApp();}catch(RuntimeException ignored){}
+            try{if(bt!=null)bt.closeProfileProxy(BluetoothProfile.HID_DEVICE,old);}catch(RuntimeException ignored){}
+        }
+        long delay=KEEP_BACKOFF[Math.min(keepRegRetry,KEEP_BACKOFF.length-1)];
+        keepRegRetry++;
+        handler.removeCallbacks(keepProxyRetryTask);
+        handler.postDelayed(keepProxyRetryTask,delay);
+        notifyState();
+    }
+    void scheduleKeepProxyRetry(){
+        if(!keepAlive||ending)return;
+        long delay=KEEP_BACKOFF[Math.min(keepRegRetry,KEEP_BACKOFF.length-1)];
+        keepRegRetry++;
+        keepPendingProxy=false;
+        handler.removeCallbacks(keepProxyRetryTask);
+        handler.postDelayed(keepProxyRetryTask,delay);
+    }
+    final Runnable keepProxyRetryTask=()->{
+        if(!keepAlive||ending)return;
+        if(keepHid==null)startKeepProxy();
+        else if(!keepRegistered&&!registering)registerKeep();
+    };
+    void releaseKeep(){
+        handler.removeCallbacks(keepTick);
+        handler.removeCallbacks(keepConnectTimeout);
+        handler.removeCallbacks(keepReconnectTask);
+        handler.removeCallbacks(keepProxyRetryTask);
+        registering=false;keepRegistered=false;keepConnected=false;keepConnecting=false;keepPendingProxy=false;
+        keepRetry=0;keepRegRetry=0;keepPhone=null;
+        BluetoothHidDevice old=keepHid;keepHid=null;
+        if(old!=null){
+            try{old.unregisterApp();}catch(RuntimeException ignored){}
+            try{if(bt!=null)bt.closeProfileProxy(BluetoothProfile.HID_DEVICE,old);}catch(RuntimeException ignored){}
+            Home h=HotspotService.home.get();
+            if(h!=null)h.onSharedReleased(old);
+        }
+        releaseWake();
+    }
+    void armAutoOff(long at){
+        handler.removeCallbacks(autoOffTask);
+        long delay=at-System.currentTimeMillis();
+        if(delay<=0){handler.post(autoOffTask);return;}
+        if(delay<=12*3600*1000L)handler.postDelayed(autoOffTask,delay);
+    }
+    final Runnable autoOffTask=()->{if(!ending)fireAutoOff(this);};
     String currentWifi(){
         try{
             LocationManager lm=getSystemService(LocationManager.class);
@@ -259,7 +582,7 @@ public final class AutoMonitor extends Service {
             HotspotService.result(this,"재부팅 후 자동 켜기");
             if(!startHotspot(30))notifyReady();
         }
-        if(!power&&!screen&&!recoverEnabled)stopSelf();
+        if(!power&&!screen&&!recoverEnabled&&!keepAlive)stopSelf();
     }
     boolean startHotspot(int key){
         try{startForegroundService(HotspotService.intent(this,key));return true;}
@@ -298,7 +621,9 @@ public final class AutoMonitor extends Service {
         try{nm.notify(ALERT_ID,n);}catch(RuntimeException ignored){}
     }
     public void onDestroy(){
+        ending=true;
         handler.removeCallbacksAndMessages(null);
+        releaseKeep();
         if(eventsRegistered){
             try{unregisterReceiver(events);}catch(RuntimeException ignored){}
             eventsRegistered=false;

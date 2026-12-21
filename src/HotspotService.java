@@ -18,6 +18,8 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     static final int ID=50;
     static WeakReference<Home> home=new WeakReference<>(null);
     static HotspotService running;
+    static volatile boolean sendingGesture;
+    boolean borrowed;
     final Handler handler=new Handler(Looper.getMainLooper());
     BluetoothAdapter adapter;
     BluetoothHidDevice hid;
@@ -92,42 +94,78 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
                 handler.removeCallbacksAndMessages(null);
                 waiting=false;transmitting=false;key=k;
                 status(k==30?"켜기 전송 중":"끄기 전송 중");
-                if(hid!=null&&registered){handler.postDelayed(()->finish(k==30?"켜기 전송 시간 초과":"끄기 전송 시간 초과",true),18000);transmit();}else begin();
+                if(hid!=null&&registered){handler.postDelayed(()->finish(k==30?"켜기 전송 시간 초과":"끄기 전송 시간 초과",true),18000);transmit();}
+                else if(AutoMonitor.sharedHid()!=null)adoptShared();
+                else begin();
             }else Toast.makeText(this,Lang.t(this,"이미 처리 중입니다."),Toast.LENGTH_SHORT).show();
             return START_NOT_STICKY;
         }
         ended=false;key=k;running=this;
         message="아이폰 연결 중";
         try{
+            ssid=prefs(this).getString("hotspot","");
+            NotificationManager nm=getSystemService(NotificationManager.class);
+            if(nm!=null)nm.createNotificationChannel(new NotificationChannel(CHANNEL,Lang.t(this,"핫스팟 제어"),NotificationManager.IMPORTANCE_LOW));
+            startForegroundSafe();
             if(k!=30&&k!=31){finish("잘못된 요청",true);return START_NOT_STICKY;}
             if(getSystemService(KeyguardManager.class).isDeviceLocked()){finish("잠금을 해제하세요",true);return START_NOT_STICKY;}
             if(prefs(this).getString("lastHidAddress","").isEmpty()){finish("앱에서 아이폰을 먼저 선택하세요",true);return START_NOT_STICKY;}
             if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED){
                 finish("주변 기기 권한 필요",true);return START_NOT_STICKY;
             }
-            ssid=prefs(this).getString("hotspot","");
-            NotificationManager nm=getSystemService(NotificationManager.class);
-            nm.createNotificationChannel(new NotificationChannel(CHANNEL,"핫스팟 제어",NotificationManager.IMPORTANCE_LOW));
-            int type=ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
-            location=k==30&&canReadWifi();
-            if(Build.VERSION.SDK_INT>=34){
-                try{startForeground(ID,notification(),type|(location?ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION:0));}
-                catch(SecurityException e){location=false;try{startForeground(ID,notification(),type);}catch(SecurityException ignored){startForeground(ID,notification());}}
-            }else if(Build.VERSION.SDK_INT>=29){
-                if(location){
-                    try{startForeground(ID,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);}
-                    catch(SecurityException e){location=false;startForeground(ID,notification());}
-                }else startForeground(ID,notification());
-            }else{
-                startForeground(ID,notification());
-            }
             refresh(this);
             Home h=home.get();
             if(h!=null&&h.sending){finish("단축키 전송 중",true);return START_NOT_STICKY;}
-            if(h!=null&&(h.hid!=null||h.pending)){h.closeKeys();handler.postDelayed(this::begin,400);}
+            if(AutoMonitor.sharedHid()!=null){
+                if(h!=null)h.closeKeys();
+                adoptShared();
+            }else if(h!=null&&(h.hid!=null||h.pending)){h.closeKeys();handler.postDelayed(this::begin,400);}
             else begin();
         }catch(RuntimeException e){finish("실행 제한 · 권한 확인",true);}
         return START_NOT_STICKY;
+    }
+    void startForegroundSafe(){
+        int type=ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
+        location=key==30&&canReadWifi();
+        try{
+            if(Build.VERSION.SDK_INT>=34){
+                try{startForeground(ID,notification(),type|(location?ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION:0));}
+                catch(SecurityException e){
+                    location=false;
+                    try{startForeground(ID,notification(),type);}
+                    catch(SecurityException ignored){try{startForeground(ID,notification());}catch(SecurityException quiet){}}
+                }
+            }else if(Build.VERSION.SDK_INT>=29){
+                if(location){
+                    try{startForeground(ID,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);}
+                    catch(SecurityException e){location=false;try{startForeground(ID,notification());}catch(SecurityException quiet){}}
+                }else try{startForeground(ID,notification());}catch(SecurityException quiet){}
+            }else{
+                startForeground(ID,notification());
+            }
+        }catch(RuntimeException e){
+            try{startForeground(ID,notification());}catch(RuntimeException ignored){}
+        }
+    }
+    void adoptShared(){
+        if(ended)return;
+        BluetoothHidDevice shared=AutoMonitor.sharedHid();
+        BluetoothDevice sharedPhone=AutoMonitor.sharedPhone();
+        if(shared==null||sharedPhone==null){borrowed=false;begin();return;}
+        hid=shared;phone=sharedPhone;registered=true;borrowed=true;
+        if(AutoMonitor.sharedConnected()){transmit();return;}
+        AutoMonitor.nudgeShared();
+        status("아이폰 연결 중");
+        waitShared(SystemClock.elapsedRealtime());
+    }
+    void waitShared(long start){
+        if(ended)return;
+        if(AutoMonitor.sharedHid()!=null&&AutoMonitor.sharedPhone()!=null){
+            hid=AutoMonitor.sharedHid();phone=AutoMonitor.sharedPhone();registered=true;borrowed=true;
+            if(AutoMonitor.sharedConnected()){transmit();return;}
+        }else{borrowed=false;hid=null;registered=false;begin();return;}
+        if(SystemClock.elapsedRealtime()-start>=18000){finish("아이폰 연결 시간 초과",true);return;}
+        handler.postDelayed(()->waitShared(start),500);
     }
     void status(String label){
         message=label;refresh(this);
@@ -196,6 +234,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         status(command==30?"켜기 전송 중":"끄기 전송 중");
         new Thread(()->{
             boolean ok=false;
+            sendingGesture=true;
             try{
                 SystemClock.sleep(180);
                 ok=gesture(device,host,command);
@@ -203,6 +242,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
             }catch(RuntimeException ignored){ok=false;}
             finally{
                 try{ok&=device.sendReport(host,1,new byte[8]);}catch(RuntimeException e){ok=false;}
+                sendingGesture=false;
                 final boolean success=ok;
                 handler.post(()->{if(!ended&&device==hid)afterSend(success);});
             }
@@ -238,6 +278,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     }
     void releaseHid(){
         BluetoothHidDevice old=hid;hid=null;registered=false;
+        if(borrowed){borrowed=false;return;}
         if(old!=null){
             try{old.unregisterApp();}catch(RuntimeException ignored){}
             try{adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE,old);}catch(RuntimeException ignored){}
