@@ -4,6 +4,7 @@ import android.app.PendingIntent;
 import android.appwidget.*;
 import android.content.*;
 import android.widget.RemoteViews;
+import android.graphics.*;
 
 public final class PadWidget extends AppWidgetProvider {
     private static PendingIntent command(Context c,int key){
@@ -20,11 +21,32 @@ public final class PadWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.open,Lang.t(c,HotspotService.caption(c)));
         v.setTextViewText(R.id.enable,Lang.t(c,key==30?(service!=null&&service.waiting?"연결 대기":"켜는 중…"):"켜기"));
         v.setTextViewText(R.id.disable,Lang.t(c,key==31?"끄는 중…":"끄기"));
-        v.setInt(R.id.enable,"setBackgroundResource",key==30?R.drawable.enable:R.drawable.widget_on);
-        v.setInt(R.id.disable,"setBackgroundResource",key==31?R.drawable.enable:R.drawable.widget_off);
-        v.setTextColor(R.id.enable,key==30?0xff003e44:0xff185d50);
-        v.setTextColor(R.id.disable,key==31?0xff102837:0xff713d32);
+        v.setContentDescription(R.id.launch_app,Lang.t(c,"PadLink 열기"));
+        int style=HotspotService.prefs(c).getInt("widgetStyle",0);
+        int opacity=HotspotService.prefs(c).getInt("widgetOpacity",85);
+        paintButton(v,R.id.enable,R.id.on_bg,true,key==30,style,opacity);
+        paintButton(v,R.id.disable,R.id.off_bg,false,key==31,style,opacity);
         return v;
+    }
+    private static void paintButton(RemoteViews views,int label,int background,boolean on,boolean active,int style,int opacity){
+        Bitmap bitmap=Bitmap.createBitmap(240,112,Bitmap.Config.ARGB_8888);
+        Canvas canvas=new Canvas(bitmap);
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        int start=on?0xffc2faff:0xfffff0d4;
+        int end=on?0xff93f8cd:0xffffc8ba;
+        if(style==1)start=end=0xff122943;
+        if(style==2)start=end=on?0xff056c66:0xff983e26;
+        if(active){start=0xff155ac7;end=0xff005983;}
+        p.setShader(new LinearGradient(0,0,210,112,start,end,Shader.TileMode.CLAMP));
+        p.setAlpha(active?255:Math.round(255*opacity/100f));
+        int radius=style==1?54:30;
+        canvas.drawRoundRect(2,2,238,110,radius,radius,p);
+        p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);
+        p.setColor(active?Color.WHITE:0x9affffff);
+        canvas.drawRoundRect(2,2,238,110,radius,radius,p);
+        views.setImageViewBitmap(background,bitmap);
+        boolean darkText=!active&&style==0;
+        views.setTextColor(label,darkText?(on?0xff003c38:0xff602710):Color.WHITE);
     }
     static void refresh(Context c){
         AppWidgetManager m=AppWidgetManager.getInstance(c);

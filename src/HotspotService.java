@@ -39,7 +39,16 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         PadWidget.refresh(c);Quick.refresh();
     }
     static void result(Context c,String text){
-        prefs(c).edit().putString("shortcutResult",text).putLong("resultTime",System.currentTimeMillis()).apply();refresh(c);
+        SharedPreferences p=prefs(c);
+        long now=System.currentTimeMillis();
+        StringBuilder history=new StringBuilder(now+" "+text);
+        int count=1;
+        for(String row:p.getString("log","").split("\n")){
+            if(row.isEmpty()||count>=5)break;
+            if(count==1&&row.endsWith(" "+text)&&now-p.getLong("resultTime",0)<500)continue;
+            history.append('\n').append(row);count++;
+        }
+        p.edit().putString("log",history.toString()).putString("shortcutResult",text).putLong("resultTime",now).apply();refresh(c);
     }
     static void error(Context c,String text){
         result(c,text);Toast.makeText(c,Lang.t(c,text),Toast.LENGTH_SHORT).show();
@@ -49,7 +58,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         result(c,k==30?"켜기 전송됨":"끄기 전송됨");
     }
     static void reset(Context c){
-        prefs(c).edit().remove("lastOn").remove("shortcutResult").remove("resultTime").apply();refresh(c);
+        prefs(c).edit().remove("lastOn").remove("shortcutResult").remove("resultTime").remove("log").apply();refresh(c);
     }
     public IBinder onBind(Intent intent){return null;}
     Notification notification(){
