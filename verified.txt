@@ -1,4 +1,0 @@
-PadLink-1.5.0.apk
-89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57  old.apk
-Signer #1 certificate SHA-1 digest: c868e3260d923ce216cb721cf7ced9c1c9b7ae2c
-https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk
