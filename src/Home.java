@@ -323,7 +323,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
            updates.waiting||updates.version==null||updates.version.equals(prompted))return;
         prompted=updates.version;
         Sheet sheet=new Sheet(2,"새 업데이트가 있어요",null);
-        TextView version=label("PadLink  1.3.1   →   "+updates.version,14,TEAL,true);
+        TextView version=label("PadLink  1.4.0   →   "+updates.version,14,TEAL,true);
         version.setGravity(Gravity.CENTER);
         version.setPadding(dp(14),dp(6),dp(14),dp(6));
         version.setBackground(dark?glass(0xff204642,0xff204642,40):glass(0xffe4f6f1,0xffe4f6f1,40));
@@ -731,7 +731,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             boolean selected=section==id;
             TextView tab=label(SETTING_TABS[i],14,selected?TEAL:MUTED,selected);
             tab.setGravity(Gravity.CENTER);
-            tab.setSingleLine(true);
+            tab.setMaxLines(2);tab.setHorizontallyScrolling(false);
             tab.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
             tab.setMinHeight(dp(46));
             tab.setPadding(dp(4),0,dp(4),0);
@@ -942,7 +942,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         details=text(c,"",15,INK,false,14);
         details.setLineSpacing(dp(6),1);
         add(c,button("진단 정보 복사",INK,0xffe2f2f5,()->{
-            StringBuilder report=new StringBuilder("PadLink 1.3.1 / Android ").append(Build.VERSION.RELEASE).append('\n').append(summary.getText())
+            StringBuilder report=new StringBuilder("PadLink 1.4.0 / Android ").append(Build.VERSION.RELEASE).append('\n').append(summary.getText())
                 .append('\n').append(Lang.t(this,"주변 기기 권한")).append(" : ").append(bluetoothGranted())
                 .append('\n').append(Lang.t(this,"가상 키보드 연결")).append(" : ").append(linked)
                 .append('\n').append(Lang.t(this,"배터리 최적화")).append(" : ").append(ignoringBattery()?Lang.t(this,"예외"):Lang.t(this,"최적화 활성"))
@@ -1123,7 +1123,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,Lang.t(this,"설치 버전")+"   1.3.1",13,TEAL,true,0);
+        LinearLayout c=card();text(c,Lang.t(this,"설치 버전")+"   1.4.0",13,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
@@ -1133,6 +1133,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         divider(c,8);
         add(c,rowWithSwitch("앱을 열 때 자동 확인",null,toggle),8);
         LinearLayout changes=card();text(changes,"변경 내역",18,INK,true,0);
+        text(changes,"1.4.0",15,TEAL,true,10);text(changes,"설정 탭을 정리하고 글꼴, 스위치, 다크 모드 가독성을 개선했습니다.",14,MUTED,false,6);
         text(changes,"1.3.1",15,TEAL,true,10);text(changes,"자동화와 알림 제어, 자동 끄기 타이머, 최근 실행 기록을 추가했습니다.",13,MUTED,false,6);
         text(changes,"1.3.0",15,TEAL,true,10);text(changes,"Android 9 지원, 자동 재연결, 블루투스 검색 허용 및 연결 진단을 추가했습니다.",13,MUTED,false,6);
         text(changes,"1.2.0",15,TEAL,true,10);
