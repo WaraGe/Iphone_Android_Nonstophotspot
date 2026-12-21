@@ -39,6 +39,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     final Runnable reconnectTask=()->attemptReconnect();
     final Runnable serviceReconnect=()->{if(!autoReconnect()||manualDisconnect||!active||pending||hid!=null||this.queuedKey!=0||savedAddress().isEmpty())return;manualSelection=false;startKeys();};
     final Runnable sharedWaitTimeout=()->{if(waitingShared&&!linked){waitingShared=false;queuedKey=0;note("연결 시간 초과 · 아이폰의 블루투스를 확인하세요.");}};
+    final Runnable keepHandover=()->handToKeepAlive();
     volatile boolean sending;
     final ExecutorService keys=Executors.newSingleThreadExecutor();
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -163,7 +164,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     @Override public void onCreate(Bundle b){
         super.onCreate(b);updates=new Updates(this);
         if(installedFont().isFile())try{appFont=loadFont(installedFont());}catch(Exception ignored){installedFont().delete();}
-        adapter=getSystemService(BluetoothManager.class).getAdapter();
+        BluetoothManager bluetooth=getSystemService(BluetoothManager.class);
+        adapter=bluetooth==null?null:bluetooth.getAdapter();
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         root=new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xffbcece0,0xffeaf4fa,0xffcedaf7}));
@@ -511,18 +513,33 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(deviceLabel!=null)deviceLabel.setText(Lang.t(this,"가상 블루투스 키보드")+(saved?"  ·  "+savedName():""));
     }
     void rememberConnected(){
-        if(!linked||target==null||target.getBondState()!=BluetoothDevice.BOND_BONDED)return;
-        String name=target.getName();
-        if(!target.getAddress().equals(savedAddress()))HotspotService.reset(this);
-        updates.prefs.edit().putString("lastHidAddress",target.getAddress())
-                .putString("lastHidName",name==null?"아이폰":name).apply();
-        refreshDevice();
-        if(updates.prefs.getBoolean("keepAlive",false))AutoMonitor.reload(this);
+        if(!linked||target==null)return;
+        try{
+            if(target.getBondState()!=BluetoothDevice.BOND_BONDED)return;
+            String address=target.getAddress();
+            String name=target.getName();
+            if(!address.equals(savedAddress()))HotspotService.reset(this);
+            updates.prefs.edit().putString("lastHidAddress",address)
+                    .putString("lastHidName",name==null?"아이폰":name).apply();
+            refreshDevice();
+            if(updates.prefs.getBoolean("keepAlive",false)){
+                body.removeCallbacks(keepHandover);
+                body.postDelayed(keepHandover,300);
+            }
+        }catch(RuntimeException ignored){}
+    }
+    void handToKeepAlive(){
+        if(!active||!AutoMonitor.isKeepAlive(this))return;
+        if(sending){body.postDelayed(keepHandover,350);return;}
+        if(!borrowed&&(hid!=null||pending||registered))closeKeys();
+        if(active)note("가상 키보드 준비 중…");
+        AutoMonitor.reload(this);
     }
     void disconnectManually(){
         manualDisconnect=true;reconnectTries=0;
         body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);
         queuedKey=0;closeKeys();
+        if(AutoMonitor.isKeepAlive(this))AutoMonitor.suspendShared(this);
     }
     void onServiceFinished(){
         if(!autoReconnect()||manualDisconnect||!active||pending||hid!=null||queuedKey!=0||savedAddress().isEmpty())return;
@@ -545,8 +562,10 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         reconnectTries++;
         BluetoothDevice device=null;
         if(target!=null&&address.equals(target.getAddress()))device=target;
-        else if(adapter!=null){
-            for(BluetoothDevice d:adapter.getBondedDevices())if(address.equals(d.getAddress())){device=d;break;}
+        else if(adapter!=null&&bluetoothGranted()){
+            try{
+                for(BluetoothDevice d:adapter.getBondedDevices())if(address.equals(d.getAddress())){device=d;break;}
+            }catch(RuntimeException ignored){}
         }
         if(device==null){note("자동 재연결 실패 · 아이폰을 다시 선택하세요.");return;}
         connectDevice(device);
@@ -610,9 +629,12 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         manualDisconnect=false;
         final int id=++attempt;
         borrowed=false;watching=false;
-        if(target!=null&&!target.equals(device)&&linked)hid.disconnect(target);
+        if(target!=null&&!target.equals(device)&&linked){try{hid.disconnect(target);}catch(RuntimeException ignored){}}
         target=device;linked=false;
-        int state=hid.getConnectionState(device);
+        int state=BluetoothProfile.STATE_DISCONNECTED;
+        try{state=hid.getConnectionState(device);}catch(RuntimeException e){
+            queuedKey=0;target=null;note("연결 실패 · 설정에서 기기를 변경할 수 있어요.");return;
+        }
         if(state==BluetoothProfile.STATE_CONNECTED){
             linked=true;reconnectTries=0;body.removeCallbacks(reconnectTask);rememberConnected();note("가상 키보드 연결됨");
             if(queuedKey==0){
@@ -620,7 +642,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             }
             deliver();return;
         }
-        if(state!=BluetoothProfile.STATE_CONNECTING&&!hid.connect(device)){
+        boolean requested=false;
+        if(state!=BluetoothProfile.STATE_CONNECTING){
+            try{requested=hid.connect(device);}catch(RuntimeException ignored){}
+        }
+        if(state!=BluetoothProfile.STATE_CONNECTING&&!requested){
             queuedKey=0;target=null;note("연결 실패 · 설정에서 기기를 변경할 수 있어요.");return;
         }
         note("아이폰 연결 중…");
@@ -822,7 +848,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 if(savedAddress().isEmpty()){v.setChecked(false);toast("앱에서 아이폰을 먼저 선택하세요");return;}
                 if(!bluetoothGranted()){requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},8);return;}
                 updates.prefs.edit().putBoolean("keepAlive",true).apply();
-                AutoMonitor.reload(Home.this);
+                handToKeepAlive();
             }else{
                 updates.prefs.edit().putBoolean("keepAlive",false).apply();
                 AutoMonitor.reload(Home.this);
@@ -1199,7 +1225,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             boolean granted=Build.VERSION.SDK_INT<31||checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED;
             if(granted){
                 updates.prefs.edit().putBoolean("keepAlive",true).apply();
-                AutoMonitor.reload(this);
+                handToKeepAlive();
             }else toast("주변 기기 권한을 허용하세요.");
             show(3);
             return;
@@ -1221,6 +1247,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 if(borrowed)closeKeys();
                 manualSelection=true;
                 AutoMonitor.suspendShared(this);
+                body.postDelayed(this::beginDirectSelection,400);
+                return;
             }else{
                 if(!bluetoothGranted()){
                     requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},5);return;
@@ -1243,6 +1271,14 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 return;
             }
         }
+        startDirectKeys();
+    }
+    void beginDirectSelection(){
+        if(!active)return;
+        if(HotspotService.running!=null||(AutoMonitor.isKeepAlive(this)&&!manualSelection)){startKeys();return;}
+        startDirectKeys();
+    }
+    void startDirectKeys(){
         if(!bluetoothGranted()){
             requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},5);return;
         }
@@ -1264,7 +1300,10 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         },10000);
     }
     void choose(){
-        ArrayList<BluetoothDevice> devices=new ArrayList<>(adapter.getBondedDevices());
+        ArrayList<BluetoothDevice> devices=new ArrayList<>();
+        if(adapter!=null&&bluetoothGranted()){
+            try{devices.addAll(adapter.getBondedDevices());}catch(RuntimeException ignored){}
+        }
         boolean picker=manualSelection;manualSelection=false;
         String address=savedAddress();
         if(!picker&&!address.isEmpty()){
@@ -1277,7 +1316,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         String[] names=new String[devices.size()];
         for(int i=0;i<devices.size();i++){
             BluetoothDevice d=devices.get(i);
-            names[i]=d.getName()==null?d.getAddress():d.getName();
+            String name=null;try{name=d.getName();}catch(RuntimeException ignored){}
+            names[i]=name==null?d.getAddress():name;
         }
         Sheet sheet=new Sheet(3,queuedKey==0?"아이폰 선택":queuedKey==30?"선택 후 핫스팟 켜기":"선택 후 핫스팟 끄기","페어링된 기기에서 아이폰을 선택하세요.");
         for(int i=0;i<names.length;i++){
@@ -1286,12 +1326,18 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 sheet.dismiss();connectDevice(device);
             }),i==0?18:8);
         }
-        sheet.setOnCancelListener(d->queuedKey=0);
+        sheet.setOnCancelListener(d->{
+            queuedKey=0;
+            if(AutoMonitor.isKeepAlive(Home.this))handToKeepAlive();
+        });
         sheet.actions("취소",null,null);sheet.open();
     }
     static final byte[] DESCRIPTOR={5,1,9,6,(byte)161,1,(byte)133,1,5,7,25,(byte)224,41,(byte)231,21,0,37,1,117,1,(byte)149,8,(byte)129,2,(byte)149,1,117,8,(byte)129,1,(byte)149,6,117,8,21,0,37,101,5,7,25,0,41,101,(byte)129,0,(byte)192};
     public void onServiceConnected(int id,BluetoothProfile profile){
-        if(!active||!pending){adapter.closeProfileProxy(id,profile);return;}
+        if(!active||!pending){
+            if(adapter!=null)try{adapter.closeProfileProxy(id,profile);}catch(RuntimeException ignored){}
+            return;
+        }
         hid=(BluetoothHidDevice)profile;
         BluetoothHidDeviceAppSdpSettings info=new BluetoothHidDeviceAppSdpSettings("PadLink","Shortcut keypad","PadLink",(byte)64,DESCRIPTOR);
         if(!hid.registerApp(info,null,null,getMainExecutor(),new BluetoothHidDevice.Callback(){
@@ -1331,10 +1377,10 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(h==null||d==null||!linked){note("아이폰을 먼저 선택하세요.");return;}
         if(sending)return;
         watching=false;sending=true;
+        HotspotService.sendingGesture=true;
         final boolean twice=updates.prefs.getBoolean("doubleSend",false);
         keys.execute(()->{
             boolean ok=false;
-            HotspotService.sendingGesture=true;
             try{
                 ok=HotspotService.gesture(h,d,key);
                 if(ok&&twice){SystemClock.sleep(800);ok=HotspotService.gesture(h,d,key);}
@@ -1416,7 +1462,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     protected void onStop(){
         if(HotspotService.home.get()==this)HotspotService.home.clear();
         active=false;queuedKey=0;
-        body.removeCallbacks(refresh);body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);body.removeCallbacks(sharedWaitTimeout);
+        body.removeCallbacks(refresh);body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);body.removeCallbacks(sharedWaitTimeout);body.removeCallbacks(keepHandover);
         closeKeys();
         if(AutoMonitor.isKeepAlive(this))AutoMonitor.reload(this);
         super.onStop();
@@ -1424,7 +1470,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     protected void onDestroy(){
         if(prompt!=null)prompt.dismiss();
         if(previewFile!=null)previewFile.delete();
-        body.removeCallbacks(refresh);body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);body.removeCallbacks(sharedWaitTimeout);
+        body.removeCallbacks(refresh);body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);body.removeCallbacks(sharedWaitTimeout);body.removeCallbacks(keepHandover);
         keys.shutdown();super.onDestroy();
     }
 }

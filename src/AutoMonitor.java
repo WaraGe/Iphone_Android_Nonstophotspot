@@ -275,13 +275,22 @@ public final class AutoMonitor extends Service {
             return;
         }
         holdWake();
-        if(bt==null)bt=getSystemService(BluetoothManager.class).getAdapter();
+        if(bt==null){
+            BluetoothManager manager=getSystemService(BluetoothManager.class);
+            bt=manager==null?null:manager.getAdapter();
+        }
         if(keepRegistered&&keepHid!=null){
             BluetoothDevice target=findKeepPhone();
-            if(target!=null&&keepPhone!=null&&!target.getAddress().equals(keepPhone.getAddress())){
-                keepPhone=target;keepConnected=false;keepConnecting=false;
-                handler.removeCallbacks(keepTick);handler.removeCallbacks(keepConnectTimeout);
+            if(target==null)return;
+            if(keepPhone==null||!target.getAddress().equals(keepPhone.getAddress())){
+                BluetoothDevice previous=keepPhone;
+                keepPhone=target;keepConnected=false;keepConnecting=false;keepRetry=0;
+                handler.removeCallbacks(keepTick);handler.removeCallbacks(keepConnectTimeout);handler.removeCallbacks(keepReconnectTask);
+                if(previous!=null&&!previous.getAddress().equals(target.getAddress())){
+                    try{keepHid.disconnect(previous);}catch(RuntimeException ignored){}
+                }
                 keepConnectNow();
+                notifyState();
             }
             return;
         }
@@ -299,8 +308,11 @@ public final class AutoMonitor extends Service {
     }
     void startKeepProxy(){
         if(!keepAlive||ending||keepHid!=null||keepPendingProxy)return;
-        if(bt==null)bt=getSystemService(BluetoothManager.class).getAdapter();
-        if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED)return;
+        if(bt==null){
+            BluetoothManager manager=getSystemService(BluetoothManager.class);
+            bt=manager==null?null:manager.getAdapter();
+        }
+        if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED){releaseWake();return;}
         if(bt==null||!bt.isEnabled()){scheduleKeepProxyRetry();return;}
         keepPendingProxy=true;
         boolean ok=false;
@@ -348,6 +360,7 @@ public final class AutoMonitor extends Service {
                 }
                 public void onConnectionStateChanged(BluetoothDevice d,int state){
                     if(keepHid!=profile||ending||d==null)return;
+                    if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED)return;
                     BluetoothDevice target=keepPhone!=null?keepPhone:findKeepPhone();
                     if(target==null||!d.getAddress().equals(target.getAddress()))return;
                     keepPhone=target;
@@ -396,7 +409,7 @@ public final class AutoMonitor extends Service {
             if(state==BluetoothProfile.STATE_CONNECTED){onKeepConnected();return;}
             if(state==BluetoothProfile.STATE_CONNECTING){keepConnecting=true;armKeepConnectTimeout();notifyState();return;}
             boolean sent=keepHid.connect(target);
-            if(sent){keepConnecting=true;armKeepConnectTimeout();notifyState();}
+            if(sent){if(!keepConnected){keepConnecting=true;armKeepConnectTimeout();notifyState();}}
             else scheduleKeepReconnect();
         }catch(RuntimeException e){scheduleKeepReconnect();}
     }
@@ -469,6 +482,7 @@ public final class AutoMonitor extends Service {
         else if(!keepRegistered&&!registering)registerKeep();
     };
     void releaseKeep(){
+        keepAlive=false;
         handler.removeCallbacks(keepTick);
         handler.removeCallbacks(keepConnectTimeout);
         handler.removeCallbacks(keepReconnectTask);

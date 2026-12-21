@@ -108,7 +108,8 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
             if(nm!=null)nm.createNotificationChannel(new NotificationChannel(CHANNEL,Lang.t(this,"핫스팟 제어"),NotificationManager.IMPORTANCE_LOW));
             startForegroundSafe();
             if(k!=30&&k!=31){finish("잘못된 요청",true);return START_NOT_STICKY;}
-            if(getSystemService(KeyguardManager.class).isDeviceLocked()){finish("잠금을 해제하세요",true);return START_NOT_STICKY;}
+            KeyguardManager km=getSystemService(KeyguardManager.class);
+            if(km!=null&&km.isDeviceLocked()){finish("잠금을 해제하세요",true);return START_NOT_STICKY;}
             if(prefs(this).getString("lastHidAddress","").isEmpty()){finish("앱에서 아이폰을 먼저 선택하세요",true);return START_NOT_STICKY;}
             if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED){
                 finish("주변 기기 권한 필요",true);return START_NOT_STICKY;
@@ -151,30 +152,33 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         if(ended)return;
         BluetoothHidDevice shared=AutoMonitor.sharedHid();
         BluetoothDevice sharedPhone=AutoMonitor.sharedPhone();
-        if(shared==null||sharedPhone==null){borrowed=false;begin();return;}
+        if(shared==null){borrowed=false;begin();return;}
         hid=shared;phone=sharedPhone;registered=true;borrowed=true;
-        if(AutoMonitor.sharedConnected()){transmit();return;}
+        if(sharedPhone!=null&&AutoMonitor.sharedConnected()){transmit();return;}
         AutoMonitor.nudgeShared();
         status("아이폰 연결 중");
         waitShared(SystemClock.elapsedRealtime());
     }
     void waitShared(long start){
         if(ended)return;
-        if(AutoMonitor.sharedHid()!=null&&AutoMonitor.sharedPhone()!=null){
-            hid=AutoMonitor.sharedHid();phone=AutoMonitor.sharedPhone();registered=true;borrowed=true;
-            if(AutoMonitor.sharedConnected()){transmit();return;}
-        }else{borrowed=false;hid=null;registered=false;begin();return;}
+        BluetoothHidDevice shared=AutoMonitor.sharedHid();
+        BluetoothDevice sharedPhone=AutoMonitor.sharedPhone();
+        if(shared==null){borrowed=false;hid=null;registered=false;begin();return;}
+        hid=shared;if(sharedPhone!=null)phone=sharedPhone;registered=true;borrowed=true;
+        if(sharedPhone!=null&&AutoMonitor.sharedConnected()){transmit();return;}
         if(SystemClock.elapsedRealtime()-start>=18000){finish("아이폰 연결 시간 초과",true);return;}
         handler.postDelayed(()->waitShared(start),500);
     }
     void status(String label){
         message=label;refresh(this);
-        getSystemService(NotificationManager.class).notify(ID,notification());
+        NotificationManager nm=getSystemService(NotificationManager.class);
+        if(nm!=null)nm.notify(ID,notification());
     }
     void begin(){
         if(ended)return;
         try{
-            adapter=getSystemService(BluetoothManager.class).getAdapter();
+            BluetoothManager manager=getSystemService(BluetoothManager.class);
+            adapter=manager==null?null:manager.getAdapter();
             if(adapter==null||!adapter.isEnabled()){finish("블루투스를 켜세요",true);return;}
             String address=prefs(this).getString("lastHidAddress","");
             phone=null;
@@ -185,7 +189,10 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         }catch(RuntimeException e){finish("블루투스 확인 필요",true);}
     }
     public void onServiceConnected(int id,BluetoothProfile p){
-        if(ended||waiting){adapter.closeProfileProxy(id,p);return;}
+        if(ended||waiting){
+            if(adapter!=null)try{adapter.closeProfileProxy(id,p);}catch(RuntimeException ignored){}
+            return;
+        }
         hid=(BluetoothHidDevice)p;
         try{
             BluetoothHidDeviceAppSdpSettings info=new BluetoothHidDeviceAppSdpSettings("PadLink","Shortcut keypad","PadLink",(byte)64,Home.DESCRIPTOR);
@@ -232,9 +239,9 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         final int command=key;
         final boolean twice=doubleSend();
         status(command==30?"켜기 전송 중":"끄기 전송 중");
+        sendingGesture=true;
         new Thread(()->{
             boolean ok=false;
-            sendingGesture=true;
             try{
                 SystemClock.sleep(180);
                 ok=gesture(device,host,command);
@@ -244,7 +251,12 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
                 try{ok&=device.sendReport(host,1,new byte[8]);}catch(RuntimeException e){ok=false;}
                 sendingGesture=false;
                 final boolean success=ok;
-                handler.post(()->{if(!ended&&device==hid)afterSend(success);});
+                handler.post(()->{
+                    if(ended)return;
+                    if(device==hid){afterSend(success);return;}
+                    transmitting=false;
+                    finish("키보드 연결이 변경됐습니다",true);
+                });
             }
         },"PadLink HID").start();
     }
