@@ -13,24 +13,39 @@ public final class PadWidget extends AppWidgetProvider {
         return PendingIntent.getForegroundService(c,key,HotspotService.intent(c,key),
                 PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     }
+    static boolean liquid(Context c){
+        SharedPreferences p=HotspotService.prefs(c);
+        return p.getInt("widgetDesign",p.getInt("widgetStyle",0)==0?0:1)==0;
+    }
+    static int size(Context c){return HotspotService.prefs(c).getInt("widgetSize",0);}
+    static int capWidth(int size){return new int[]{420,224,292,368}[size];}
     static RemoteViews views(Context c){
         LinkedHashMap<SizeF,RemoteViews> layouts=new LinkedHashMap<>();
-        for(int width:new int[]{150,328}){
+        int limit=capWidth(size(c));
+        for(int width:new int[]{150,224,limit}){
             for(int height:new int[]{84,118,146}){
-                layouts.put(new SizeF(width,height),layout(c,width==328,height,false));
+                layouts.put(new SizeF(width,height),layout(c,width,height,false));
             }
         }
         return new RemoteViews(layouts);
     }
-    static RemoteViews layout(Context c,boolean wide,int height,boolean preview){
-        RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
+    static RemoteViews layout(Context c,int width,int height,boolean preview){
+        boolean glass=liquid(c);
+        int size=size(c),limit=capWidth(size);
+        if(size==1)height=Math.min(height,104);
+        if(size==2)height=Math.min(height,118);
+        RemoteViews v=new RemoteViews(c.getPackageName(),glass?R.layout.liquid:R.layout.widget);
         int dp=TypedValue.COMPLEX_UNIT_DIP;
-        if(wide)v.setViewLayoutWidth(R.id.pl_shell,328,dp);else v.setViewLayoutWidth(R.id.pl_shell,-1,TypedValue.COMPLEX_UNIT_PX);
-        v.setViewLayoutHeight(R.id.launch_app,height==84?34:44,dp);
-        v.setViewLayoutHeight(R.id.pl_controls,height==84?40:height==118?64:92,dp);
+        int header=height==84?34:height==146?50:42;
+        int controls=height-header-10;
+        if(width>=limit)v.setViewLayoutWidth(R.id.pl_shell,limit,dp);
+        else v.setViewLayoutWidth(R.id.pl_shell,-1,TypedValue.COMPLEX_UNIT_PX);
+        v.setViewLayoutHeight(R.id.launch_app,header,dp);
+        v.setViewLayoutHeight(R.id.pl_controls,controls,dp);
+        v.setTextViewTextSize(R.id.open,TypedValue.COMPLEX_UNIT_SP,height==146?17:14);
         if(!preview){
-        v.setOnClickPendingIntent(R.id.enable,command(c,30));
-        v.setOnClickPendingIntent(R.id.disable,command(c,31));
+        v.setOnClickPendingIntent(glass?R.id.tap_on:R.id.enable,command(c,30));
+        v.setOnClickPendingIntent(glass?R.id.tap_off:R.id.disable,command(c,31));
         v.setOnClickPendingIntent(R.id.launch_app,PendingIntent.getActivity(c,0,new Intent(c,Home.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
         }
         HotspotService service=preview?null:HotspotService.running;
@@ -41,8 +56,21 @@ public final class PadWidget extends AppWidgetProvider {
         v.setContentDescription(R.id.launch_app,Lang.t(c,"PadLink 열기"));
         int style=HotspotService.prefs(c).getInt("widgetStyle",0);
         int opacity=HotspotService.prefs(c).getInt("widgetOpacity",85);
+        if(glass){
+            for(boolean on:new boolean[]{true,false}){
+                boolean active=key==(on?30:31);
+                int bg=on?R.id.on_bg:R.id.off_bg;
+                int glyph=on?R.id.glyph_on:R.id.glyph_off;
+                int label=on?R.id.enable:R.id.disable;
+                v.setImageViewResource(bg,active?R.drawable.liquid_busy:on?R.drawable.liquid_on:R.drawable.liquid_off);
+                v.setInt(bg,"setAlpha",active?255:Math.round(255*opacity/100f));
+                v.setViewVisibility(glyph,width>=224&&!active?0:8);
+                v.setTextColor(label,active?0xffffffff:on?0xff003b40:0xff613014);
+            }
+            return v;
+        }
         float density=c.getResources().getDisplayMetrics().density;
-        int inset=Math.round((height==146?18:height==118?6:0)*density);
+        int inset=Math.round((height==146?16:height==118?6:0)*density);
         int side=Math.round(4*density);
         for(int id:new int[]{R.id.enable,R.id.disable}){
             int pad=(id==R.id.enable?key==30:key==31)?0:inset;
@@ -62,7 +90,7 @@ public final class PadWidget extends AppWidgetProvider {
         boolean light=style==0&&!active;
         int symbol=on?(light?R.drawable.pl_on:R.drawable.pl_on_white)
                      :(light?R.drawable.pl_off:R.drawable.pl_off_white);
-        views.setTextViewCompoundDrawables(label,0,height==84||active?0:symbol,0,0);
+        views.setTextViewCompoundDrawables(label,0,height<118||active?0:symbol,0,0);
         views.setTextColor(label,light?(on?0xff002c30:0xff4b190e):0xffffffff);
     }
     static void refresh(Context c){

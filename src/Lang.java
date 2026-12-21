@@ -4,6 +4,15 @@ import java.util.*;
 final class Lang {
  static final Map<String,String[]> words=new LinkedHashMap<>();
  static {
+  words.put("리퀴드 글래스",new String[]{"Liquid Glass","液态玻璃","リキッドグラス","Жидкое стекло"});
+  words.put("클래식",new String[]{"Classic","经典","クラシック","Классика"});
+  words.put("위젯 크기",new String[]{"Widget size","小组件尺寸","ウィジェットサイズ","Размер виджета"});
+  words.put("작게",new String[]{"Small","小","小","Малый"});
+  words.put("보통",new String[]{"Medium","中","中","Средний"});
+  words.put("크게",new String[]{"Large","大","大","Большой"});
+  words.put("홈 화면에서 위젯을 길게 눌러 공간을 넓히면 더 크게 표시됩니다.",new String[]{"Long-press the widget on your home screen and expand its area to make room.","长按桌面小组件并拖动边框可扩大显示区域。","ホーム画面でウィジェットを長押しして枠を広げてください。","Удерживайте виджет на главном экране и растяните рамку."});
+  words.put("리퀴드 글래스와 클래식 중 하나를 선택하고 위젯 크기를 조절할 수 있습니다.",new String[]{"Choose Liquid Glass or Classic and adjust the widget size.","可选择液态玻璃或经典样式并调整小组件尺寸。","リキッドグラスとクラシックの切り替えとサイズ調整に対応しました。","Выберите стиль «Жидкое стекло» или «Классика» и настройте размер виджета."});
+
   words.put("위젯에 연결·전원 아이콘을 넣고 크기에 맞춰 버튼 높이를 조절했습니다. 빠른 실행에서 위젯을 미리 볼 수 있습니다.",new String[]{"The widget now adapts its controls to the available space. Preview it in Quick access.","小组件按钮高度和图标随尺寸调整。可在快捷操作中预览。","ウィジェットの大きさに合わせてアイコンとボタンを調整します。クイック操作でプレビューできます。","Размер кнопок и значки меняются вместе с виджетом. Предпросмотр доступен в разделе быстрого доступа."});
   words.put("핫스팟",new String[]{"Hotspot","热点","ホットスポット","Точка доступа"});
   words.put("사용법",new String[]{"Guide","使用指南","使い方","Руководство"});
