@@ -2,6 +2,7 @@
   <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+  <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -89,7 +90,7 @@
     <service android:name=".HotspotService" android:exported="false" android:foregroundServiceType="connectedDevice|location"/>
     <service android:name=".AutoMonitor" android:exported="false" android:foregroundServiceType="connectedDevice|location"/>
     <receiver android:name=".BootReceiver" android:exported="false">
-      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
     </receiver>
     <receiver android:name=".AutoOffReceiver" android:exported="false"/>
     <receiver android:name=".PadWidget" android:label="PadLink" android:exported="false">
