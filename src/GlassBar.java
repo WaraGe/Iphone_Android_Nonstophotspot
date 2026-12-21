@@ -129,7 +129,7 @@ final class GlassBar extends LinearLayout {
         if(Build.VERSION.SDK_INT>=31&&backdrop!=null&&canvas.isHardwareAccelerated()&&source.getChildCount()>0){
             RecordingCanvas rc=backdrop.beginRecording();
             try{
-                rc.drawColor(dark?0xff11272d:0xffb6ddfa);
+                rc.drawColor(dark?0xff10242d:0xffb6ddfa);
                 rc.translate(margin+source.getLeft()-getLeft(),margin+source.getTop()-getTop());
                 if(source.getBackground()!=null)source.getBackground().draw(rc);
                 View body=source.getChildAt(0);
@@ -143,7 +143,7 @@ final class GlassBar extends LinearLayout {
             }else backdrop.setRenderEffect(blur);
             canvas.save();canvas.translate(-margin,-margin);canvas.drawRenderNode(backdrop);canvas.restore();
         }else canvas.drawColor(0xffdeeff4);
-        if(dark)fill(canvas,bounds,0xd4343639,0xb4202124,0xd628292c);
+        if(dark)fill(canvas,bounds,0xd41d2a3a,0xb4152130,0xd6192635);
         else fill(canvas,bounds,0xcaffffff,0x80e3f4ff,0x90dcf9f8,0xcaffffff);
         float half=cell*(.5f+.09f*stretch);
         lens.set(mid-half,inset+stretch*unit*2,mid+half,h-inset-stretch*unit*2);

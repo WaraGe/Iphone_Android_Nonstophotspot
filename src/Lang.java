@@ -281,7 +281,7 @@ final class Lang {
   words.put("인터넷 연결하기",new String[]{"Connect to the internet","连接互联网","インターネット接続","Подключитесь к сети"});
   words.put("앱을 열지 않고 사용하기",new String[]{"Use without opening the app","无需打开应用即可使用","アプリを開かずに操作","Управление без запуска приложения"});
   words.put("자동 재연결",new String[]{"Auto-reconnect","自动重连","自動再接続","Автоподключение"});
-  words.put("연결이 예기치 않게 끊기면 마지막 아이폰에 자동으로 다시 연결합니다.",new String[]{"Automatically reconnect to the last iPhone if the connection drops unexpectedly.","连接意外断开时自动重新连接上次的 iPhone。","接続が予期せず切れたら最後の iPhone に自動で再接続します。","Автоматически переподключаться к последнему iPhone при неожиданном разрыве."});
+  words.put("연결이 끊기면 마지막 아이폰에 자동으로 다시 연결합니다.",new String[]{"Reconnects to the last iPhone automatically if the connection drops.","连接断开时自动重新连接上次的 iPhone。","接続が切れたら最後の iPhone に自動で再接続します。","Автоматически переподключается к последнему iPhone при обрыве связи."});
   words.put("Wi-Fi 설정을 열 수 없습니다.",new String[]{"Cannot open Wi-Fi settings.","无法打开 Wi-Fi 设置。","Wi-Fi 設定を開けません。","Не удалось открыть настройки Wi-Fi."});
   words.put("배터리 최적화",new String[]{"Battery optimization","电池优化","バッテリー最適化","Оптимизация батареи"});
   words.put("예외",new String[]{"Exempt","已豁免","対象外","Исключено"});
@@ -312,14 +312,14 @@ final class Lang {
   words.put("다시 켜기",new String[]{"Turn on again","重新开启","もう一度オン","Включить снова"});
   words.put("알림에 끄기와 다시 켜기 버튼을 표시합니다.",new String[]{"Show Off and Turn on again buttons in the notification.","在通知中显示关闭和重新开启按钮。","通知に「オフ」と「もう一度オン」ボタンを表示します。","Показывать в уведомлении кнопки «Выкл.» и «Включить снова»."});
   words.put("단축키 2연타 전송",new String[]{"Send shortcut twice","连发两次快捷键","ショートカットを2回送信","Отправлять сочетание дважды"});
-  words.put("케이스 잠금이나 한글 키보드에서도 단축키가 확실히 전달되도록 0.8초 뒤 한 번 더 보냅니다.",new String[]{"Sends the shortcut once more after 0.8 seconds so it gets through even when the iPhone is locked or using a Korean keyboard.","0.8 秒后再发送一次快捷键，确保在锁定或韩文键盘下也能可靠送达。","ロック中や韓国語キーボードでも確実に届くよう、0.8秒後にもう一度送信します。","Отправляет сочетание ещё раз через 0,8 с, чтобы оно дошло даже при блокировке или корейской клавиатуре."});
+  words.put("단축키를 0.8초 뒤 한 번 더 보내 인식률을 높입니다.",new String[]{"Sends the shortcut once more after 0.8 seconds for better reliability.","0.8 秒后再发送一次快捷键，提高识别率。","0.8秒後にもう一度送信し、認識率を高めます。","Повторно отправляет сочетание через 0,8 с для надёжности."});
   words.put("충전 시작 시 자동 켜기",new String[]{"Turn on when charging starts","开始充电时自动开启","充電開始時に自動でオン","Включать при начале зарядки"});
   words.put("화면 켜짐 시 자동 켜기",new String[]{"Turn on when screen turns on","亮屏时自动开启","画面点灯時に自動でオン","Включать при включении экрана"});
   words.put("Wi-Fi 끊김 시 자동 복구",new String[]{"Recover when Wi-Fi disconnects","Wi-Fi 断开时自动恢复","Wi-Fi 切断時に自動復旧","Восстанавливать при обрыве Wi-Fi"});
   words.put("재부팅 시 자동 실행",new String[]{"Start on boot","开机时自动运行","再起動時に自動実行","Запуск после перезагрузки"});
-  words.put("화면이 켜지거나 충전을 시작하면 핫스팟을 켭니다. 잠금 해제 상태에서만 동작하며 90초 안에 반복하지 않습니다.",new String[]{"Turns the hotspot on when the screen turns on or charging starts. Works only while unlocked, at most once every 90 seconds.","亮屏或开始充电时开启热点。仅在解锁状态下生效，90 秒内不会重复执行。","画面点灯時や充電開始時にホットスポットをオンにします。ロック解除中のみ動作し、90秒以内に繰り返しません。","Включает точку доступа при включении экрана или начале зарядки. Работает только при снятой блокировке и не чаще раза в 90 секунд."});
-  words.put("핫스팟 연결이 예기치 않게 끊기면 2분 간격으로 다시 켜기를 시도합니다.",new String[]{"Tries to turn the hotspot on again every 2 minutes if the hotspot connection drops unexpectedly.","热点连接意外断开时，每 2 分钟尝试重新开启一次。","ホットスポット接続が予期せず切れた場合、2分間隔で再オンを試みます。","При неожиданном обрыве связи с точкой доступа пытается включить её снова каждые 2 минуты."});
-  words.put("기기를 재부팅하면 핫스팟을 자동으로 켜고, 켜 둔 자동화 감시를 다시 시작합니다.",new String[]{"After a reboot, turns the hotspot on automatically and restarts enabled automation monitors.","设备重启后自动开启热点，并恢复已启用的自动化监视。","再起動後にホットスポットを自動でオンにし、有効な自動化モニターを再開します。","После перезагрузки автоматически включает точку доступа и возобновляет включённые мониторы."});
+  words.put("화면을 켜면 핫스팟을 켭니다. 잠금 해제 상태에서만 동작합니다.",new String[]{"Turns the hotspot on when the screen turns on. Works only while unlocked.","亮屏时开启热点。仅在解锁状态下生效。","画面を点けるとホットスポットをオンにします。ロック解除時のみ動作します。","Включает точку доступа при включении экрана. Только при разблокировке."});
+  words.put("핫스팟 연결이 끊기면 2분 간격으로 다시 켜기를 시도합니다.",new String[]{"Tries to turn the hotspot on again every 2 minutes if the connection drops.","热点连接断开时，每 2 分钟尝试重新开启一次。","ホットスポット接続が切れたら2分間隔で再オンを試みます。","При обрыве связи пробует включить точку доступа снова каждые 2 минуты."});
+  words.put("재부팅하면 핫스팟을 켜고, 켜 둔 자동화를 다시 시작합니다.",new String[]{"After a reboot, turns the hotspot on and restarts enabled automations.","重启后开启热点，并恢复已启用的自动化。","再起動後にホットスポットをオンにし、有効な自動化を再開します。","После перезагрузки включает точку доступа и возобновляет автоматизацию."});
   words.put("자동 끄기 타이머",new String[]{"Auto-off timer","自动关闭定时器","自動オフタイマー","Таймер автовыключения"});
   words.put("핫스팟을 켠 뒤 선택한 시간이 지나면 자동으로 끕니다.",new String[]{"Turns the hotspot off automatically once the selected time has passed after it is turned on.","开启热点后，经过所选时间自动关闭。","ホットスポットをオンにしてから選択した時間が経過すると自動でオフにします。","Автоматически выключает точку доступа через выбранное время после включения."});
   words.put("30분",new String[]{"30 min","30 分钟","30分","30 мин"});
@@ -339,6 +339,15 @@ final class Lang {
   words.put("자동 켜기 실행 제한 · 알림에서 켜세요",new String[]{"Auto-on was blocked · turn on from this notification","自动开启受限 · 请在通知中开启","自動オンの実行が制限されました · 通知からオンにしてください","Автовключение ограничено · включите из уведомления"});
   words.put("자동 끄기 시간",new String[]{"Auto-off time","自动关闭时间","自動オフ時間","Время автовыключения"});
   words.put("자동 끄기 시간이 되었습니다.",new String[]{"Time to turn off automatically.","自动关闭时间到了。","自動オフの時間になりました。","Настало время автовыключения."});
+  words.put("화면 · 테마",new String[]{"Display · Theme","显示 · 主题","表示 · テーマ","Экран · Тема"});
+  words.put("동작 · 자동화",new String[]{"Behavior · Automation","行为 · 自动化","動作 · 自動化","Поведение · Автоматизация"});
+  words.put("동작",new String[]{"Behavior","行为","動作","Поведение"});
+  words.put("알림 · 단축키",new String[]{"Alerts · Keys","通知 · 按键","通知 · キー","Уведомления · Клавиши"});
+  words.put("자동 켜기 · 복구",new String[]{"Auto-on · Recovery","自动开启 · 恢复","自動オン · 復旧","Автовключение · Восстановление"});
+  words.put("글꼴",new String[]{"Font","字体","フォント","Шрифт"});
+  words.put("버튼을 누를 때 짧게 진동합니다.",new String[]{"Vibrates briefly when you tap a button.","点按按钮时短暂振动。","ボタンを押すと短く振動します。","Короткая вибрация при нажатии кнопок."});
+  words.put("충전을 시작하면 핫스팟을 켭니다.",new String[]{"Turns the hotspot on when charging starts.","开始充电时开启热点。","充電を開始するとホットスポットをオンにします。","Включает точку доступа при начале зарядки."});
+  words.put("자동 켜기는 잠금 해제 상태에서만 동작하며 90초 안에 반복하지 않습니다.",new String[]{"Auto-on works only while unlocked and repeats no more than once every 90 seconds.","自动开启仅在解锁状态下生效，90 秒内不会重复。","自動オンはロック解除時のみ動作し、90秒以内に繰り返しません。","Автовключение работает только при разблокировке, не чаще раза в 90 секунд."});
  }
  static int selection(Context c){return c.getSharedPreferences("updates",0).getInt("language",-1);}
  static int mode(Context c){int s=selection(c);if(s>=0&&s<=4)return s;String l=android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage();switch(l){case "ko":return 0;case "zh":return 2;case "ja":return 3;case "ru":return 4;default:return 1;}}
