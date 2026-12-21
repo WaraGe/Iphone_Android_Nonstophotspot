@@ -4,6 +4,7 @@ import java.util.*;
 final class Lang {
  static final Map<String,String[]> words=new LinkedHashMap<>();
  static {
+  words.put("Android 9 지원, 자동 재연결, 블루투스 검색 허용 및 연결 진단을 추가했습니다.",new String[]{"Added Android 9 support, automatic reconnection, Bluetooth discoverability and connection diagnostics.","新增 Android 9 支持、自动重连、蓝牙可发现性和连接诊断。","Android 9 対応、自動再接続、Bluetooth の検出許可と接続診断を追加しました。","Добавлены поддержка Android 9, автоподключение, видимость Bluetooth и диагностика подключения."});
   words.put("리퀴드 글래스",new String[]{"Liquid Glass","液态玻璃","リキッドグラス","Жидкое стекло"});
   words.put("클래식",new String[]{"Classic","经典","クラシック","Классика"});
   words.put("위젯 크기",new String[]{"Widget size","小组件尺寸","ウィジェットサイズ","Размер виджета"});
