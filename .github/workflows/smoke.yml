@@ -1,4 +1,4 @@
-name: PadLink Android smoke test
+name: PadLink Android widget typography test
 on:
   push:
     paths: ['.github/workflows/smoke.yml']
