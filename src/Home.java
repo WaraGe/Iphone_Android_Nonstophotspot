@@ -35,7 +35,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     int reconnectTries;
     static final int MAX_RECONNECT=3;
     final Runnable reconnectTask=()->attemptReconnect();
-    final Runnable serviceReconnect=()->{if(!autoReconnect()||manualDisconnect||!active||pending||hid!=null||queuedKey!=0||savedAddress().isEmpty())return;manualSelection=false;startKeys();};
+    final Runnable serviceReconnect=()->{if(!autoReconnect()||manualDisconnect||!active||pending||hid!=null||this.queuedKey!=0||savedAddress().isEmpty())return;manualSelection=false;startKeys();};
     volatile boolean sending;
     final ExecutorService keys=Executors.newSingleThreadExecutor();
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
