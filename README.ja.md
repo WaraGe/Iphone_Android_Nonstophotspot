@@ -6,7 +6,7 @@
 
 # PadLink
 
-[APK をダウンロード · v1.1.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.0/PadLink-1.1.0.apk)
+[APK をダウンロード · v1.1.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.1/PadLink-1.1.1.apk)
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -19,13 +19,25 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 
 <a id="changes"></a>
 
-## PadLink 1.1.0
+## PadLink 1.1.1
+
+- 半透明のウィジェットの上部をタップするとアプリが開きます。オン・オフは直接送信できます。
+- 高さに合わせてボタンを調整します。小さい場合は文字のみ、余裕があればテザリングと電源のアイコンも表示します。
+- 「設定 → クイック操作」で3種類のスタイルとボタンの不透明度をプレビューできます。
+
+[ガラス](docs/quick.jpg)　·　[ミニマル](docs/minimal.jpg)　·　[ソリッド](docs/solid.jpg)
+
+<details>
+<summary>PadLink 1.1.0</summary>
+
 
 - システムの言語を自動判別します。韓国語、英語、簡体字中国語、日本語、ロシア語に対応し、その他は英語になります。設定のダークモードで言語と触覚フィードバックを変更できます。
 - 設定を4つのタブに整理し、フォントとアイコンを「テーマ」にまとめました。
 - 「クイック操作」で透明ウィジェットのスタイル3種とボタンの不透明度を選べます。オンとオフは直接送信し、↗ でアプリを開きます。
 - 接続画面で直近5件の結果と時刻を確認、削除できます。診断情報のコピーに端末アドレスや Wi-Fi 名は含まれません。
 - 更新画面で変更履歴を確認できます。上のボタンまたは QR コードから両方のショートカットを追加できます。
+
+</details>
 
 ## 主な機能
 

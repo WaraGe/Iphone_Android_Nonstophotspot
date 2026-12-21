@@ -8,9 +8,9 @@
 
 **在安卓手机或平板上开关 iPhone 个人热点。**
 
-Android 14+　·　[1.1.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.1.0)
+Android 14+　·　[1.1.1 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.1.1)
 
-[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.0/PadLink-1.1.0.apk)
+[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.1/PadLink-1.1.1.apk)
 
 [![开启热点](docs/shortcut-zh-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![关闭热点](docs/shortcut-zh-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -23,13 +23,25 @@ Android 14+　·　[1.1.0 · 正式发布](https://github.com/WaraGe/Iphone_Andr
 
 <a id="changes"></a>
 
-## PadLink 1.1.0
+## PadLink 1.1.1
+
+- 桌面小组件采用半透明背景。点按顶部可打开 PadLink，开启和关闭按钮仍可直接发送指令。
+- 按钮高度随小组件尺寸调整。紧凑模式只显示文字，空间充足时还会显示热点和电源图标。
+- 在**设置 → 快捷操作**中预览玻璃、极简、实色样式和按钮不透明度。
+
+[玻璃](docs/quick.jpg)　·　[极简](docs/minimal.jpg)　·　[实色](docs/solid.jpg)
+
+<details>
+<summary>PadLink 1.1.0</summary>
+
 
 - 默认跟随系统语言，支持韩语、英语、简体中文、日语和俄语，其他语言显示英语。在**设置 → 深色模式**中可切换语言和触感反馈。
 - 设置分为深色模式、主题、连接和快捷操作四个标签。字体和图标统一放在**主题**中。
 - 在**快捷操作**中选择玻璃、极简或实色样式并调整按钮不透明度。透明小组件可直接开关热点，点按 ↗ 即可打开应用。
 - **连接**页可查看或清除最近五条操作结果和时间。复制的诊断信息不包含设备地址或 Wi-Fi 名称。
 - 更新页可直接查看更新记录。通过上方按钮或二维码添加两条 iPhone 快捷指令。
+
+</details>
 
 PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。安卓设备发出组合键后，iPhone 的「全键盘控制」会运行对应的快捷指令。开启热点后，请在安卓设备上选择相应的 Wi-Fi 网络。
 
@@ -107,7 +119,7 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 ### 2. 将安卓设备连接为蓝牙键盘
 
 1. 通过蓝牙配对两台设备。已配对的设备无需取消配对。
-2. 在安卓设备上安装 [PadLink-1.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.0/PadLink-1.1.0.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.1.0)下载。
+2. 在安卓设备上安装 [PadLink-1.1.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.1/PadLink-1.1.1.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.1.1)下载。
 3. 在 PadLink 中点按**选择 iPhone（아이폰 선택）**，允许「附近的设备」权限。如有需要，再点按一次。
 4. 从列表中选择 iPhone，保持应用在前台，直到出现 **가상 키보드 연결됨**（键盘已连接）。
 
@@ -221,7 +233,7 @@ bash build.sh
 ### 发布管理
 
 - 递增 AndroidManifest.xml 中的版本名称和版本号，并更新应用内的版本显示。
-- 使用原有证书签名，将 PadLink-1.1.0.apk 上传到 v1.1.0 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语、简体中文、日语和俄语更新记录。
+- 使用原有证书签名，将 PadLink-1.1.1.apk 上传到 v1.1.1 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语、简体中文、日语和俄语更新记录。
 - 核对发布文件后，在 main 分支更新单行 JSON 文件 update.json。versionCode 为递增整数，version 不带 v，sha256 为最终 APK 的小写哈希值。
 
 ### 核对安装包
@@ -229,8 +241,8 @@ bash build.sh
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.ukbuild.padlink` |
-| APK | [PadLink-1.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.0/PadLink-1.1.0.apk) |
-| SHA-256 | `819c5703470903ad8c4f87fcd158ef3ce4fa7198a425a5338dbc5dca37525e4f` |
+| APK | [PadLink-1.1.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.1/PadLink-1.1.1.apk) |
+| SHA-256 | `175a015cf5194b9d24395d0882cd8449d049c20974598207639d75d743e087aa` |
 
 ### 参考资料
 

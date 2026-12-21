@@ -8,9 +8,9 @@
 
 **Control your iPhone hotspot from your Android phone or tablet.**
 
-Android 14+　·　[1.1.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.1.0)
+Android 14+　·　[1.1.1 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.1.1)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.0/PadLink-1.1.0.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.1/PadLink-1.1.1.apk)
 
 [![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -23,13 +23,25 @@ Android 14+　·　[1.1.0 · Stable release](https://github.com/WaraGe/Iphone_An
 
 <a id="changes"></a>
 
-## PadLink 1.1.0
+## PadLink 1.1.1
+
+- The translucent home widget now opens PadLink when you tap its header. On and Off still send commands directly.
+- Buttons adapt to the available height. Compact widgets show text only. Taller widgets also show hotspot and power icons.
+- Preview Glass, Minimal and Solid styles and button opacity in **Settings → Quick access**.
+
+[Glass](docs/quick.jpg)　·　[Minimal](docs/minimal.jpg)　·　[Solid](docs/solid.jpg)
+
+<details>
+<summary>PadLink 1.1.0</summary>
+
 
 - PadLink follows your system language and supports Korean, English, Simplified Chinese, Japanese and Russian. Other languages default to English. Select a language or enable haptics under **Settings → Dark mode**.
 - The four settings tabs are Dark mode, Theme, Connection and Quick access. Find fonts and icons together under **Theme**.
 - In **Quick access**, choose Glass, Minimal or Solid and adjust button opacity. The transparent widget sends On and Off directly. Tap ↗ to open PadLink.
 - **Connection** shows up to five recent results with timestamps. Clear the log or copy diagnostics without device addresses or Wi-Fi names.
 - Read release notes in the Update tab. The buttons and QR codes above link to the two iPhone shortcuts.
+
+</details>
 
 PadLink connects your Android phone or tablet as a **virtual Bluetooth keyboard**. The Android device sends a key combination and Full Keyboard Access on your iPhone runs the assigned shortcut. Select the hotspot in the Android device’s Wi-Fi settings to get online.
 
@@ -107,7 +119,7 @@ Open both links on your iPhone or scan the QR codes under **Guide (사용법)** 
 ### 2. Connect your Android device as a keyboard
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
-2. Install [PadLink-1.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.0/PadLink-1.1.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.1.0).
+2. Install [PadLink-1.1.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.1/PadLink-1.1.1.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.1.1).
 3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **가상 키보드 연결됨** (Keyboard connected) appears.
 
@@ -221,7 +233,7 @@ An APK signed with a different key cannot replace the official build in place. T
 ### Publishing a release
 
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
-- Sign the APK with the existing key. Publish PadLink-1.1.0.apk under v1.1.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
+- Sign the APK with the existing key. Publish PadLink-1.1.1.apk under v1.1.1, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
 - Verify the published file before updating update.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
 
 ### Verify the download
@@ -229,8 +241,8 @@ An APK signed with a different key cannot replace the official build in place. T
 | Field | Value |
 | --- | --- |
 | Package | `com.ukbuild.padlink` |
-| APK | [PadLink-1.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.0/PadLink-1.1.0.apk) |
-| SHA-256 | `819c5703470903ad8c4f87fcd158ef3ce4fa7198a425a5338dbc5dca37525e4f` |
+| APK | [PadLink-1.1.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.1/PadLink-1.1.1.apk) |
+| SHA-256 | `175a015cf5194b9d24395d0882cd8449d049c20974598207639d75d743e087aa` |
 
 ### References
 
