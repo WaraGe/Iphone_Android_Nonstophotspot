@@ -5,6 +5,7 @@ import android.app.*;
 import android.bluetooth.*;
 import android.content.*;
 import android.content.pm.*;
+import android.graphics.drawable.Icon;
 import android.location.LocationManager;
 import android.net.wifi.*;
 import android.os.*;
@@ -55,16 +56,29 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     }
     static void sent(Context c,int k){
         prefs(c).edit().putBoolean("lastOn",k==30).apply();
+        if(k==30)AutoMonitor.scheduleAutoOff(c);else AutoMonitor.cancelAutoOff(c);
         result(c,k==30?"켜기 전송됨":"끄기 전송됨");
     }
     static void reset(Context c){
-        prefs(c).edit().remove("lastOn").remove("shortcutResult").remove("resultTime").remove("log").apply();refresh(c);
+        prefs(c).edit().remove("lastOn").remove("shortcutResult").remove("resultTime").remove("log").apply();
+        AutoMonitor.cancelAutoOff(c);refresh(c);
     }
+    boolean doubleSend(){return prefs(this).getBoolean("doubleSend",false);}
+    boolean notifControls(){return prefs(this).getBoolean("notifControls",true);}
+    static int actionFlags(){return PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE;}
     public IBinder onBind(Intent intent){return null;}
     Notification notification(){
-        return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.tile)
+        Notification.Builder b=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.tile)
             .setContentTitle("PadLink").setContentText(Lang.t(this,message)).setOnlyAlertOnce(true)
-            .setOngoing(true).setCategory(Notification.CATEGORY_SERVICE).build();
+            .setOngoing(true).setCategory(Notification.CATEGORY_SERVICE);
+        if(notifControls()){
+            PendingIntent off=PendingIntent.getService(this,31,intent(this,31),actionFlags());
+            PendingIntent on=PendingIntent.getService(this,30,intent(this,30),actionFlags());
+            Icon icon=Icon.createWithResource(this,R.drawable.tile);
+            b.addAction(new Notification.Action.Builder(icon,Lang.t(this,"끄기"),off).build());
+            b.addAction(new Notification.Action.Builder(icon,Lang.t(this,"다시 켜기"),on).build());
+        }
+        return b.build();
     }
     boolean canReadWifi(){
         LocationManager lm=getSystemService(LocationManager.class);
@@ -74,11 +88,11 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     public int onStartCommand(Intent i,int flags,int id){
         int k=i==null?0:i.getIntExtra("key",0);
         if(running==this){
-            if(waiting&&k==31){
+            if(waiting&&(k==31||k==30)){
                 handler.removeCallbacksAndMessages(null);
-                waiting=false;key=31;
-                status("끄기 전송 중");
-                if(hid!=null&&registered){handler.postDelayed(()->finish("끄기 전송 시간 초과",true),18000);transmit();}else begin();
+                waiting=false;transmitting=false;key=k;
+                status(k==30?"켜기 전송 중":"끄기 전송 중");
+                if(hid!=null&&registered){handler.postDelayed(()->finish(k==30?"켜기 전송 시간 초과":"끄기 전송 시간 초과",true),18000);transmit();}else begin();
             }else Toast.makeText(this,Lang.t(this,"이미 처리 중입니다."),Toast.LENGTH_SHORT).show();
             return START_NOT_STICKY;
         }
@@ -160,22 +174,32 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     void lost(){
         if(waiting)releaseHid();else finish("키보드 연결 끊김",true);
     }
+    static boolean gesture(BluetoothHidDevice device,BluetoothDevice host,int command){
+        try{
+            byte[] mod={3,0,0,0,0,0,0,0};
+            if(!device.sendReport(host,1,mod))return false;
+            SystemClock.sleep(40);
+            if(!device.sendReport(host,1,new byte[]{3,0,(byte)command,0,0,0,0,0}))return false;
+            SystemClock.sleep(85);
+            if(!device.sendReport(host,1,mod))return false;
+            SystemClock.sleep(35);
+            return device.sendReport(host,1,new byte[8]);
+        }catch(RuntimeException e){return false;}
+    }
     void transmit(){
         if(ended||transmitting||waiting)return;
         transmitting=true;
         final BluetoothHidDevice device=hid;
         final BluetoothDevice host=phone;
         final int command=key;
+        final boolean twice=doubleSend();
         status(command==30?"켜기 전송 중":"끄기 전송 중");
         new Thread(()->{
             boolean ok=false;
             try{
                 SystemClock.sleep(180);
-                byte[] mod={3,0,0,0,0,0,0,0};
-                if(!device.sendReport(host,1,mod))return;
-                SystemClock.sleep(40);
-                ok=device.sendReport(host,1,new byte[]{3,0,(byte)command,0,0,0,0,0});
-                SystemClock.sleep(85);ok&=device.sendReport(host,1,mod);SystemClock.sleep(35);
+                ok=gesture(device,host,command);
+                if(ok&&twice){SystemClock.sleep(800);ok=gesture(device,host,command);}
             }catch(RuntimeException ignored){ok=false;}
             finally{
                 try{ok&=device.sendReport(host,1,new byte[8]);}catch(RuntimeException e){ok=false;}
