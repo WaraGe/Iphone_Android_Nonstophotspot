@@ -4,6 +4,7 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.os.Build;
 import android.view.*;
 import android.view.animation.PathInterpolator;
 import android.widget.*;
@@ -13,7 +14,7 @@ final class GlassBar extends LinearLayout {
     private final ScrollView source;
     private final float unit;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RenderNode backdrop=new RenderNode("PadLink backdrop");
+    private RenderNode backdrop;
     private final RectF bounds=new RectF(),lens=new RectF();
     private final Path clip=new Path();
     private RuntimeShader optics;
@@ -44,8 +45,14 @@ final class GlassBar extends LinearLayout {
         });
         setElevation(7*unit);setOutlineSpotShadowColor(0xff111111);
         setOutlineAmbientShadowColor(0xff151515);
-        try{optics=new RuntimeShader(SHADER);}
-        catch(IllegalArgumentException e){android.util.Log.w("PadLink","Using blur-only fallback",e);}
+        if(Build.VERSION.SDK_INT>=31){
+            try{backdrop=new RenderNode("PadLink backdrop");}
+            catch(RuntimeException|LinkageError e){backdrop=null;}
+        }
+        if(Build.VERSION.SDK_INT>=33){
+            try{optics=new RuntimeShader(SHADER);}
+            catch(IllegalArgumentException|LinkageError e){android.util.Log.w("PadLink","Using blur-only fallback",e);}
+        }
         source.setOnScrollChangeListener((v,x,y,oldX,oldY)->invalidate());
         source.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->invalidate());
     }
@@ -100,7 +107,7 @@ final class GlassBar extends LinearLayout {
     @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
         super.onSizeChanged(w,h,oldW,oldH);
         bounds.set(0,0,w,h);clip.reset();clip.addRoundRect(bounds,h/2f,h/2f,Path.Direction.CW);
-        backdrop.setPosition(0,0,w+2*margin,h+2*margin);
+        if(backdrop!=null)backdrop.setPosition(0,0,w+2*margin,h+2*margin);
         if(optics!=null){optics.setFloatUniform("extent",(float)w,(float)h);optics.setFloatUniform("pad",(float)margin);}
         invalidateOutline();
     }
@@ -119,7 +126,7 @@ final class GlassBar extends LinearLayout {
         int w=getWidth(),h=getHeight();
         float inset=getPaddingLeft(),cell=(w-inset*2)/Home.TABS.length,mid=inset+cell*(index+.5f);
         int save=canvas.save();canvas.clipPath(clip);
-        if(canvas.isHardwareAccelerated()&&source.getChildCount()>0){
+        if(Build.VERSION.SDK_INT>=31&&backdrop!=null&&canvas.isHardwareAccelerated()&&source.getChildCount()>0){
             RecordingCanvas rc=backdrop.beginRecording();
             try{
                 rc.drawColor(dark?0xff11272d:0xffb6ddfa);

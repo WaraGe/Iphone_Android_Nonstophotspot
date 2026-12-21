@@ -88,7 +88,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
             if(k!=30&&k!=31){finish("잘못된 요청",true);return START_NOT_STICKY;}
             if(getSystemService(KeyguardManager.class).isDeviceLocked()){finish("잠금을 해제하세요",true);return START_NOT_STICKY;}
             if(prefs(this).getString("lastHidAddress","").isEmpty()){finish("앱에서 아이폰을 먼저 선택하세요",true);return START_NOT_STICKY;}
-            if(checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED){
+            if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED){
                 finish("주변 기기 권한 필요",true);return START_NOT_STICKY;
             }
             ssid=prefs(this).getString("hotspot","");
@@ -96,8 +96,17 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
             nm.createNotificationChannel(new NotificationChannel(CHANNEL,"핫스팟 제어",NotificationManager.IMPORTANCE_LOW));
             int type=ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
             location=k==30&&canReadWifi();
-            try{startForeground(ID,notification(),type|(location?ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION:0));}
-            catch(SecurityException e){location=false;startForeground(ID,notification(),type);}
+            if(Build.VERSION.SDK_INT>=34){
+                try{startForeground(ID,notification(),type|(location?ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION:0));}
+                catch(SecurityException e){location=false;try{startForeground(ID,notification(),type);}catch(SecurityException ignored){startForeground(ID,notification());}}
+            }else if(Build.VERSION.SDK_INT>=29){
+                if(location){
+                    try{startForeground(ID,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);}
+                    catch(SecurityException e){location=false;startForeground(ID,notification());}
+                }else startForeground(ID,notification());
+            }else{
+                startForeground(ID,notification());
+            }
             refresh(this);
             Home h=home.get();
             if(h!=null&&h.sending){finish("단축키 전송 중",true);return START_NOT_STICKY;}
@@ -119,8 +128,8 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
             phone=null;
             for(BluetoothDevice d:adapter.getBondedDevices())if(d.getAddress().equals(address)){phone=d;break;}
             if(phone==null){finish("아이폰 재등록 필요",true);return;}
-            if(!adapter.getProfileProxy(this,this,BluetoothProfile.HID_DEVICE)){finish("키보드 사용 불가",true);return;}
-            handler.postDelayed(()->finish("아이폰 연결 시간 초과",true),18000);
+            if(!adapter.getProfileProxy(this,this,BluetoothProfile.HID_DEVICE)){finish("HID 장치 모드 미지원 · 기기 제조사가 Bluetooth HID 프로파일을 비활성화했을 수 있습니다.",true);return;}
+            handler.postDelayed(()->finish(hid==null?"HID 장치 모드 미지원 · 기기 제조사가 Bluetooth HID 프로파일을 비활성화했을 수 있습니다.":"아이폰 연결 시간 초과",true),18000);
         }catch(RuntimeException e){finish("블루투스 확인 필요",true);}
     }
     public void onServiceConnected(int id,BluetoothProfile p){
@@ -215,6 +224,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         ended=true;waiting=false;transmitting=false;handler.removeCallbacksAndMessages(null);
         releaseHid();running=null;
         if(failed)error(this,label);else result(this,label);
+        Home h=home.get();if(h!=null)h.onServiceFinished();
         stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();
     }
     public void onDestroy(){

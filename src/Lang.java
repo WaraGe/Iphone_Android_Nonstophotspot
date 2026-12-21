@@ -278,6 +278,33 @@ final class Lang {
   words.put("키 등록하기",new String[]{"Assign keyboard shortcuts","绑定快捷键","キーを登録","Назначьте клавиши"});
   words.put("인터넷 연결하기",new String[]{"Connect to the internet","连接互联网","インターネット接続","Подключитесь к сети"});
   words.put("앱을 열지 않고 사용하기",new String[]{"Use without opening the app","无需打开应用即可使用","アプリを開かずに操作","Управление без запуска приложения"});
+  words.put("자동 재연결",new String[]{"Auto-reconnect","自动重连","自動再接続","Автоподключение"});
+  words.put("연결이 예기치 않게 끊기면 마지막 아이폰에 자동으로 다시 연결합니다.",new String[]{"Automatically reconnect to the last iPhone if the connection drops unexpectedly.","连接意外断开时自动重新连接上次的 iPhone。","接続が予期せず切れたら最後の iPhone に自動で再接続します。","Автоматически переподключаться к последнему iPhone при неожиданном разрыве."});
+  words.put("Wi-Fi 설정을 열 수 없습니다.",new String[]{"Cannot open Wi-Fi settings.","无法打开 Wi-Fi 设置。","Wi-Fi 設定を開けません。","Не удалось открыть настройки Wi-Fi."});
+  words.put("배터리 최적화",new String[]{"Battery optimization","电池优化","バッテリー最適化","Оптимизация батареи"});
+  words.put("예외",new String[]{"Exempt","已豁免","対象外","Исключено"});
+  words.put("최적화 활성",new String[]{"Active","已启用","有効","Активна"});
+  words.put("알림 권한",new String[]{"Notification permission","通知权限","通知の権限","Разрешение на уведомления"});
+  words.put("백그라운드 실행",new String[]{"Background operation","后台运行","バックグラウンド実行","Работа в фоне"});
+  words.put("핫스팟 단축키와 화면이 꺼진 상태에서도 연결이 유지되도록 배터리 최적화 예외와 알림 권한을 확인하세요.",new String[]{"Check battery optimization exemption and notification permission so shortcuts keep working with the screen off.","请检查电池优化豁免和通知权限，确保息屏时快捷键仍可用。","画面オフでもショートカットが動くよう、バッテリー最適化の対象外と通知の権限を確認してください。","Проверьте исключение из оптимизации батареи и разрешение на уведомления, чтобы команды работали при выключенном экране."});
+  words.put("배터리 최적화 예외됨",new String[]{"Battery optimization exempt","已豁免电池优化","バッテリー最適化 対象外","Оптимизация отключена"});
+  words.put("배터리 최적화 예외",new String[]{"Battery optimization exemption","电池优化豁免","バッテリー最適化を除外","Исключить из оптимизации"});
+  words.put("알림 설정 열기",new String[]{"Open notification settings","打开通知设置","通知設定を開く","Открыть настройки уведомлений"});
+  words.put("알림 권한 허용",new String[]{"Allow notifications","允许通知","通知を許可","Разрешить уведомления"});
+  words.put("검색 가능 (300초)",new String[]{"Discoverable (300s)","可被发现 (300秒)","検出可能 (300秒)","Видимость (300 с)"});
+  words.put("HID 장치 모드 미지원",new String[]{"HID device mode unsupported","不支持 HID 设备模式","HID デバイスモード非対応","Режим HID-устройства не поддерживается"});
+  words.put("기기 제조사가 Bluetooth HID 장치 프로파일을 비활성화했을 수 있습니다. 다른 블루투스 키보드 앱도 같은 제한을 받습니다.",new String[]{"The device manufacturer may have disabled the Bluetooth HID Device profile. Other Bluetooth keyboard apps face the same limit.","设备制造商可能已禁用蓝牙 HID 设备配置文件。其他蓝牙键盘应用也会受到同样的限制。","端末メーカーが Bluetooth HID デバイスプロファイルを無効にしている可能性があります。他の Bluetooth キーボードアプリも同じ制限を受けます。","Производитель устройства мог отключить профиль Bluetooth HID Device. Другие приложения клавиатур столкнутся с тем же ограничением."});
+  words.put("HID 장치 모드",new String[]{"HID device mode","HID 设备模式","HID デバイスモード","Режим HID"});
+  words.put("미지원",new String[]{"Unsupported","不支持","非対応","Не поддерживается"});
+  words.put("사용 가능",new String[]{"Available","可用","利用可能","Доступно"});
+  words.put("확인 전",new String[]{"Not checked","未检查","未確認","Не проверено"});
+  words.put("배터리 최적화 설정을 열 수 없습니다.",new String[]{"Cannot open battery optimization settings.","无法打开电池优化设置。","バッテリー最適化の設定を開けません。","Не удалось открыть настройки оптимизации батареи."});
+  words.put("알림 설정을 열 수 없습니다.",new String[]{"Cannot open notification settings.","无法打开通知设置。","通知設定を開けません。","Не удалось открыть настройки уведомлений."});
+  words.put("블루투스 설정에서 기기 표시를 켜세요.",new String[]{"Turn on device visibility in Bluetooth settings.","请在蓝牙设置中开启设备可见性。","Bluetooth 設定でデバイスを表示可能にしてください。","Включите видимость устройства в настройках Bluetooth."});
+  words.put("Bluetooth HID 장치 모드를 사용할 수 없습니다. 제조사가 프로파일을 비활성화했을 수 있습니다.",new String[]{"Bluetooth HID device mode is unavailable. The manufacturer may have disabled the profile.","无法使用蓝牙 HID 设备模式。制造商可能已禁用该配置文件。","Bluetooth HID デバイスモードを使用できません。メーカーがプロファイルを無効にしている可能性があります。","Режим Bluetooth HID Device недоступен. Возможно, производитель отключил профиль."});
+  words.put("연결이 끊겨 자동 재연결을 시도합니다.",new String[]{"Disconnected. Reconnecting automatically…","连接已断开，正在自动重连…","切断されました。自動で再接続します…","Соединение потеряно. Автоподключение…"});
+  words.put("자동 재연결 실패 · 아이폰을 다시 선택하세요.",new String[]{"Auto-reconnect failed · choose your iPhone again.","自动重连失败 · 请重新选择 iPhone。","自動再接続に失敗 · iPhone を選び直してください。","Автоподключение не удалось · выберите iPhone снова."});
+  words.put("HID 장치 모드 미지원 · 기기 제조사가 Bluetooth HID 프로파일을 비활성화했을 수 있습니다.",new String[]{"HID device mode unsupported · the manufacturer may have disabled the Bluetooth HID profile.","不支持 HID 设备模式 · 制造商可能已禁用蓝牙 HID 配置文件。","HID デバイスモード非対応 · メーカーが Bluetooth HID プロファイルを無効にしている可能性があります。","Режим HID не поддерживается · производитель мог отключить профиль Bluetooth HID."});
  }
  static int selection(Context c){return c.getSharedPreferences("updates",0).getInt("language",-1);}
  static int mode(Context c){int s=selection(c);if(s>=0&&s<=4)return s;String l=android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage();switch(l){case "ko":return 0;case "zh":return 2;case "ja":return 3;case "ru":return 4;default:return 1;}}
