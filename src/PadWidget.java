@@ -3,6 +3,7 @@ package com.ukbuild.padlink;
 import android.app.PendingIntent;
 import android.appwidget.*;
 import android.content.*;
+import android.os.Build;
 import android.widget.RemoteViews;
 import android.util.SizeF;
 import android.util.TypedValue;
@@ -20,6 +21,7 @@ public final class PadWidget extends AppWidgetProvider {
     static int size(Context c){return HotspotService.prefs(c).getInt("widgetSize",0);}
     static int capWidth(int size){return new int[]{420,224,292,368}[size];}
     static RemoteViews views(Context c){
+        if(Build.VERSION.SDK_INT<31)return layout(c,220,110,false);
         LinkedHashMap<SizeF,RemoteViews> layouts=new LinkedHashMap<>();
         int limit=capWidth(size(c));
         for(int width:new int[]{150,224,limit}){
@@ -38,10 +40,12 @@ public final class PadWidget extends AppWidgetProvider {
         int dp=TypedValue.COMPLEX_UNIT_DIP;
         int header=height==84?34:height==146?50:42;
         int controls=height-header-10;
-        if(width>=limit)v.setViewLayoutWidth(R.id.pl_shell,limit,dp);
-        else v.setViewLayoutWidth(R.id.pl_shell,-1,TypedValue.COMPLEX_UNIT_PX);
-        v.setViewLayoutHeight(R.id.launch_app,header,dp);
-        v.setViewLayoutHeight(R.id.pl_controls,controls,dp);
+        if(Build.VERSION.SDK_INT>=31){
+            if(width>=limit)v.setViewLayoutWidth(R.id.pl_shell,limit,dp);
+            else v.setViewLayoutWidth(R.id.pl_shell,-1,TypedValue.COMPLEX_UNIT_PX);
+            v.setViewLayoutHeight(R.id.launch_app,header,dp);
+            v.setViewLayoutHeight(R.id.pl_controls,controls,dp);
+        }
         v.setTextViewTextSize(R.id.open,TypedValue.COMPLEX_UNIT_SP,height==146?17:14);
         if(!preview){
         v.setOnClickPendingIntent(glass?R.id.tap_on:R.id.enable,command(c,30));

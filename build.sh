@@ -9,7 +9,7 @@ mkdir "$work/classes" "$work/dex"
 "$tools/aapt2" compile --dir res -o "$work/res.zip"
 "$tools/aapt2" link -I "$jar" --java "$work" --manifest AndroidManifest.xml -o "$work/base.apk" "$work/res.zip"
 javac -encoding UTF-8 --release 8 -cp "$jar" -d "$work/classes" src/*.java "$work/com/ukbuild/padlink/R.java"
-"$tools/d8" --min-api 34 --lib "$jar" --output "$work/dex" "$work"/classes/com/ukbuild/padlink/*.class
+"$tools/d8" --min-api 28 --lib "$jar" --output "$work/dex" "$work"/classes/com/ukbuild/padlink/*.class
 (cd "$work/dex" && zip -q "$work/base.apk" classes.dex)
 "$tools/zipalign" -f 4 "$work/base.apk" unsigned.apk
 "$tools/aapt" dump badging unsigned.apk | head -c 1500 || true
