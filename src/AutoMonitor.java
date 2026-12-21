@@ -114,11 +114,17 @@ public final class AutoMonitor extends Service {
         try{nm.notify(ID,notification());}catch(RuntimeException ignored){}
     }
     boolean startForegroundSafe(){
-        try{startForeground(ID,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);return true;}
-        catch(RuntimeException e){
-            try{startForeground(ID,notification());return true;}
-            catch(RuntimeException ignored){stopSelf();return false;}
-        }
+        try{
+            Notification n=notification();
+            if(Build.VERSION.SDK_INT<29){startForeground(ID,n);return true;}
+            int type=ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
+            if((recoverEnabled||power||screen)&&checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED){
+                try{startForeground(ID,n,type|ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);return true;}
+                catch(SecurityException ignored){}
+            }
+            startForeground(ID,n,type);
+            return true;
+        }catch(RuntimeException e){stopSelf();return false;}
     }
     public int onStartCommand(Intent i,int flags,int id){
         running=this;
