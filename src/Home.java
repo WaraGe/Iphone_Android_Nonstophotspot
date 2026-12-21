@@ -686,6 +686,37 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         });
         add(feedback,reconnectSwitch,10);
         text(feedback,"연결이 예기치 않게 끊기면 마지막 아이폰에 자동으로 다시 연결합니다.",13,MUTED,false,4);
+        LinearLayout automation=card();
+        text(automation,"자동화",19,INK,true,0);
+        add(automation,toggleSwitch("알림 제어 버튼","notifControls",true,null),10);
+        text(automation,"알림에 끄기와 다시 켜기 버튼을 표시합니다.",13,MUTED,false,4);
+        add(automation,toggleSwitch("단축키 2연타 전송","doubleSend",false,null),12);
+        text(automation,"케이스 잠금이나 한글 키보드에서도 단축키가 확실히 전달되도록 0.8초 뒤 한 번 더 보냅니다.",13,MUTED,false,4);
+        final Runnable monitor=()->AutoMonitor.sync(this);
+        add(automation,toggleSwitch("충전 시작 시 자동 켜기","autoOnPower",false,monitor),12);
+        add(automation,toggleSwitch("화면 켜짐 시 자동 켜기","autoOnScreen",false,monitor),8);
+        text(automation,"화면이 켜지거나 충전을 시작하면 핫스팟을 켭니다. 잠금 해제 상태에서만 동작하며 90초 안에 반복하지 않습니다.",13,MUTED,false,4);
+        add(automation,toggleSwitch("Wi-Fi 끊김 시 자동 복구","wifiRecover",false,monitor),12);
+        text(automation,"핫스팟 연결이 예기치 않게 끊기면 2분 간격으로 다시 켜기를 시도합니다.",13,MUTED,false,4);
+        add(automation,toggleSwitch("재부팅 시 자동 실행","autoOnBoot",false,null),12);
+        text(automation,"기기를 재부팅하면 핫스팟을 자동으로 켜고, 켜 둔 자동화 감시를 다시 시작합니다.",13,MUTED,false,4);
+        text(automation,"자동 끄기 타이머",17,INK,true,16);
+        text(automation,"핫스팟을 켠 뒤 선택한 시간이 지나면 자동으로 끕니다.",13,MUTED,false,4);
+        int[] minutes={0,30,60,120};
+        String[] minuteLabels={"끄기","30분","1시간","2시간"};
+        int currentMinutes=updates.prefs.getInt("autoOffMinutes",0);
+        LinearLayout minuteRow=null;
+        for(int i=0;i<minutes.length;i++){
+            if(i%2==0){minuteRow=box(true);add(automation,minuteRow,8);}
+            final int value=minutes[i];
+            boolean chosen=currentMinutes==value;
+            TextView t=button((chosen?"✓  ":"")+Lang.t(this,minuteLabels[i]),chosen?WHITE:INK,chosen?TEAL:0xffe6ecf2,()->{
+                updates.prefs.edit().putInt("autoOffMinutes",value).apply();
+                if(value==0)AutoMonitor.cancelAutoOff(this);
+                show(3);
+            });
+            t.setSelected(chosen);half(minuteRow,t,i%2==0?0:6);
+        }
         LinearLayout language=card();
         text(language,"언어",19,INK,true,0);
         String[] names={Lang.t(this,"시스템 자동"),"한국어","English","简体中文","日本語","Русский"};
@@ -709,6 +740,16 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             t.setSelected(chosen);half(row,t,i==0?0:6);
         }
         text(c,Lang.t(this,"현재 화면")+"   ·   "+Lang.t(this,dark?"다크":"라이트"),14,TEAL,true,16);
+    }
+    Switch toggleSwitch(String title,String key,boolean fallback,Runnable after){
+        Switch sw=new Switch(this);
+        sw.setText(Lang.t(this,title));sw.setTextColor(INK);sw.setTypeface(appFont);sw.setMinHeight(dp(48));
+        sw.setChecked(updates.prefs.getBoolean(key,fallback));
+        sw.setOnCheckedChangeListener((v,on)->{
+            updates.prefs.edit().putBoolean(key,on).apply();
+            if(after!=null)after.run();
+        });
+        return sw;
     }
     TextView summary,details,advice;
     final Runnable refresh=this::inspect;
@@ -767,7 +808,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         text(sheet.content,"아이폰 핫스팟 이름을 확인하세요. 이 이름의 Wi-Fi에 연결되면 PadLink 가상 키보드만 종료합니다. 기기의 블루투스는 켜져 있습니다.",15,MUTED,false,14).setGravity(Gravity.CENTER);
         sheet.actions("취소","등록",()->{
             updates.prefs.edit().putString("hotspot",name).putBoolean("closeOnWifi",true).apply();
-            refreshWifiCard();watching=linked;checkWifi();
+            refreshWifiCard();watching=linked;checkWifi();AutoMonitor.sync(this);
         });
         sheet.open();
     }
@@ -795,8 +836,27 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         half(row,button("Wi-Fi 선택",INK,0xffe8f1f4,this::openWifi),0);
         half(row,button("현재 Wi-Fi 등록",WHITE,TEAL,this::selectWifi),8);
         if(!savedHotspot().isEmpty())add(c,button("등록 삭제",INK,0xffe8f1f4,()->{
-            watching=false;updates.prefs.edit().remove("hotspot").remove("closeOnWifi").apply();body.removeCallbacks(wifiCheck);refreshWifiCard();
+            watching=false;updates.prefs.edit().remove("hotspot").remove("closeOnWifi").apply();body.removeCallbacks(wifiCheck);refreshWifiCard();AutoMonitor.sync(this);
         }),8);
+    }
+    String logStamp(long time){
+        Date d=new Date(time);
+        Calendar a=Calendar.getInstance(),b=Calendar.getInstance();a.setTime(d);
+        boolean today=a.get(Calendar.YEAR)==b.get(Calendar.YEAR)&&a.get(Calendar.DAY_OF_YEAR)==b.get(Calendar.DAY_OF_YEAR);
+        return new java.text.SimpleDateFormat(today?"HH:mm:ss":"MM-dd HH:mm",Locale.getDefault()).format(d);
+    }
+    List<String> recentLogs(){
+        List<String> rows=new ArrayList<>();
+        long when=updates.prefs.getLong("resultTime",0);
+        String log=updates.prefs.getString("log","");
+        if(log.isEmpty()&&when>0)log=when+" "+updates.prefs.getString("shortcutResult","PadLink");
+        for(String entry:log.split("\n")){
+            int sep=entry.indexOf(' ');
+            if(sep<1)continue;
+            try{rows.add(logStamp(Long.parseLong(entry.substring(0,sep)))+"  ·  "+Lang.t(this,entry.substring(sep+1)));}
+            catch(NumberFormatException ignored){}
+        }
+        return rows;
     }
     void diagnostics(){
         LinearLayout c=card();
@@ -809,10 +869,24 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         details=text(c,"",15,INK,false,14);
         details.setLineSpacing(dp(8),1);
         add(c,button("진단 정보 복사",INK,0xffe2f2f5,()->{
-            String report="PadLink 1.2.0 / Android "+Build.VERSION.RELEASE+"\n"+summary.getText()+"\n"+Lang.t(this,"주변 기기 권한")+" : "+bluetoothGranted()+"\n"+Lang.t(this,"가상 키보드 연결")+" : "+linked
-                +"\n"+Lang.t(this,"배터리 최적화")+" : "+(ignoringBattery()?Lang.t(this,"예외"):Lang.t(this,"최적화 활성"))
-                +"\n"+Lang.t(this,"알림 권한")+" : "+(notificationGranted()?Lang.t(this,"허용됨"):Lang.t(this,"미허용"));
-            getSystemService(android.content.ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("PadLink",report));toast("진단 정보를 복사했습니다.");
+            StringBuilder report=new StringBuilder("PadLink 1.2.0 / Android ").append(Build.VERSION.RELEASE).append('\n').append(summary.getText())
+                .append('\n').append(Lang.t(this,"주변 기기 권한")).append(" : ").append(bluetoothGranted())
+                .append('\n').append(Lang.t(this,"가상 키보드 연결")).append(" : ").append(linked)
+                .append('\n').append(Lang.t(this,"배터리 최적화")).append(" : ").append(ignoringBattery()?Lang.t(this,"예외"):Lang.t(this,"최적화 활성"))
+                .append('\n').append(Lang.t(this,"알림 권한")).append(" : ").append(notificationGranted()?Lang.t(this,"허용됨"):Lang.t(this,"미허용"))
+                .append('\n').append(Lang.t(this,"자동화")).append(" : ")
+                .append(Lang.t(this,"알림 제어 버튼")).append('=').append(updates.prefs.getBoolean("notifControls",true))
+                .append(", ").append(Lang.t(this,"단축키 2연타 전송")).append('=').append(updates.prefs.getBoolean("doubleSend",false))
+                .append(", ").append(Lang.t(this,"충전 시작 시 자동 켜기")).append('=').append(updates.prefs.getBoolean("autoOnPower",false))
+                .append(", ").append(Lang.t(this,"화면 켜짐 시 자동 켜기")).append('=').append(updates.prefs.getBoolean("autoOnScreen",false))
+                .append(", ").append(Lang.t(this,"Wi-Fi 끊김 시 자동 복구")).append('=').append(updates.prefs.getBoolean("wifiRecover",false))
+                .append(", ").append(Lang.t(this,"재부팅 시 자동 실행")).append('=').append(updates.prefs.getBoolean("autoOnBoot",false))
+                .append(", ").append(Lang.t(this,"자동 끄기 타이머")).append('=').append(updates.prefs.getInt("autoOffMinutes",0))
+                .append('\n').append(Lang.t(this,"최근 실행 기록")).append(" :\n");
+            List<String> rows=recentLogs();
+            if(rows.isEmpty())report.append(Lang.t(this,"기록 없음"));
+            else for(int i=0;i<rows.size();i++){if(i>0)report.append('\n');report.append(rows.get(i));}
+            getSystemService(android.content.ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("PadLink",report.toString()));toast("진단 정보를 복사했습니다.");
         }),10);
         LinearLayout background=card();
         text(background,"백그라운드 실행",17,INK,true,0);
@@ -820,18 +894,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         add(background,button(ignoringBattery()?"배터리 최적화 예외됨":"배터리 최적화 예외",INK,0xffe2f2f5,this::requestBatteryExemption),12);
         if(Build.VERSION.SDK_INT>=33)add(background,button(notificationGranted()?"알림 설정 열기":"알림 권한 허용",notificationGranted()?INK:TEAL,0xffe2f2f5,this::requestNotifications),8);
         LinearLayout history=card();text(history,"최근 실행 기록",18,INK,true,0);
-        long when=updates.prefs.getLong("resultTime",0);
-        String log=updates.prefs.getString("log","");
-        if(log.isEmpty()&&when>0)log=when+" "+updates.prefs.getString("shortcutResult","PadLink");
-        if(log.isEmpty())text(history,"기록 없음",14,MUTED,false,8);
-        else for(String entry:log.split("\n")){
-            int sep=entry.indexOf(' ');
-            if(sep<1)continue;
-            try{
-                String stamp=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.MEDIUM).format(new Date(Long.parseLong(entry.substring(0,sep))));
-                text(history,stamp+"  ·  "+Lang.t(this,entry.substring(sep+1)),14,MUTED,false,8);
-            }catch(NumberFormatException ignored){}
-        }
+        List<String> recent=recentLogs();
+        if(recent.isEmpty())text(history,"기록 없음",14,MUTED,false,8);
+        else for(String row:recent)text(history,row,14,MUTED,false,8);
         add(history,button("기록 지우기",INK,0xffe2f2f5,()->{updates.prefs.edit().remove("resultTime").remove("shortcutResult").remove("log").apply();PadWidget.refresh(this);show(3);}),8);
         LinearLayout bt=box(true);add(c,bt,16);
         half(bt,button("블루투스 설정",INK,0xffe2f2f5,()->startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))),0);
@@ -1126,14 +1191,12 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(h==null||d==null||!linked){note("아이폰을 먼저 선택하세요.");return;}
         if(sending)return;
         watching=false;sending=true;
+        final boolean twice=updates.prefs.getBoolean("doubleSend",false);
         keys.execute(()->{
             boolean ok=false;
             try{
-                byte[] mod={3,0,0,0,0,0,0,0};
-                if(!h.sendReport(d,1,mod))return;
-                SystemClock.sleep(40);
-                ok=h.sendReport(d,1,new byte[]{3,0,(byte)key,0,0,0,0,0});
-                SystemClock.sleep(85);ok&=h.sendReport(d,1,mod);SystemClock.sleep(35);
+                ok=HotspotService.gesture(h,d,key);
+                if(ok&&twice){SystemClock.sleep(800);ok=HotspotService.gesture(h,d,key);}
             }catch(RuntimeException e){ok=false;}
             finally{
                 try{ok&=h.sendReport(d,1,new byte[8]);}catch(RuntimeException e){ok=false;}

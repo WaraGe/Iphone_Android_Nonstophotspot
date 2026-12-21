@@ -305,6 +305,38 @@ final class Lang {
   words.put("연결이 끊겨 자동 재연결을 시도합니다.",new String[]{"Disconnected. Reconnecting automatically…","连接已断开，正在自动重连…","切断されました。自動で再接続します…","Соединение потеряно. Автоподключение…"});
   words.put("자동 재연결 실패 · 아이폰을 다시 선택하세요.",new String[]{"Auto-reconnect failed · choose your iPhone again.","自动重连失败 · 请重新选择 iPhone。","自動再接続に失敗 · iPhone を選び直してください。","Автоподключение не удалось · выберите iPhone снова."});
   words.put("HID 장치 모드 미지원 · 기기 제조사가 Bluetooth HID 프로파일을 비활성화했을 수 있습니다.",new String[]{"HID device mode unsupported · the manufacturer may have disabled the Bluetooth HID profile.","不支持 HID 设备模式 · 制造商可能已禁用蓝牙 HID 配置文件。","HID デバイスモード非対応 · メーカーが Bluetooth HID プロファイルを無効にしている可能性があります。","Режим HID не поддерживается · производитель мог отключить профиль Bluetooth HID."});
+  words.put("자동화",new String[]{"Automation","自动化","自動化","Автоматизация"});
+  words.put("알림 제어 버튼",new String[]{"Notification control buttons","通知控制按钮","通知の操作ボタン","Кнопки управления в уведомлении"});
+  words.put("다시 켜기",new String[]{"Turn on again","重新开启","もう一度オン","Включить снова"});
+  words.put("알림에 끄기와 다시 켜기 버튼을 표시합니다.",new String[]{"Show Off and Turn on again buttons in the notification.","在通知中显示关闭和重新开启按钮。","通知に「オフ」と「もう一度オン」ボタンを表示します。","Показывать в уведомлении кнопки «Выкл.» и «Включить снова»."});
+  words.put("단축키 2연타 전송",new String[]{"Send shortcut twice","连发两次快捷键","ショートカットを2回送信","Отправлять сочетание дважды"});
+  words.put("케이스 잠금이나 한글 키보드에서도 단축키가 확실히 전달되도록 0.8초 뒤 한 번 더 보냅니다.",new String[]{"Sends the shortcut once more after 0.8 seconds so it gets through even when the iPhone is locked or using a Korean keyboard.","0.8 秒后再发送一次快捷键，确保在锁定或韩文键盘下也能可靠送达。","ロック中や韓国語キーボードでも確実に届くよう、0.8秒後にもう一度送信します。","Отправляет сочетание ещё раз через 0,8 с, чтобы оно дошло даже при блокировке или корейской клавиатуре."});
+  words.put("충전 시작 시 자동 켜기",new String[]{"Turn on when charging starts","开始充电时自动开启","充電開始時に自動でオン","Включать при начале зарядки"});
+  words.put("화면 켜짐 시 자동 켜기",new String[]{"Turn on when screen turns on","亮屏时自动开启","画面点灯時に自動でオン","Включать при включении экрана"});
+  words.put("Wi-Fi 끊김 시 자동 복구",new String[]{"Recover when Wi-Fi disconnects","Wi-Fi 断开时自动恢复","Wi-Fi 切断時に自動復旧","Восстанавливать при обрыве Wi-Fi"});
+  words.put("재부팅 시 자동 실행",new String[]{"Start on boot","开机时自动运行","再起動時に自動実行","Запуск после перезагрузки"});
+  words.put("화면이 켜지거나 충전을 시작하면 핫스팟을 켭니다. 잠금 해제 상태에서만 동작하며 90초 안에 반복하지 않습니다.",new String[]{"Turns the hotspot on when the screen turns on or charging starts. Works only while unlocked, at most once every 90 seconds.","亮屏或开始充电时开启热点。仅在解锁状态下生效，90 秒内不会重复执行。","画面点灯時や充電開始時にホットスポットをオンにします。ロック解除中のみ動作し、90秒以内に繰り返しません。","Включает точку доступа при включении экрана или начале зарядки. Работает только при снятой блокировке и не чаще раза в 90 секунд."});
+  words.put("핫스팟 연결이 예기치 않게 끊기면 2분 간격으로 다시 켜기를 시도합니다.",new String[]{"Tries to turn the hotspot on again every 2 minutes if the hotspot connection drops unexpectedly.","热点连接意外断开时，每 2 分钟尝试重新开启一次。","ホットスポット接続が予期せず切れた場合、2分間隔で再オンを試みます。","При неожиданном обрыве связи с точкой доступа пытается включить её снова каждые 2 минуты."});
+  words.put("기기를 재부팅하면 핫스팟을 자동으로 켜고, 켜 둔 자동화 감시를 다시 시작합니다.",new String[]{"After a reboot, turns the hotspot on automatically and restarts enabled automation monitors.","设备重启后自动开启热点，并恢复已启用的自动化监视。","再起動後にホットスポットを自動でオンにし、有効な自動化モニターを再開します。","После перезагрузки автоматически включает точку доступа и возобновляет включённые мониторы."});
+  words.put("자동 끄기 타이머",new String[]{"Auto-off timer","自动关闭定时器","自動オフタイマー","Таймер автовыключения"});
+  words.put("핫스팟을 켠 뒤 선택한 시간이 지나면 자동으로 끕니다.",new String[]{"Turns the hotspot off automatically once the selected time has passed after it is turned on.","开启热点后，经过所选时间自动关闭。","ホットスポットをオンにしてから選択した時間が経過すると自動でオフにします。","Автоматически выключает точку доступа через выбранное время после включения."});
+  words.put("30분",new String[]{"30 min","30 分钟","30分","30 мин"});
+  words.put("1시간",new String[]{"1 hour","1 小时","1時間","1 ч"});
+  words.put("2시간",new String[]{"2 hours","2 小时","2時間","2 ч"});
+  words.put("켜기 전송 시간 초과",new String[]{"Timed out sending On","发送开启超时","オン送信タイムアウト","Тайм-аут отправки «Вкл.»"});
+  words.put("자동화 알림",new String[]{"Automation alerts","自动化通知","自動化の通知","Уведомления автоматизации"});
+  words.put("자동 켜기 대기 중",new String[]{"Waiting to turn on automatically","等待自动开启","自動オン待機中","Ожидание автовключения"});
+  words.put("Wi-Fi 끊김 감시 중",new String[]{"Watching for Wi-Fi drops","正在监视 Wi-Fi 断开","Wi-Fi 切断を監視中","Отслеживание обрыва Wi-Fi"});
+  words.put("Wi-Fi 끊김 · 잠금 상태",new String[]{"Wi-Fi dropped · device locked","Wi-Fi 断开 · 设备已锁定","Wi-Fi 切断 · ロック中","Wi-Fi 断开 · устройство заблокировано"});
+  words.put("Wi-Fi 끊김 · 다시 켜기",new String[]{"Wi-Fi dropped · turning on again","Wi-Fi 断开 · 正在重新开启","Wi-Fi 切断 · もう一度オン","Wi-Fi 断开 · включаю снова"});
+  words.put("자동 켜기 실행",new String[]{"Auto-on triggered","已执行自动开启","自動オンを実行","Автовключение выполнено"});
+  words.put("재부팅 후 자동 켜기",new String[]{"Auto-on after reboot","开机后自动开启","再起動後に自動オン","Автовключение после перезагрузки"});
+  words.put("Wi-Fi 끊김",new String[]{"Wi-Fi disconnected","Wi-Fi 断开","Wi-Fi 切断","Обрыв Wi-Fi"});
+  words.put("핫스팟 연결이 끊겼습니다. 다시 켤까요?",new String[]{"Hotspot connection dropped. Turn it on again?","热点连接已断开，要重新开启吗？","テザリング接続が切れました。もう一度オンにしますか？","Подключение к точке доступа пропало. Включить снова?"});
+  words.put("자동 켜기 준비됨",new String[]{"Ready to turn on","准备自动开启","自動オンの準備完了","Готово к автовключению"});
+  words.put("자동 켜기 실행 제한 · 알림에서 켜세요",new String[]{"Auto-on was blocked · turn on from this notification","自动开启受限 · 请在通知中开启","自動オンの実行が制限されました · 通知からオンにしてください","Автовключение ограничено · включите из уведомления"});
+  words.put("자동 끄기 시간",new String[]{"Auto-off time","自动关闭时间","自動オフ時間","Время автовыключения"});
+  words.put("자동 끄기 시간이 되었습니다.",new String[]{"Time to turn off automatically.","自动关闭时间到了。","自動オフの時間になりました。","Настало время автовыключения."});
  }
  static int selection(Context c){return c.getSharedPreferences("updates",0).getInt("language",-1);}
  static int mode(Context c){int s=selection(c);if(s>=0&&s<=4)return s;String l=android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage();switch(l){case "ko":return 0;case "zh":return 2;case "ja":return 3;case "ru":return 4;default:return 1;}}
