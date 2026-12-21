@@ -23,6 +23,12 @@ Android 9+　·　[1.3.1 · Stable release](https://github.com/WaraGe/Iphone_And
 
 <a id="changes"></a>
 
+## 1.4.0 · Settings preview
+
+![Display · Theme / Behavior · Automation / Connection / Quick access](docs/settings-140-en.svg)
+
+Choose a language and font in **Display · Theme**. Find haptics and automatic reconnection in **Behavior · Automation**. Tabs wrap to two rows on narrow screens or with large text.
+
 ## PadLink 1.3.1
 
 - Under **Settings → Automation**, optionally request hotspot activation when charging begins, the screen wakes or the device reboots. Save your iPhone and hotspot Wi-Fi first. Recovery can request activation again after a Wi-Fi drop.
@@ -59,11 +65,9 @@ Android 9+　·　[1.3.1 · Stable release](https://github.com/WaraGe/Iphone_And
 
 PadLink connects your Android phone or tablet as a **virtual Bluetooth keyboard**. The Android device sends a key combination and Full Keyboard Access on your iPhone runs the assigned shortcut. Select the hotspot in the Android device’s Wi-Fi settings to get online.
 
-| Home | Settings | Quick access | Widget |
-| :---: | :---: | :---: | :---: |
-| ![Light](docs/home.jpg) | ![PadLink](docs/settings.jpg) | ![Quick access](docs/quick.jpg) | ![Widget](docs/widget.jpg) |
-
-[Settings](docs/settings.jpg) · [Theme](docs/theme.jpg) · [Connection](docs/connection.jpg)
+| Home | Widget |
+| :---: | :---: |
+| ![Home](docs/home.jpg) | ![Widget](docs/widget.jpg) |
 
 > [!IMPORTANT]
 > Add both shortcuts and assign their keys on your iPhone first. PadLink can report that it sent the keys, but it cannot confirm that iOS ran the shortcut. Unlocking the iPhone or joining its Wi-Fi network manually may be necessary.

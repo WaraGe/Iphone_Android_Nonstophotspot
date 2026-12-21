@@ -23,6 +23,12 @@ Android 9+　·　[1.3.1 · 정식 출시](https://github.com/WaraGe/Iphone_Andr
 
 <a id="changes"></a>
 
+## 1.4.0 · 설정 미리보기
+
+![화면 · 테마 / 동작 · 자동화 / 연결 확인 / 빠른 실행](docs/settings-140-ko.svg)
+
+언어와 글꼴은 **화면 · 테마**에서, 햅틱과 자동 재연결은 **동작 · 자동화**에서 바꿀 수 있어요. 화면이 좁거나 글자가 크면 탭이 두 줄로 표시됩니다.
+
 ## PadLink 1.3.1
 
 - **설정 → 다크 모드 → 자동화**에서 충전 시작, 화면 켜짐, 재부팅 시 핫스팟 켜기를 선택하세요. 아이폰과 핫스팟 Wi-Fi를 먼저 등록하세요. Wi-Fi가 끊겼을 때 다시 켜기를 요청할 수도 있습니다.
@@ -59,11 +65,9 @@ Android 9+　·　[1.3.1 · 정식 출시](https://github.com/WaraGe/Iphone_Andr
 
 PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스 키보드**로 연결합니다. PadLink가 단축키를 보내면 아이폰의 전체 키보드 접근이 등록된 단축어를 실행합니다. 핫스팟을 켠 뒤에는 안드로이드 기기에서 Wi-Fi를 선택하세요.
 
-| 메인 | 설정 | 빠른 실행 | 홈 위젯 |
-| :---: | :---: | :---: | :---: |
-| ![라이트](docs/home.jpg) | ![PadLink](docs/settings.jpg) | ![빠른 실행](docs/quick.jpg) | ![홈 위젯](docs/widget.jpg) |
-
-[설정](docs/settings.jpg) · [테마](docs/theme.jpg) · [연결 확인](docs/connection.jpg)
+| 메인 | 홈 위젯 |
+| :---: | :---: |
+| ![메인](docs/home.jpg) | ![홈 위젯](docs/widget.jpg) |
 
 > [!IMPORTANT]
 > 최초 한 번은 아이폰에서 단축어를 추가하고 키를 등록해야 합니다. PadLink가 전송한 키를 아이폰이 실행했는지는 앱에서 확인할 수 없습니다. 잠금 상태에서 실행되거나 Wi-Fi가 자동 연결된다는 보장은 없습니다.

@@ -23,6 +23,12 @@ Android 9+　·　[1.3.1 · 正式发布](https://github.com/WaraGe/Iphone_Andro
 
 <a id="changes"></a>
 
+## 1.4.0 · 设置预览
+
+![显示 · 主题 / 行为 · 自动化 / 连接检查 / 快捷操作](docs/settings-140-zh.svg)
+
+在**显示 · 主题**中更改语言和字体，在**行为 · 自动化**中设置触感反馈和自动重连。窄屏或大字体下，标签分两行显示。
+
 ## PadLink 1.3.1
 
 - 在**设置 → 自动化**中，可选择在开始充电、亮屏或重启后请求开启热点。请先保存 iPhone 和热点 Wi-Fi。Wi-Fi 断开后也可尝试重新开启热点。
@@ -59,11 +65,9 @@ Android 9+　·　[1.3.1 · 正式发布](https://github.com/WaraGe/Iphone_Andro
 
 PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。安卓设备发出组合键后，iPhone 的「全键盘控制」会运行对应的快捷指令。开启热点后，请在安卓设备上选择相应的 Wi-Fi 网络。
 
-| 主页 | 设置 | 快捷操作 | 桌面小组件 |
-| :---: | :---: | :---: | :---: |
-| ![浅色](docs/home.jpg) | ![PadLink](docs/settings.jpg) | ![快捷操作](docs/quick.jpg) | ![桌面小组件](docs/widget.jpg) |
-
-[设置](docs/settings.jpg) · [主题](docs/theme.jpg) · [连接](docs/connection.jpg)
+| 主页 | 桌面小组件 |
+| :---: | :---: |
+| ![主页](docs/home.jpg) | ![桌面小组件](docs/widget.jpg) |
 
 > [!IMPORTANT]
 > 首次使用时，请先在 iPhone 上添加两条快捷指令并绑定按键。PadLink 可以显示按键是否已发出，但无法确认 iPhone 是否执行了指令。你可能需要先解锁 iPhone，或手动连接热点 Wi-Fi。
