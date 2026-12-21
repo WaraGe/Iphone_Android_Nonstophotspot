@@ -1,0 +1,36 @@
+name: Publish PadLink v1.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify signed APK and publish v1.1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          apk=PadLink-1.1.0.apk
+          digest=819c5703470903ad8c4f87fcd158ef3ce4fa7198a425a5338dbc5dca37525e4f
+          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" --jq '.content' | base64 -d > "$apk"
+          echo "$digest  $apk" | sha256sum -c -
+          gh api "repos/$GH_REPO/contents/docs/releases/v1.1.0.md?ref=$GITHUB_SHA" --jq '.content' | base64 -d > notes.md
+          grep -Fq "$digest" notes.md
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs "$apk" > certs
+          grep -F c868e3260d923ce216cb721cf7ced9c1c9b7ae2c certs
+          "$tools/aapt" dump badging "$apk" > manifest
+          grep -F "package: name='com.ukbuild.padlink' versionCode='25' versionName='1.1.0'" manifest
+          gh release create v1.1.0 "$apk" --target "$GITHUB_SHA" --title 'PadLink 1.1.0' --notes-file notes.md --latest
+          gh release view v1.1.0 --json isPrerelease --jq '.isPrerelease' | grep -Fx false
+          gh release view --json tagName --jq '.tagName' | grep -Fx v1.1.0
+          mkdir check
+          gh release download v1.1.0 -p "$apk" -D check
+          cmp "$apk" "check/$apk"
+          echo "STABLE OK"

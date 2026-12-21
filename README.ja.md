@@ -6,7 +6,7 @@
 
 # PadLink
 
-[APK をダウンロード · v1.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.0.0/PadLink-1.0.0.apk)
+[APK をダウンロード · v1.1.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.1.0/PadLink-1.1.0.apk)
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -17,12 +17,15 @@
 
 Android スマートフォンやタブレットから iPhone のインターネット共有を操作できます。
 
-## v1.1.0 開発中
+<a id="changes"></a>
 
-- システム言語の自動検出と5言語の選択（その他は英語）
-- 設定画面の4つのタブ、フォントとアイコンの統合
-- 透明ウィジェットの改善、操作履歴と接続診断
-- 現在の安定版は v1.0.0 です。以下の画像も旧バージョンです。
+## PadLink 1.1.0
+
+- システムの言語を自動判別します。韓国語、英語、簡体字中国語、日本語、ロシア語に対応し、その他は英語になります。設定のダークモードで言語と触覚フィードバックを変更できます。
+- 設定を4つのタブに整理し、フォントとアイコンを「テーマ」にまとめました。
+- 「クイック操作」で透明ウィジェットのスタイル3種とボタンの不透明度を選べます。オンとオフは直接送信し、↗ でアプリを開きます。
+- 接続画面で直近5件の結果と時刻を確認、削除できます。診断情報のコピーに端末アドレスや Wi-Fi 名は含まれません。
+- 更新画面で変更履歴を確認できます。上のボタンまたは QR コードから両方のショートカットを追加できます。
 
 ## 主な機能
 
@@ -31,6 +34,8 @@ Android 14 以降の端末を仮想 Bluetooth キーボードとして使用し�
 | ライト | ダーク | クイック操作 | ウィジェット |
 |---|---|---|---|
 | ![](docs/home.jpg) | ![](docs/dark.jpg) | ![](docs/quick.jpg) | ![](docs/widget.jpg) |
+
+[設定](docs/settings.jpg) · [テーマ](docs/theme.jpg) · [接続](docs/connection.jpg) · [更新](docs/updates.jpg)
 
 ## 初期設定
 
