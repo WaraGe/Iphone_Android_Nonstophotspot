@@ -1,0 +1,25 @@
+name: PadLink 1.5.0 signature maintenance
+on:
+  push:
+    branches: [maintenance/padlink-150-signature]
+    paths: ['.github/workflows/verify150.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          file=$(gh release view v1.5.0 --json assets --jq '.assets[]|select(.name|endswith(".apk"))|.name')
+          [[ "$file" =~ ^[a-zA-Z0-9_.-]+\.apk$ ]]
+          gh release download v1.5.0 -p "$file" -O old.apk
+          echo '97e0a0e9f822ead3363fbf1492f41fbf361c7bc9061436ecac9ca579ecabee5c  old.apk' | sha256sum -c -
+          "$tools/apksigner" verify --print-certs old.apk || true
+          base64 -w0 old.apk | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Stage checksum-verified original for offline signing",content:.}' | gh api "repos/$GH_REPO/contents/original.apk" -X PUT --input - --jq .content.sha
