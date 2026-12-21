@@ -25,7 +25,7 @@ public final class PadWidget extends AppWidgetProvider {
     static RemoteViews layout(Context c,boolean wide,int height,boolean preview){
         RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget);
         int dp=TypedValue.COMPLEX_UNIT_DIP;
-        if(wide)v.setViewLayoutWidth(R.id.pl_shell,328,dp);
+        if(wide)v.setViewLayoutWidth(R.id.pl_shell,328,dp);else v.setViewLayoutWidth(R.id.pl_shell,-1,TypedValue.COMPLEX_UNIT_PX);
         v.setViewLayoutHeight(R.id.launch_app,height==84?34:44,dp);
         v.setViewLayoutHeight(R.id.pl_controls,height==84?40:height==118?64:92,dp);
         if(!preview){
@@ -41,6 +41,13 @@ public final class PadWidget extends AppWidgetProvider {
         v.setContentDescription(R.id.launch_app,Lang.t(c,"PadLink 열기"));
         int style=HotspotService.prefs(c).getInt("widgetStyle",0);
         int opacity=HotspotService.prefs(c).getInt("widgetOpacity",85);
+        float density=c.getResources().getDisplayMetrics().density;
+        int inset=Math.round((height==146?18:height==118?6:0)*density);
+        int side=Math.round(4*density);
+        for(int id:new int[]{R.id.enable,R.id.disable}){
+            int pad=(id==R.id.enable?key==30:key==31)?0:inset;
+            v.setViewPadding(id,side,pad,side,pad);
+        }
         paintButton(v,R.id.enable,R.id.on_bg,true,key==30,style,opacity,height);
         paintButton(v,R.id.disable,R.id.off_bg,false,key==31,style,opacity,height);
         return v;
