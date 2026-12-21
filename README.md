@@ -8,9 +8,9 @@
 
 **안드로이드 스마트폰이나 태블릿에서 아이폰 핫스팟을 켜고 끄세요.**
 
-Android 9+　·　[1.3.1 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.1)
+Android 9+　·　[1.4.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
-[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk)
+[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk)
 
 [![핫스팟 켜기](docs/shortcut-ko-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![핫스팟 끄기](docs/shortcut-ko-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -22,6 +22,18 @@ Android 9+　·　[1.3.1 · 정식 출시](https://github.com/WaraGe/Iphone_Andr
 </div>
 
 <a id="changes"></a>
+
+## 1.4.0 · 설정 안내
+
+![화면 · 테마 / 동작 · 자동화 / 연결 확인 / 빠른 실행](docs/settings-140-ko.svg)
+
+언어와 글꼴은 **화면 · 테마**에서, 햅틱과 자동 재연결은 **동작 · 자동화**에서 바꿀 수 있어요. 화면이 좁거나 글자가 크면 탭이 두 줄로 표시됩니다.
+
+스위치에도 선택한 글꼴을 적용하고, 다크 모드에서 켜짐과 꺼짐을 더 쉽게 구분하도록 색상을 조정했어요.
+
+| 화면 · 테마 | 동작 · 자동화 | 다크 모드 |
+| :---: | :---: | :---: |
+| ![화면 · 테마](docs/140-display.jpg) | ![동작 · 자동화](docs/140-auto.jpg) | ![다크 모드](docs/140-dark.jpg) |
 
 ## PadLink 1.3.1
 
@@ -59,11 +71,9 @@ Android 9+　·　[1.3.1 · 정식 출시](https://github.com/WaraGe/Iphone_Andr
 
 PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스 키보드**로 연결합니다. PadLink가 단축키를 보내면 아이폰의 전체 키보드 접근이 등록된 단축어를 실행합니다. 핫스팟을 켠 뒤에는 안드로이드 기기에서 Wi-Fi를 선택하세요.
 
-| 메인 | 설정 | 빠른 실행 | 홈 위젯 |
-| :---: | :---: | :---: | :---: |
-| ![라이트](docs/home.jpg) | ![PadLink](docs/settings.jpg) | ![빠른 실행](docs/quick.jpg) | ![홈 위젯](docs/widget.jpg) |
-
-[설정](docs/settings.jpg) · [테마](docs/theme.jpg) · [연결 확인](docs/connection.jpg)
+| 메인 | 홈 위젯 |
+| :---: | :---: |
+| ![메인](docs/home.jpg) | ![홈 위젯](docs/widget.jpg) |
 
 > [!IMPORTANT]
 > 최초 한 번은 아이폰에서 단축어를 추가하고 키를 등록해야 합니다. PadLink가 전송한 키를 아이폰이 실행했는지는 앱에서 확인할 수 없습니다. 잠금 상태에서 실행되거나 Wi-Fi가 자동 연결된다는 보장은 없습니다.
@@ -76,13 +86,13 @@ PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스
 | 핫스팟 | 아이폰 선택 및 켜기·끄기 단축키 전송 |
 | 사용법 | 아이폰 단축어 설정과 키 등록 안내 |
 | 업데이트 | 새 버전 확인 및 설치, 개발자 프로필과 프로젝트 소개 |
-| 설정 | 다크 모드 · 테마 · 연결 확인 · 빠른 실행 |
+| 설정 | 화면 · 테마 / 동작 · 자동화 / 연결 확인 / 빠른 실행 |
 
 하단 아이콘은 왼쪽부터 **핫스팟 · 사용법 · 업데이트 · 설정** 순서입니다. 아이콘을 누르거나 좌우로 밀어 이동하세요. 길게 누르면 메뉴 이름이 보이고, 새 버전이 있으면 업데이트 아이콘에 빨간 점이 표시됩니다. 업데이트 탭에서 [WaraGe 프로필](https://github.com/WaraGe)과 [프로젝트 소개](https://github.com/WaraGe/Iphone_Android_Nonstophotspot#readme)를 열 수 있습니다.
 
 **설정 → 테마 → 아이콘**에서 원하는 그림을 누르면 홈 화면 아이콘이 바뀝니다. 체크 표시가 현재 아이콘입니다. 처음 모습으로 돌아가려면 **오로라 링크**를 선택하세요.
 
-**설정 → 다크 모드**에서 기본값인 자동을 선택하면 시스템 테마를 따릅니다. 켜기와 끄기는 시스템과 독립적으로 동작하며 다음 실행에도 유지됩니다.
+**설정 → 화면 · 테마**에서 기본값인 자동을 선택하면 시스템 테마를 따릅니다. 켜기와 끄기는 시스템과 독립적으로 동작하며 다음 실행에도 유지됩니다.
  
 **설정 → 테마 → 글꼴**에서 32 MB 이하의 TTF 또는 OTF 파일을 선택하고 미리보기를 확인한 뒤 적용합니다. 글꼴은 앱 안에만 저장됩니다. 시스템 기본으로 복원할 수 있습니다. 파일 선택 시 앱을 벗어나면 키보드를 다시 연결해야 할 수 있습니다.
 
@@ -127,7 +137,7 @@ PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스
 ### 2. 안드로이드 기기를 가상 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 안드로이드 기기에 [PadLink-1.3.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.1)에서도 받을 수 있습니다.
+2. 안드로이드 기기에 [PadLink-1.4.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)에서도 받을 수 있습니다.
 3. PadLink에서 **아이폰 선택**을 누르고 주변 기기 권한을 허용합니다. 필요하면 아이폰 선택을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **가상 키보드 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -249,7 +259,7 @@ bash build.sh
 - 매 릴리즈에 [변경 내역 템플릿](.github/RELEASE_TEMPLATE.md)을 사용해 한국어, 영어, 중국어 간체, 일본어, 러시아어로 같은 변경 사항과 주의점을 작성합니다. README 세 언어의 다운로드 링크와 검증 정보도 함께 갱신합니다.
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
-- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v1.3.1라면 파일명은 PadLink-1.3.1.apk입니다.
+- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v1.4.0라면 파일명은 PadLink-1.4.0.apk입니다.
 - 릴리즈 파일을 확인한 다음 main의 update.json을 한 줄 JSON으로 갱신하세요. versionCode는 이전보다 큰 정수, version은 v를 제외한 문자열, sha256은 최종 APK의 소문자 해시입니다.
 
 ### 배포 파일 확인
@@ -257,8 +267,8 @@ bash build.sh
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-1.3.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk) |
-| SHA-256 | `b06daa613c529922e96061e909cc7e76e681295712673d7606d575fce2bbebcb` |
+| APK | [PadLink-1.4.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk) |
+| SHA-256 | `a4e3e97a2646ba868a924cddb26c1c547921c1bf2d1609f5006eadf035410f20` |
 
 ### 참고 문서
 

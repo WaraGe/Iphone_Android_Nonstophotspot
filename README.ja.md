@@ -6,7 +6,7 @@
 
 # PadLink
 
-[APK をダウンロード · v1.3.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk)
+[APK をダウンロード · v1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk)
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -18,6 +18,18 @@
 Android スマートフォンやタブレットから iPhone のインターネット共有を操作できます。
 
 <a id="changes"></a>
+
+## 1.4.0 · 設定ガイド
+
+![表示 · テーマ / 動作 · 自動化 / 接続確認 / クイック操作](docs/settings-140-ja.svg)
+
+言語とフォントは「表示 · テーマ」、触覚フィードバックと自動再接続は「動作 · 自動化」で設定します。画面が狭い場合や文字が大きい場合はタブが2段になります。
+
+スイッチのラベルにも選択したフォントが反映されます。ダークモードではオンとオフの違いが見やすくなりました。
+
+| 表示 · テーマ | 動作 · 自動化 | ダークモード |
+| :---: | :---: | :---: |
+| ![表示 · テーマ](docs/140-display.jpg) | ![動作 · 自動化](docs/140-auto.jpg) | ![ダークモード](docs/140-dark.jpg) |
 
 ## PadLink 1.3.1
 
@@ -57,11 +69,9 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 
 Android 9 以降の端末を仮想 Bluetooth キーボードとして使用し、iPhone にショートカットキーを送信します。クイック設定タイル、ホーム画面ウィジェット、アプリ内更新に対応します。
 
-| ホーム | 設定 | クイック操作 | ウィジェット |
-|---|---|---|---|
-| ![](docs/home.jpg) | ![PadLink](docs/settings.jpg) | ![](docs/quick.jpg) | ![](docs/widget.jpg) |
-
-[設定](docs/settings.jpg) · [テーマ](docs/theme.jpg) · [接続](docs/connection.jpg)
+| ホーム | ウィジェット |
+| :---: | :---: |
+| ![ホーム](docs/home.jpg) | ![ウィジェット](docs/widget.jpg) |
 
 ## 初期設定
 
@@ -80,3 +90,6 @@ PadLink はキー送信を確認できますが、iPhone が実際にショー�
 JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を実行します。既存アプリの更新には同じ署名鍵が必要です。
 
 [詳細な英語ガイド](README.en.md) · [リリース](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [問題報告](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
+
+
+SHA-256 · `a4e3e97a2646ba868a924cddb26c1c547921c1bf2d1609f5006eadf035410f20`
