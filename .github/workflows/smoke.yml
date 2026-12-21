@@ -23,7 +23,7 @@ jobs:
           "$tools/apksigner" verify --verbose --print-certs downloads/PadLink-1.3.0.apk
           "$tools/aapt" dump badging downloads/PadLink-1.3.0.apk > /tmp/pkg
           grep "versionCode='28' versionName='1.3.0'" /tmp/pkg
-      - name: Boot Android 35 and exercise navigation
+      - name: Boot Android ${{ matrix.api }} and exercise navigation
         timeout-minutes: 9
         run: |
           set -eu
@@ -33,10 +33,10 @@ jobs:
           sudo chown "$USER" /dev/kvm
           curl --max-time 12 -sSL -w ' status=%{http_code}\n' https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update.json | head -c 300 || true
           dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
-          sdkmanager 'system-images;android-${{ matrix.api }};google_apis;x86_64' 'emulator' >/tmp/sdklog
+          sdkmanager 'system-images;android-${{ matrix.api }};${{ matrix.api == 35 && 'default' || 'google_apis' }};x86_64' 'emulator' >/tmp/sdklog
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
+          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-${{ matrix.api }};${{ matrix.api == 35 && 'default' || 'google_apis' }};x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
           if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
           ls "$ANDROID_AVD_HOME/pad.avd/config.ini"
           sed -i -E "/^hw.lcd.(width|height|density) *=/d" "$ANDROID_AVD_HOME/pad.avd/config.ini"
@@ -81,7 +81,12 @@ jobs:
           def screen():
               adb('uiautomator','dump','/sdcard/ui.xml')
               nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
-              return {(n.get('content-desc') or n.get('text')):n for n in nodes.iter('node')}
+              d={re.sub(' (ON|OFF)$','',n.get('content-desc') or n.get('text') or ''):n for n in nodes.iter('node')}
+              if "Wait" in d and any('Launcher' in k for k in d):
+                  tap(d,'Wait')
+                  time.sleep(3)
+                  return screen()
+              return d
           def tap(nodes,label):
               assert label in nodes,list(nodes)
               x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
@@ -107,5 +112,9 @@ jobs:
           check('✓ 클래식')
           click('핫스팟')
           check('검색 가능 (300초)')
+          click('검색 가능 (300초)')
+          time.sleep(1)
+          print(list(screen()))
+          assert not adb('logcat','-b','crash','-d').count('Process: com.ukbuild.padlink')
           print('TEST OK')
           PY
