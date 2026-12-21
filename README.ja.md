@@ -6,7 +6,7 @@
 
 # PadLink
 
-[APK をダウンロード · v1.2.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk)
+[APK をダウンロード · v1.3.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -19,7 +19,13 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 
 <a id="changes"></a>
 
-## PadLink 1.2.0
+## PadLink 1.3.0
+
+- Android 9 以降に対応しました。Bluetooth HID デバイスモードに対応した端末が必要です。
+- ホットスポット画面から最大 300 秒間、端末の検出を許可できます。接続診断で HID の対応状況、バッテリー最適化、通知権限を確認できます。
+- 設定で**自動再接続**を有効にすると、アプリの使用中に接続が切れた場合、前回の iPhone に最大 3 回再接続を試みます。初期設定はオフで、手動で切断した場合は再試行しません。
+
+### PadLink 1.2.0
 
 | リキッドグラス | クラシック |
 | :---: | :---: |
@@ -43,7 +49,7 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 
 ## 主な機能
 
-Android 14 以降の端末を仮想 Bluetooth キーボードとして使用し、iPhone にショートカットキーを送信します。クイック設定タイル、ホーム画面ウィジェット、アプリ内更新に対応します。
+Android 9 以降の端末を仮想 Bluetooth キーボードとして使用し、iPhone にショートカットキーを送信します。クイック設定タイル、ホーム画面ウィジェット、アプリ内更新に対応します。
 
 | ホーム | 設定 | クイック操作 | ウィジェット |
 |---|---|---|---|

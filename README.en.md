@@ -8,9 +8,9 @@
 
 **Control your iPhone hotspot from your Android phone or tablet.**
 
-Android 14+　·　[1.2.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.2.0)
+Android 9+　·　[1.3.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.0)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)
 
 [![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -23,7 +23,13 @@ Android 14+　·　[1.2.0 · Stable release](https://github.com/WaraGe/Iphone_An
 
 <a id="changes"></a>
 
-## PadLink 1.2.0
+## PadLink 1.3.0
+
+- Install on Android 9 or later. Your device must support Bluetooth HID device mode.
+- Make your device discoverable for up to 300 seconds from Hotspot. Check HID availability, battery optimization and notification permissions in connection diagnostics.
+- Enable **Auto-reconnect** in Settings to retry the last iPhone up to three times after an unexpected disconnect while the app is open. It is off by default and skips manual disconnects.
+
+### PadLink 1.2.0
 
 | Liquid Glass | Classic |
 | :---: | :---: |
@@ -98,7 +104,7 @@ Look for **단축키 전송 준비 완료** (Ready to send) under Connection sta
 
 | Item | Requirements |
 | --- | --- |
-| Android phone or tablet | Android 14 or later with Bluetooth HID device mode |
+| Android phone or tablet | Android 9 or later with Bluetooth HID device mode |
 | iPhone | A plan that supports Personal Hotspot, the Shortcuts app and Full Keyboard Access |
 | User-tested pairing | OPPO Pad Mini and iPhone 16 Pro. HID support may vary by model and firmware. |
 
@@ -121,7 +127,7 @@ Open both links on your iPhone or scan the QR codes under **Guide (사용법)** 
 ### 2. Connect your Android device as a keyboard
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
-2. Install [PadLink-1.2.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.2.0).
+2. Install [PadLink-1.3.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.0).
 3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **가상 키보드 연결됨** (Keyboard connected) appears.
 
@@ -235,7 +241,7 @@ An APK signed with a different key cannot replace the official build in place. T
 ### Publishing a release
 
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
-- Sign the APK with the existing key. Publish PadLink-1.2.0.apk under v1.2.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
+- Sign the APK with the existing key. Publish PadLink-1.3.0.apk under v1.3.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
 - Verify the published file before updating update.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
 
 ### Verify the download
@@ -243,8 +249,8 @@ An APK signed with a different key cannot replace the official build in place. T
 | Field | Value |
 | --- | --- |
 | Package | `com.ukbuild.padlink` |
-| APK | [PadLink-1.2.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk) |
-| SHA-256 | `c07b056efd57b45604d6d3d8c9fca8ce0325caf0d783369a26ba370e85b3a8b6` |
+| APK | [PadLink-1.3.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk) |
+| SHA-256 | `8ca27d3a024d8d554cc170cd33b13e15940265afbbc6a1047f0b0e1b74e073bb` |
 
 ### References
 

@@ -8,9 +8,9 @@
 
 **在安卓手机或平板上开关 iPhone 个人热点。**
 
-Android 14+　·　[1.2.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.2.0)
+Android 9+　·　[1.3.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.0)
 
-[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk)
+[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)
 
 [![开启热点](docs/shortcut-zh-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![关闭热点](docs/shortcut-zh-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -23,7 +23,13 @@ Android 14+　·　[1.2.0 · 正式发布](https://github.com/WaraGe/Iphone_Andr
 
 <a id="changes"></a>
 
-## PadLink 1.2.0
+## PadLink 1.3.0
+
+- 支持 Android 9 及以上版本，设备须支持蓝牙 HID 设备模式。
+- 可在热点页面允许其他设备搜索本机，最长 300 秒。连接诊断可检查 HID 支持情况、电池优化和通知权限。
+- 在设置中启用**自动重连**后，应用在前台意外断连时会尝试重新连接上次的 iPhone，最多 3 次。默认关闭，手动断开后不会重试。
+
+### PadLink 1.2.0
 
 | 液态玻璃 | 经典 |
 | :---: | :---: |
@@ -98,7 +104,7 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 
 | 项目 | 要求 |
 | --- | --- |
-| 安卓手机或平板 | Android 14 或更高版本，支持蓝牙 HID 设备模式 |
+| 安卓手机或平板 | Android 9 或更高版本，支持蓝牙 HID 设备模式 |
 | iPhone | 蜂窝套餐支持个人热点，具备「快捷指令」和「全键盘控制」功能 |
 | 用户实测 | OPPO Pad Mini 搭配 iPhone 16 Pro。不同机型和固件对蓝牙 HID 的支持可能有所不同。 |
 
@@ -121,7 +127,7 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 ### 2. 将安卓设备连接为蓝牙键盘
 
 1. 通过蓝牙配对两台设备。已配对的设备无需取消配对。
-2. 在安卓设备上安装 [PadLink-1.2.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.2.0)下载。
+2. 在安卓设备上安装 [PadLink-1.3.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.0)下载。
 3. 在 PadLink 中点按**选择 iPhone（아이폰 선택）**，允许「附近的设备」权限。如有需要，再点按一次。
 4. 从列表中选择 iPhone，保持应用在前台，直到出现 **가상 키보드 연결됨**（键盘已连接）。
 
@@ -235,7 +241,7 @@ bash build.sh
 ### 发布管理
 
 - 递增 AndroidManifest.xml 中的版本名称和版本号，并更新应用内的版本显示。
-- 使用原有证书签名，将 PadLink-1.2.0.apk 上传到 v1.2.0 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语、简体中文、日语和俄语更新记录。
+- 使用原有证书签名，将 PadLink-1.3.0.apk 上传到 v1.3.0 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语、简体中文、日语和俄语更新记录。
 - 核对发布文件后，在 main 分支更新单行 JSON 文件 update.json。versionCode 为递增整数，version 不带 v，sha256 为最终 APK 的小写哈希值。
 
 ### 核对安装包
@@ -243,8 +249,8 @@ bash build.sh
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.ukbuild.padlink` |
-| APK | [PadLink-1.2.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk) |
-| SHA-256 | `c07b056efd57b45604d6d3d8c9fca8ce0325caf0d783369a26ba370e85b3a8b6` |
+| APK | [PadLink-1.3.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk) |
+| SHA-256 | `8ca27d3a024d8d554cc170cd33b13e15940265afbbc6a1047f0b0e1b74e073bb` |
 
 ### 参考资料
 

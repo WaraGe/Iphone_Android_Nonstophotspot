@@ -8,9 +8,9 @@
 
 **안드로이드 스마트폰이나 태블릿에서 아이폰 핫스팟을 켜고 끄세요.**
 
-Android 14+　·　[1.2.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.2.0)
+Android 9+　·　[1.3.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.0)
 
-[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk)
+[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)
 
 [![핫스팟 켜기](docs/shortcut-ko-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![핫스팟 끄기](docs/shortcut-ko-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -23,7 +23,13 @@ Android 14+　·　[1.2.0 · 정식 출시](https://github.com/WaraGe/Iphone_And
 
 <a id="changes"></a>
 
-## PadLink 1.2.0
+## PadLink 1.3.0
+
+- Android 9 이상에서 설치할 수 있습니다. 기기가 블루투스 HID 장치 모드를 지원해야 합니다.
+- 핫스팟 탭에서 최대 300초 동안 기기를 검색할 수 있도록 허용하세요. 연결 확인에서 HID 지원 여부와 배터리 최적화, 알림 권한을 점검할 수 있습니다.
+- **설정 → 다크 모드 → 자동 재연결**을 켜면 앱을 사용하는 동안 연결이 끊겼을 때 마지막 아이폰에 최대 3회 다시 연결을 시도합니다. 기본값은 꺼짐이며 직접 연결을 종료한 경우에는 재시도하지 않습니다.
+
+### PadLink 1.2.0
 
 | 리퀴드 글래스 | 클래식 |
 | :---: | :---: |
@@ -92,7 +98,7 @@ PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스
 
 | 준비물 | 확인할 내용 |
 | --- | --- |
-| 스마트폰 또는 태블릿 | Android 14 이상, 블루투스 HID 장치 모드 지원 |
+| 스마트폰 또는 태블릿 | Android 9 이상, 블루투스 HID 장치 모드 지원 |
 | 아이폰 | 개인용 핫스팟을 지원하는 요금제, 단축어 앱, 전체 키보드 접근 |
 | 사용자 작동 확인 | OPPO Pad Mini + iPhone 16 Pro. 다른 기기는 제조사와 펌웨어에 따라 HID 지원 여부가 달라질 수 있습니다. |
 
@@ -115,7 +121,7 @@ PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스
 ### 2. 안드로이드 기기를 가상 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 안드로이드 기기에 [PadLink-1.2.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.2.0)에서도 받을 수 있습니다.
+2. 안드로이드 기기에 [PadLink-1.3.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.0)에서도 받을 수 있습니다.
 3. PadLink에서 **아이폰 선택**을 누르고 주변 기기 권한을 허용합니다. 필요하면 아이폰 선택을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **가상 키보드 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -237,7 +243,7 @@ bash build.sh
 - 매 릴리즈에 [변경 내역 템플릿](.github/RELEASE_TEMPLATE.md)을 사용해 한국어, 영어, 중국어 간체, 일본어, 러시아어로 같은 변경 사항과 주의점을 작성합니다. README 세 언어의 다운로드 링크와 검증 정보도 함께 갱신합니다.
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
-- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v1.2.0라면 파일명은 PadLink-1.2.0.apk입니다.
+- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v1.3.0라면 파일명은 PadLink-1.3.0.apk입니다.
 - 릴리즈 파일을 확인한 다음 main의 update.json을 한 줄 JSON으로 갱신하세요. versionCode는 이전보다 큰 정수, version은 v를 제외한 문자열, sha256은 최종 APK의 소문자 해시입니다.
 
 ### 배포 파일 확인
@@ -245,8 +251,8 @@ bash build.sh
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-1.2.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.2.0/PadLink-1.2.0.apk) |
-| SHA-256 | `c07b056efd57b45604d6d3d8c9fca8ce0325caf0d783369a26ba370e85b3a8b6` |
+| APK | [PadLink-1.3.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk) |
+| SHA-256 | `8ca27d3a024d8d554cc170cd33b13e15940265afbbc6a1047f0b0e1b74e073bb` |
 
 ### 참고 문서
 
