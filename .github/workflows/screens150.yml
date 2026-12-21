@@ -1,4 +1,4 @@
-name: PadLink 1.5.0 localized screenshots
+name: Refresh PadLink 1.5.0 release notes
 on:
   push:
     branches: [docs/screens-150]
@@ -6,129 +6,17 @@ on:
 permissions:
   contents: write
 jobs:
-  smoke:
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [35]
+  docs:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Validate signature and manifest
-        run: |
-          set -eu
-          tools="$ANDROID_HOME/build-tools/35.0.0"
-          curl -fLsS --retry 3 https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk -o /tmp/latest.apk
-          echo '89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57  /tmp/latest.apk' | sha256sum -c -
-          "$tools/apksigner" verify --verbose --print-certs /tmp/latest.apk
-          "$tools/aapt" dump badging /tmp/latest.apk > /tmp/pkg
-          grep "versionCode='31' versionName='1.5.0'" /tmp/pkg
-      - name: Boot Android ${{ matrix.api }} and exercise navigation
-        timeout-minutes: 9
-        run: |
-          set -eu
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          test -e /dev/kvm || exit 2
-          sudo apt-get update -qq && sudo apt-get install -y -qq zbar-tools libpulse0 libxkbcommon-x11-0 libxcb-cursor0 libnss3 libxcomposite1 libxdamage1 libxrandr2 libasound2t64 >/dev/null
-          sudo chown "$USER" /dev/kvm
-          curl --max-time 12 -sSL -w ' status=%{http_code}\n' https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update.json | head -c 300 || true
-          dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
-          sdkmanager 'system-images;android-${{ matrix.api }};${{ matrix.api == 35 && 'default' || 'google_apis' }};x86_64' 'emulator' >/tmp/sdklog
-          export ANDROID_AVD_HOME="$HOME/.android/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-${{ matrix.api }};${{ matrix.api == 35 && 'default' || 'google_apis' }};x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
-          if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
-          ls "$ANDROID_AVD_HOME/pad.avd/config.ini"
-          sed -i -E "/^hw.lcd.(width|height|density) *=/d" "$ANDROID_AVD_HOME/pad.avd/config.ini"
-          printf "\nhw.lcd.width=1000\nhw.lcd.height=2400\nhw.lcd.density=200\n" >> "$ANDROID_AVD_HOME/pad.avd/config.ini"
-          "$ANDROID_HOME/emulator/emulator" -list-avds
-          "$ANDROID_HOME/emulator/emulator" -dns-server "${dns:-168.63.129.16}" -avd pad -memory 3072 -cores 2 -no-snapshot-save -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
-          pid=$!
-          trap 'tail -40 /tmp/emu; timeout 5 adb logcat -b crash -d | tail -40; timeout 5 adb emu kill || true' EXIT
-          sleep 6; kill -0 $pid
-          timeout 90 adb wait-for-device
-          for i in {1..60}; do if adb shell getprop sys.boot_completed | grep -q 1; then break; fi; sleep 2; done
-          adb shell input keyevent 82
-          adb shell settings put global private_dns_mode off
-          adb shell ping -c 1 -W 2 raw.githubusercontent.com || true
-          adb shell date
-          which convert || sudo apt-get install -qq -y imagemagick
-          sleep 12
-          curl --retry 3 -fLsS https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.4.0/PadLink-1.4.0.apk -o /tmp/previous.apk
-          echo "a4e3e97a2646ba868a924cddb26c1c547921c1bf2d1609f5006eadf035410f20  /tmp/previous.apk" | sha256sum -c -
-          if [ ${{ matrix.api }} = 35 ]; then adb install -g /tmp/previous.apk; fi
-          adb install -g -r /tmp/latest.apk
-          adb shell dumpsys package com.ukbuild.padlink | grep versionCode=31
-          adb shell dumpsys package com.ukbuild.padlink > /tmp/padpkg
-          grep -F PadWidget /tmp/padpkg
-          grep -F .Quick /tmp/padpkg
-          adb shell dumpsys appwidget | grep -F PadWidget || adb shell dumpsys appwidget | head -60
-          adb shell am start -W -n com.ukbuild.padlink/.Launcher1
-          adb shell input keyevent KEYCODE_WAKEUP
-          adb shell wm dismiss-keyguard
-          sleep 8
-          python - <<'PY'
-          import re,subprocess,time,xml.etree.ElementTree as ET
-          def adb(*cmd):
-              return subprocess.check_output(['adb','shell',*cmd],text=True)
-          import base64
-          pkg='com.ukbuild.padlink'
-          def capture(name):
-              raw=subprocess.check_output(['adb','exec-out','screencap','-p'])
-              small=subprocess.check_output(['convert','png:-','-resize','640x','-quality','87','jpg:-'],input=raw)
-              open('/tmp/shot-'+name+'.jpg','wb').write(small)
-          def screen():
-              adb('uiautomator','dump','/sdcard/ui.xml')
-              nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
-              d={re.sub(' (ON|OFF)$','',n.get('content-desc') or n.get('text') or ''):n for n in nodes.iter('node')}
-              if "Wait" in d and any('Launcher' in k for k in d):
-                  tap(d,'Wait')
-                  time.sleep(3)
-                  return screen()
-              return d
-          def tap(nodes,label):
-              assert label in nodes,list(nodes)
-              x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
-              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(.65)
-          def click(label):
-              tap(screen(),label)
-          def check(*labels):
-              nodes=screen()
-              assert all(l in nodes for l in labels),(labels,list(nodes))
-              print("OK",labels,flush=True)
-              return nodes
-          capture('home')
-          click('Settings')
-          for lang,button,display,auto in [
-              ('en',None,'Display · Theme','Behavior · Automation'),
-              ('ko','한국어','화면 · 테마','동작 · 자동화'),
-              ('zh','简体中文','显示 · 主题','行为 · 自动化'),
-              ('ja','日本語','表示 · テーマ','動作 · 自動化'),
-              ('ru','Русский','Экран · Тема','Поведение · Автоматизация')]:
-              if button: click(button)
-              capture(lang+'-display')
-              click(auto)
-              time.sleep(.7)
-              capture(lang+'-auto')
-              if lang=='ko':
-                  adb('cmd','uimode','night','yes')
-                  time.sleep(2)
-                  if '동작 · 자동화' in screen(): click(auto)
-                  capture('ko-dark')
-                  adb('cmd','uimode','night','no')
-                  time.sleep(2)
-                  if display not in screen(): click('설정')
-              click(display)
-          PY
-      - name: Save captures to temporary branch
-        if: always()
+      - name: Update notes only
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          for f in /tmp/shot-*.jpg; do
-            test -f "$f" || exit 1
-            base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Store emulator capture",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
-          done
+          set -euo pipefail
+          gh api "repos/$GH_REPO/contents/docs/releases/v1.5.0.md?ref=565986115f2d32ef75e6e2abfeccc79b144c06b5" --jq .content | base64 -d > notes.md
+          gh api "repos/$GH_REPO/releases/tags/v1.5.0" > current.json
+          jq -e '.assets[] | select(.name=="PadLink-1.5.0.apk" and .digest=="sha256:89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57")' current.json >/dev/null
+          jq -j .body current.json | sha256sum | grep -F '86d438e5605a7e9d99e3065837e49e434f408ac8b6315be72436fbb79a6f9120'
+          gh release edit v1.5.0 --notes-file notes.md
