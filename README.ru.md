@@ -6,7 +6,7 @@
 
 # PadLink
 
-[Скачать APK · v1.3.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)
+[Скачать APK · v1.3.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk)
 
 [![Включить точку доступа](docs/shortcut-ru-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Выключить точку доступа](docs/shortcut-ru-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -18,6 +18,12 @@
 Управляйте режимом модема iPhone со смартфона или планшета Android.
 
 <a id="changes"></a>
+
+## PadLink 1.3.1
+
+- В разделе **Настройки → Автоматизация** можно включить отправку команды при начале зарядки, включении экрана или перезагрузке, а также при потере Wi-Fi. Сначала сохраните iPhone и сеть точки доступа.
+- В уведомлении доступны отключение и повторное включение. Можно повторить команду через 0,8 с или запланировать отключение через 30 минут, 1 или 2 часа после отправки команды включения.
+- В диагностике видны пять последних действий. По умолчанию включены только кнопки уведомлений. Энергосбережение может задержать выполнение.
 
 ## PadLink 1.3.0
 

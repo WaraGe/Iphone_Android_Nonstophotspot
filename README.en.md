@@ -8,9 +8,9 @@
 
 **Control your iPhone hotspot from your Android phone or tablet.**
 
-Android 9+　·　[1.3.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.0)
+Android 9+　·　[1.3.1 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.1)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk)
 
 [![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -22,6 +22,12 @@ Android 9+　·　[1.3.0 · Stable release](https://github.com/WaraGe/Iphone_And
 </div>
 
 <a id="changes"></a>
+
+## PadLink 1.3.1
+
+- Under **Settings → Automation**, optionally request hotspot activation when charging begins, the screen wakes or the device reboots. Save your iPhone and hotspot Wi-Fi first. Recovery can request activation again after a Wi-Fi drop.
+- Turn off or restart the hotspot from a notification. Optionally repeat the shortcut after 0.8 seconds or schedule an off request 30 minutes, 1 hour or 2 hours after sending the on command.
+- Connection diagnostics shows the five latest actions. Only notification buttons are enabled by default. Battery restrictions may delay automation.
 
 ## PadLink 1.3.0
 
@@ -127,7 +133,7 @@ Open both links on your iPhone or scan the QR codes under **Guide (사용법)** 
 ### 2. Connect your Android device as a keyboard
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
-2. Install [PadLink-1.3.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.0).
+2. Install [PadLink-1.3.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.3.1).
 3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **가상 키보드 연결됨** (Keyboard connected) appears.
 
@@ -241,7 +247,7 @@ An APK signed with a different key cannot replace the official build in place. T
 ### Publishing a release
 
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
-- Sign the APK with the existing key. Publish PadLink-1.3.0.apk under v1.3.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
+- Sign the APK with the existing key. Publish PadLink-1.3.1.apk under v1.3.1, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
 - Verify the published file before updating update.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
 
 ### Verify the download
@@ -249,8 +255,8 @@ An APK signed with a different key cannot replace the official build in place. T
 | Field | Value |
 | --- | --- |
 | Package | `com.ukbuild.padlink` |
-| APK | [PadLink-1.3.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk) |
-| SHA-256 | `8ca27d3a024d8d554cc170cd33b13e15940265afbbc6a1047f0b0e1b74e073bb` |
+| APK | [PadLink-1.3.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk) |
+| SHA-256 | `b06daa613c529922e96061e909cc7e76e681295712673d7606d575fce2bbebcb` |
 
 ### References
 

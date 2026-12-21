@@ -6,7 +6,7 @@
 
 # PadLink
 
-[APK をダウンロード · v1.3.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.0/PadLink-1.3.0.apk)
+[APK をダウンロード · v1.3.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.3.1/PadLink-1.3.1.apk)
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -18,6 +18,12 @@
 Android スマートフォンやタブレットから iPhone のインターネット共有を操作できます。
 
 <a id="changes"></a>
+
+## PadLink 1.3.1
+
+- **設定 → 自動化**で充電開始時、画面点灯時、再起動後にホットスポットのオンを要求できます。先に iPhone とホットスポットの Wi-Fi を登録してください。Wi-Fi 切断時の復旧も選べます。
+- 通知からオフや再度オンの操作ができます。0.8 秒後のショートカット再送と、オンの送信から 30 分・1 時間・2 時間後のオフを設定できます。
+- 接続診断に直近 5 件の履歴を表示します。初期設定で有効なのは通知ボタンのみです。省電力設定により実行が遅れる場合があります。
 
 ## PadLink 1.3.0
 
