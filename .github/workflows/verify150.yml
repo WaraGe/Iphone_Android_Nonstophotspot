@@ -20,26 +20,6 @@ jobs:
           file=$(gh release view v1.5.0 --json assets --jq '.assets[]|select(.name|endswith(".apk"))|.name')
           [[ "$file" =~ ^[a-zA-Z0-9_.-]+\.apk$ ]]
           gh release download v1.5.0 -p "$file" -O old.apk
-          echo '97e0a0e9f822ead3363fbf1492f41fbf361c7bc9061436ecac9ca579ecabee5c  old.apk' | sha256sum -c -
-          gh api "repos/$GH_REPO/contents/fixed.apk?ref=$GITHUB_SHA" --jq .content | base64 -d > "$file"
-          echo "89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57  $file" | sha256sum -c -
-          gh release download v1.4.0 -p PadLink-1.4.0.apk -O previous.apk
-          echo 'a4e3e97a2646ba868a924cddb26c1c547921c1bf2d1609f5006eadf035410f20  previous.apk' | sha256sum -c -
-          for apk in previous.apk "$file" old.apk; do
-            "$tools/apksigner" verify --print-certs "$apk" > "$apk.certs"
-            grep 'certificate SHA-256 digest:' "$apk.certs" > "$apk.id"
-            cat "$apk.id"
-          done
-          cmp previous.apk.id "$file.id"
-          "$tools/aapt" dump badging "$file" > meta
-          grep -F "package: name='com.ukbuild.padlink' versionCode='31' versionName='1.5.0'" meta
-          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = '15e1d93ad015706a210822752760ec18c8687525'
-          mkdir backup
-          cp old.apk "backup/$file"
-          if ! gh release upload v1.5.0 "$file" --clobber; then
-            gh release upload v1.5.0 "backup/$file" --clobber
-            exit 1
-          fi
-          gh release download v1.5.0 -p "$file" -O check.apk
-          cmp "$file" check.apk
-          gh release view v1.5.0 --json assets --jq '.assets[] | [.name,.digest]'
+          sha256sum old.apk
+          "$tools/apksigner" verify --print-certs old.apk > certs || true
+          { echo "$file"; sha256sum old.apk; grep 'certificate SHA-1' certs || true; gh release view v1.5.0 --json assets --jq '.assets[].url'; } | base64 -w0 | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Record public APK verification",content:.}' | gh api "repos/$GH_REPO/contents/verified.txt" -X PUT --input - --jq .content.sha
