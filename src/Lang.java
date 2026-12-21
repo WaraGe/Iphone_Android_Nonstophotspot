@@ -4,6 +4,7 @@ import java.util.*;
 final class Lang {
  static final Map<String,String[]> words=new LinkedHashMap<>();
  static {
+  words.put("위젯에 연결·전원 아이콘을 넣고 크기에 맞춰 버튼 높이를 조절했습니다. 빠른 실행에서 위젯을 미리 볼 수 있습니다.",new String[]{"The widget now adapts its controls to the available space. Preview it in Quick access.","小组件按钮高度和图标随尺寸调整。可在快捷操作中预览。","ウィジェットの大きさに合わせてアイコンとボタンを調整します。クイック操作でプレビューできます。","Размер кнопок и значки меняются вместе с виджетом. Предпросмотр доступен в разделе быстрого доступа."});
   words.put("핫스팟",new String[]{"Hotspot","热点","ホットスポット","Точка доступа"});
   words.put("사용법",new String[]{"Guide","使用指南","使い方","Руководство"});
   words.put("업데이트",new String[]{"Update","更新","更新","Обновление"});

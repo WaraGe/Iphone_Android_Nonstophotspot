@@ -237,7 +237,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
            updates.waiting||updates.version==null||updates.version.equals(prompted))return;
         prompted=updates.version;
         Sheet sheet=new Sheet(2,"새 업데이트가 있어요",null);
-        TextView version=label("PadLink  1.1.0   →   "+updates.version,14,TEAL,true);
+        TextView version=label("PadLink  1.1.1   →   "+updates.version,14,TEAL,true);
         version.setGravity(Gravity.CENTER);
         version.setPadding(dp(14),dp(6),dp(14),dp(6));
         version.setBackground(dark?glass(0xff233c39,0xff233c39,40):glass(0xffe4f6f1,0xffe4f6f1,40));
@@ -346,9 +346,15 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             toast("홈 화면을 길게 누른 후 위젯에서 PadLink를 추가하세요.");
         }),8);
         LinearLayout style=card();text(style,"위젯 스타일",18,INK,true,0);
+        FrameLayout sample=new FrameLayout(this);
+        sample.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        sample.setBackground(glass(0xffb6dbff,0xffaff4d7,24));
+        sample.addView(PadWidget.layout(this,false,146,true).apply(this,sample),
+            new FrameLayout.LayoutParams(dp(Math.min(280,getResources().getConfiguration().screenWidthDp-105)),dp(170),Gravity.CENTER));
+        add(style,sample,12);
         String[] styles={"글래스","미니멀","선명"};
         LinearLayout styleRow=box(true);add(style,styleRow,10);
-        for(int i=0;i<styles.length;i++){final int id=i;boolean selected=updates.prefs.getInt("widgetStyle",0)==i;half(styleRow,button((selected?"✓ ":"")+Lang.t(this,styles[i]),selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("widgetStyle",id).apply();PadWidget.refresh(this);show(3);}),i==0?0:6);}
+        for(int i=0;i<styles.length;i++){final int id=i;boolean selected=updates.prefs.getInt("widgetStyle",0)==i;half(styleRow,button((selected?"✓ ":"")+Lang.t(this,styles[i]),selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{updates.prefs.edit().putInt("widgetStyle",id).apply();PadWidget.refresh(this);int y=scroll.getScrollY();show(3);scroll.post(()->scroll.scrollTo(0,y));}),i==0?0:6);}
         TextView opacity=text(style,"",14,INK,true,14);
         SeekBar slider=new SeekBar(this);
         slider.setMin(55);slider.setMax(100);
@@ -360,6 +366,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 b.setContentDescription(opacity.getText());
                 if(user){
                     updates.prefs.edit().putInt("widgetOpacity",value).apply();
+                    for(int id:new int[]{R.id.on_bg,R.id.off_bg})
+                        ((ImageView)sample.findViewById(id)).setImageAlpha(Math.round(255*value/100f));
                     body.removeCallbacks(refreshWidget);
                     body.postDelayed(refreshWidget,180);
                 }
@@ -651,7 +659,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         details=text(c,"",15,INK,false,14);
         details.setLineSpacing(dp(8),1);
         add(c,button("진단 정보 복사",INK,0xffe2f2f5,()->{
-            String report="PadLink 1.1.0 / Android "+Build.VERSION.RELEASE+"\n"+summary.getText()+"\n"+Lang.t(this,"주변 기기 권한")+" : "+(checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED)+"\n"+Lang.t(this,"가상 키보드 연결")+" : "+linked;
+            String report="PadLink 1.1.1 / Android "+Build.VERSION.RELEASE+"\n"+summary.getText()+"\n"+Lang.t(this,"주변 기기 권한")+" : "+(checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED)+"\n"+Lang.t(this,"가상 키보드 연결")+" : "+linked;
             getSystemService(android.content.ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("PadLink",report));toast("진단 정보를 복사했습니다.");
         }),10);
         LinearLayout history=card();text(history,"최근 실행 기록",18,INK,true,0);
@@ -813,7 +821,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,Lang.t(this,"설치 버전")+"   1.1.0",14,TEAL,true,0);
+        LinearLayout c=card();text(c,Lang.t(this,"설치 버전")+"   1.1.1",14,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
@@ -821,6 +829,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         toggle.setChecked(updates.auto());toggle.setMinHeight(dp(48));
         toggle.setOnCheckedChangeListener((v,x)->updates.prefs.edit().putBoolean("auto",x).apply());add(c,toggle,12);
         LinearLayout changes=card();text(changes,"변경 내역",18,INK,true,0);
+        text(changes,"1.1.1",15,TEAL,true,10);
+        text(changes,"위젯에 연결·전원 아이콘을 넣고 크기에 맞춰 버튼 높이를 조절했습니다. 빠른 실행에서 위젯을 미리 볼 수 있습니다.",14,MUTED,false,6);
         text(changes,"1.1.0",15,TEAL,true,10);
         text(changes,"5개 언어와 위젯 스타일 3종, 버튼 불투명도, 햅틱, 실행 기록, 진단 정보 복사를 추가했습니다. 글꼴과 아이콘은 설정 → 테마에서 변경하세요.",14,MUTED,false,6);
         add(changes,button("릴리즈 노트 보기",INK,0xffe0eff4,()->github(Updates.REPO+"/releases")),10);

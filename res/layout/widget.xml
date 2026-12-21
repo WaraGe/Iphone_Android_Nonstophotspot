@@ -1,16 +1,19 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="4dp" android:background="@android:color/transparent">
- <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-  <TextView android:id="@+id/open" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:gravity="center_vertical" android:drawableStart="@drawable/tile" android:drawablePadding="8dp" android:text="PadLink" android:textColor="#FFFFFF" android:shadowColor="#CC102837" android:shadowRadius="3" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" android:textStyle="bold"/>
-  <TextView android:id="@+id/launch_app" android:layout_width="40dp" android:layout_height="36dp" android:gravity="center" android:text="↗" android:textColor="#FFFFFF" android:textSize="22sp" android:contentDescription="PadLink 열기" android:background="@drawable/disable"/>
- </LinearLayout>
- <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="5dp" android:orientation="horizontal">
-  <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.35" android:layout_marginStart="0dp">
-   <ImageView android:id="@+id/on_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_on" android:importantForAccessibility="no"/>
-   <TextView android:id="@+id/enable" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:paddingHorizontal="3dp" android:text="켜기" android:textColor="#102837" android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"/>
-  </FrameLayout>
-  <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp">
-   <ImageView android:id="@+id/off_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_off" android:importantForAccessibility="no"/>
-   <TextView android:id="@+id/disable" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:paddingHorizontal="3dp" android:text="끄기" android:textColor="#102837" android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"/>
-  </FrameLayout>
- </LinearLayout>
-</LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/pl_shell" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:background="@drawable/pl_shell" android:paddingHorizontal="10dp" android:paddingBottom="10dp">
+        <LinearLayout android:id="@+id/launch_app" android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical" android:paddingHorizontal="6dp" android:contentDescription="PadLink 열기">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/pl_link" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/open" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center_vertical" android:layout_marginHorizontal="8dp" android:text="PadLink" android:textStyle="bold" android:textColor="#FFFFFF" android:textSize="15sp" android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" android:ellipsize="end"/>
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/pl_arrow" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/pl_controls" android:layout_width="match_parent" android:layout_height="64dp" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.15" android:layout_marginStart="0dp">
+                <ImageView android:id="@+id/on_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/pl_glass_on" android:importantForAccessibility="no"/>
+                <TextView android:id="@+id/enable" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:paddingHorizontal="4dp" android:drawableTop="@drawable/pl_on" android:drawablePadding="3dp" android:text="켜기" android:textColor="#003B40" android:textStyle="bold" android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"/>
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="8dp">
+                <ImageView android:id="@+id/off_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/pl_glass_off" android:importantForAccessibility="no"/>
+                <TextView android:id="@+id/disable" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:paddingHorizontal="4dp" android:drawableTop="@drawable/pl_off" android:drawablePadding="3dp" android:text="끄기" android:textColor="#6D301C" android:textStyle="bold" android:maxLines="2" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="1sp"/>
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
