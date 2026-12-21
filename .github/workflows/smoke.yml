@@ -71,7 +71,7 @@ jobs:
           pkg='com.ukbuild.padlink'
           def capture(name):
               raw=subprocess.check_output(['adb','exec-out','screencap','-p'])
-              small=subprocess.check_output(['convert','png:-','-resize','460x','-quality','87','jpg:-'],input=raw)
+              small=subprocess.check_output(['convert','png:-','-resize','640x','-quality','87','jpg:-'],input=raw)
               for i in range(0,len(small),3000):
                   print(name+':'+base64.b64encode(small[i:i+3000]).decode())
           def screen():
@@ -125,5 +125,5 @@ jobs:
           click('빠른 실행')
           check('위젯 스타일')
           capture('SMALL111')
-          print('WIDGET TEST OK')
+          print('FINAL WIDGET TEST OK')
           PY
