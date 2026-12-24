@@ -162,7 +162,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         return rowWithSwitch(title,subtitle,sw);
     }
     @Override public void onCreate(Bundle b){
-        super.onCreate(b);updates=new Updates(this);
+        super.onCreate(b);updates=new Updates(this);Recents.applySaved(this);
         if(installedFont().isFile())try{appFont=loadFont(installedFont());}catch(Exception ignored){installedFont().delete();}
         BluetoothManager bluetooth=getSystemService(BluetoothManager.class);
         adapter=bluetooth==null?null:bluetooth.getAdapter();
@@ -196,7 +196,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 ViewGroup.LayoutParams p=item.getLayoutParams();p.width=width;item.setLayoutParams(p);
             }
         });
-        setContentView(root);page=b==null?0:b.getInt("page",0);section=b==null?0:b.getInt("section");applyTheme(false);
+        setContentView(root);page=b==null?getIntent().getIntExtra("page",0):b.getInt("page",0);section=b==null?getIntent().getIntExtra("section",0):b.getInt("section");applyTheme(false);
         root.post(this::applySystemBars);
 
         if(updates.auto())updates.check();
@@ -815,6 +815,28 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             t.setSelected(selected);t.setTextSize(14);half(choicesRow,t,i%2==0?0:6);
         }
     }
+    void applyHideFromRecents(){
+        boolean on=Recents.enabled(updates.prefs);
+        int result=Recents.applySaved(this);
+        if(on&&result<=0){
+            Recents.setEnabled(updates.prefs,false);
+            toast("이 기기에서는 최근 앱 숨기기를 적용할 수 없습니다.");
+            show(3);
+            return;
+        }
+        if(!on&&result<=0)recreateRecentsTask();
+    }
+    /** Rebuilds the task when the old hidden task can no longer be reached to clear its flag. */
+    void recreateRecentsTask(){
+        final Context app=getApplicationContext();
+        final Intent next=new Intent(app,Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra("page",3).putExtra("section",1);
+        try{finishAndRemoveTask();}
+        catch(RuntimeException e){finish();}
+        new Handler(getMainLooper()).postDelayed(()->{
+            try{app.startActivity(next);}catch(RuntimeException ignored){}
+        },350);
+    }
     void automationPanel(){
         final Runnable monitor=()->AutoMonitor.sync(this);
         LinearLayout behavior=card();
@@ -825,6 +847,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             if(autoReconnect())manualDisconnect=false;
             else{reconnectTries=0;body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);}
         }),12);
+        LinearLayout recents=card();
+        text(recents,"최근 앱에서 숨기기",18,INK,true,0);
+        add(recents,toggleRow("최근 앱에서 PadLink 숨기기","최근 앱(작업 전환) 화면에서 숨겨 실수로 밀어 끄는 걸 줄여 줍니다. 일부 기기는 앱을 완전히 닫거나 알림·위젯으로 열어야 할 수 있으며, 백그라운드 유지를 위해 배터리 최적화 제외·자동 실행 허용을 함께 권장합니다.","hideFromRecents",false,this::applyHideFromRecents),8);
         LinearLayout notify=card();
         text(notify,"알림 · 단축키",18,INK,true,0);
         add(notify,toggleRow("알림 제어 버튼","알림에 끄기와 다시 켜기 버튼을 표시합니다.","notifControls",true,null),8);
@@ -1457,9 +1482,10 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         refreshDevice();note("아이폰을 연결하세요");
     }
     protected void onStart(){super.onStart();active=true;if(checking())inspect();HotspotService.home=new java.lang.ref.WeakReference<>(this);adoptIfPossible();}
-    protected void onResume(){super.onResume();resumed=true;refreshWifiCard();checkWifi();adoptIfPossible();updates.resumed();promptUpdate();}
+    protected void onResume(){super.onResume();resumed=true;Recents.applySaved(this);refreshWifiCard();checkWifi();adoptIfPossible();updates.resumed();promptUpdate();}
     protected void onPause(){resumed=false;super.onPause();}
     protected void onStop(){
+        Recents.applySaved(this);
         if(HotspotService.home.get()==this)HotspotService.home.clear();
         active=false;queuedKey=0;
         body.removeCallbacks(refresh);body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);body.removeCallbacks(sharedWaitTimeout);body.removeCallbacks(keepHandover);
