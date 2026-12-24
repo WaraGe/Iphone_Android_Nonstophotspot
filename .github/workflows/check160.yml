@@ -1,42 +1,130 @@
-name: Publish signed PadLink 1.6.0
+name: PadLink Android compatibility test
 on:
   push:
     branches: [release/verify-160]
     paths: ['.github/workflows/check160.yml']
 permissions:
   contents: write
-env:
-  RESULT: published.txt
-  FILES: ""
 jobs:
-  publish:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28]
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    env:
+      RESULT: retry28.txt
+      FILES: /tmp/screen-*.jpg
+    timeout-minutes: 12
     steps:
-      - name: Verify signed app, publish stable release and compare downloaded bytes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate signature and manifest
         run: |
-          set -euo pipefail
-          target=790706aecfd3bc4ea8dd890fa2bcf0bc1ea69af0
-          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$target"
-          apk=PadLink-1.6.0.apk
-          gh api "repos/$GH_REPO/contents/downloads/$apk?ref=$GITHUB_SHA" --jq .content | base64 -d > "$apk"
-          gh api "repos/$GH_REPO/contents/docs/releases/v1.6.0.md?ref=$target" --jq .content | base64 -d > notes.md
-          echo "1d46bfcb2821dfa4441cf41acdfcac410d89ec9c1c80261ccf6d0618866d33e3  $apk" | sha256sum -c -
-          grep -Fq '1d46bfcb2821dfa4441cf41acdfcac410d89ec9c1c80261ccf6d0618866d33e3' notes.md
+          set -eu
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify --print-certs "$apk" > certs
-          grep -F c868e3260d923ce216cb721cf7ced9c1c9b7ae2c certs
-          "$tools/aapt" dump badging "$apk" > manifest
-          grep -F "package: name='com.ukbuild.padlink' versionCode='32' versionName='1.6.0'" manifest
-          gh release create v1.6.0 "$apk" --target "$target" --title 'PadLink 1.6.0' --notes-file notes.md --latest
-          gh release view v1.6.0 --json isPrerelease,isDraft --jq '(.isPrerelease or .isDraft)' | grep -Fx false
-          gh release view --json tagName --jq .tagName | grep -Fx v1.6.0
-          gh release download v1.6.0 -p "$apk" -O downloaded.apk
-          cmp "$apk" downloaded.apk
-          echo 'STABLE OK'
+          "$tools/apksigner" verify --verbose --print-certs downloads/PadLink-1.6.0.apk
+          "$tools/aapt" dump badging downloads/PadLink-1.6.0.apk > /tmp/pkg
+          grep "versionCode='32' versionName='1.6.0'" /tmp/pkg
+      - name: Boot Android ${{ matrix.api }} and exercise navigation
+        timeout-minutes: 5
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          test -e /dev/kvm || exit 2
+          sudo chown "$USER" /dev/kvm
+          curl --max-time 12 -sSL -w ' status=%{http_code}\n' https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update.json | head -c 300 || true
+          dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
+          sdkmanager 'system-images;android-${{ matrix.api }};${{ matrix.api == 35 && 'default' || 'google_apis' }};x86_64' 'emulator' >/tmp/sdklog
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-${{ matrix.api }};${{ matrix.api == 35 && 'default' || 'google_apis' }};x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
+          if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
+          ls "$ANDROID_AVD_HOME/pad.avd/config.ini"
+          sed -i -E "/^hw.lcd.(width|height|density) *=/d" "$ANDROID_AVD_HOME/pad.avd/config.ini"
+          printf "\nhw.lcd.width=720\nhw.lcd.height=1728\nhw.lcd.density=160\n" >> "$ANDROID_AVD_HOME/pad.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          "$ANDROID_HOME/emulator/emulator" -dns-server "${dns:-168.63.129.16}" -avd pad -memory 3072 -cores 2 -no-snapshot-save -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
+          pid=$!
+          trap 'tail -40 /tmp/emu; timeout 5 adb logcat -b crash -d | tail -40; timeout 5 adb emu kill || true' EXIT
+          sleep 6; kill -0 $pid
+          timeout 90 adb wait-for-device
+          for i in {1..60}; do if adb shell getprop sys.boot_completed | grep -q 1; then break; fi; sleep 2; done
+          adb shell input keyevent 82
+          adb shell settings put global private_dns_mode off
+          adb shell ping -c 1 -W 2 raw.githubusercontent.com || true
+          adb shell date
+          sleep 12
+          curl --retry 3 -fLsS https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk -o /tmp/previous.apk
+          echo "89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57  /tmp/previous.apk" | sha256sum -c -
+          if [ ${{ matrix.api }} = 35 ]; then adb install -g /tmp/previous.apk; fi
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs /tmp/previous.apk > /tmp/old
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs downloads/PadLink-1.6.0.apk > /tmp/new
+          diff <(grep 'certificate SHA-256' /tmp/old) <(grep 'certificate SHA-256' /tmp/new)
+          adb install -g -r downloads/PadLink-1.6.0.apk
+          adb shell dumpsys package com.ukbuild.padlink | grep versionCode=32
+          adb shell dumpsys package com.ukbuild.padlink > /tmp/padpkg
+          grep -F PadWidget /tmp/padpkg
+          grep -F .Quick /tmp/padpkg
+          adb shell dumpsys appwidget | grep -F PadWidget || adb shell dumpsys appwidget | head -60
+          adb shell am start -W -n com.ukbuild.padlink/.Launcher1
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          sleep 8
+          python - <<'PY'
+          import re,subprocess,time,xml.etree.ElementTree as ET
+          def adb(*cmd):
+              return subprocess.check_output(['adb','shell',*cmd],text=True)
+          import base64
+          pkg='com.ukbuild.padlink'
+          def capture(name):
+              raw=subprocess.check_output(['adb','exec-out','screencap','-p'])
+              small=subprocess.check_output(['convert','png:-','-resize','640x','-quality','87','jpg:-'],input=raw)
+              open('/tmp/screen-'+name+'.jpg','wb').write(small)
+          def screen():
+              adb('uiautomator','dump','/sdcard/ui.xml')
+              nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
+              d={re.sub(' (ON|OFF)$','',n.get('content-desc') or n.get('text') or ''):n for n in nodes.iter('node')}
+              if "Wait" in d and any('Launcher' in k for k in d):
+                  tap(d,'Wait')
+                  time.sleep(3)
+                  return screen()
+              return d
+          def tap(nodes,label):
+              assert label in nodes,list(nodes)
+              x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
+              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(.65)
+          def click(label):
+              tap(screen(),label)
+          def check(*labels):
+              nodes=screen()
+              assert all(l in nodes for l in labels),(labels,list(nodes))
+              print("OK",labels,flush=True)
+              return nodes
+          click('Settings')
+          click('Behavior · Automation')
+          label='Hide PadLink from recent apps'
+          def toggle(expected):
+              n=screen()
+              print(list(n))
+              assert n[label].get('checked')==expected,n[label].attrib
+              tap(n,label)
+          toggle('false')
+          assert screen()[label].get('checked')=='true'
+          adb('input','keyevent','KEYCODE_HOME')
+          time.sleep(1)
+          print([l for l in adb('dumpsys','activity','recents').splitlines() if pkg in l][:5])
+          adb('am','start','-W','-n',pkg+'/.Launcher1')
+          time.sleep(2)
+          if label not in screen():
+              click('Settings')
+              if label not in screen():click('Behavior · Automation')
+          toggle('true')
+          assert screen()[label].get('checked')=='false'
+          assert 'Process: com.ukbuild.padlink' not in adb('logcat','-b','crash','-d')
+          print('TEST OK',flush=True)
+          PY
       - name: Record results
         if: always()
         env:
