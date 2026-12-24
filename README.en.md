@@ -8,11 +8,11 @@
 
 **Control your iPhone hotspot from your Android phone or tablet.**
 
-Android 9+　·　[1.5.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
+Android 9+　·　[1.6.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
 
-**Updating from 1.4.0** · Install the APK above over your existing app. If you saw a signature error, download a fresh copy of 1.5.0 using the button above.
+Install over the official 1.6.0 release without uninstalling the app.
 
 [![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -24,6 +24,21 @@ Android 9+　·　[1.5.0 · Stable release](https://github.com/WaraGe/Iphone_And
 </div>
 
 <a id="changes"></a>
+
+## 1.6.0 · Hide PadLink from recent apps
+
+**Settings → Behavior · Automation → Hide PadLink from recent apps**
+
+Turn this on to avoid swiping PadLink away when clearing recent apps. It is **off by default**. Turn it off to restore the card. The launcher icon stays in place.
+
+No new permissions are required. Hiding the card does not guarantee background operation. On unsupported devices, PadLink shows a message and turns the switch back off.
+
+<img src="docs/160/en.jpg" width="320" alt="Hide PadLink from recent apps">
+
+[Release notes](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
+
+<details>
+<summary>Previous releases</summary>
 
 ## 1.5.0 · Keep the Bluetooth link active with the screen off
 
@@ -40,9 +55,6 @@ PadLink sends an empty keyboard report every 20 seconds and retries after 3, 10 
 Switching iPhones or disconnecting no longer registers the keyboard twice. App updates restore monitoring and pending auto-off timers.
 
 [Release notes](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
-
-<details>
-<summary>Previous releases</summary>
 
 [PadLink 1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
@@ -156,7 +168,7 @@ Open both links on your iPhone or scan the QR codes under **Guide (사용법)** 
 ### 2. Connect your Android device as a keyboard
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
-2. Install [PadLink-1.5.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0).
+2. Install [PadLink-1.6.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0).
 3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **가상 키보드 연결됨** (Keyboard connected) appears.
 
@@ -271,7 +283,7 @@ An APK signed with a different key cannot replace the official build in place. T
 ### Publishing a release
 
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
-- Sign the APK with the existing key. Publish PadLink-1.5.0.apk under v1.5.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
+- Sign the APK with the existing key. Publish PadLink-1.6.0.apk under v1.6.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
 - Verify the published file before updating update.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
 
 ### Verify the download
@@ -279,8 +291,8 @@ An APK signed with a different key cannot replace the official build in place. T
 | Field | Value |
 | --- | --- |
 | Package | `com.ukbuild.padlink` |
-| APK | [PadLink-1.5.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk) |
-| SHA-256 | `89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57` |
+| APK | [PadLink-1.6.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk) |
+| SHA-256 | `1d46bfcb2821dfa4441cf41acdfcac410d89ec9c1c80261ccf6d0618866d33e3` |
 
 ### References
 

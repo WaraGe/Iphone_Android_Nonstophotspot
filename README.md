@@ -8,11 +8,11 @@
 
 **안드로이드 스마트폰이나 태블릿에서 아이폰 핫스팟을 켜고 끄세요.**
 
-Android 9+　·　[1.5.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
+Android 9+　·　[1.6.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
 
-[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk)
+[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
 
-**1.4.0에서 업데이트** · 기존 앱을 삭제하지 말고 위 APK를 설치하세요. 서명 오류가 났다면 이전에 받은 1.5.0 파일 대신 위 버튼으로 다시 받으세요.
+공식 1.6.0을 사용 중이라면 기존 앱을 삭제하지 않고 업데이트할 수 있어요.
 
 [![핫스팟 켜기](docs/shortcut-ko-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![핫스팟 끄기](docs/shortcut-ko-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -24,6 +24,21 @@ Android 9+　·　[1.5.0 · 정식 출시](https://github.com/WaraGe/Iphone_Andr
 </div>
 
 <a id="changes"></a>
+
+## 1.6.0 · 최근 앱에서 숨기기
+
+**설정 → 동작 · 자동화 → 최근 앱에서 PadLink 숨기기**
+
+최근 앱을 정리할 때 실수로 PadLink를 밀어 닫는다면 이 옵션을 켜세요. 기본값은 **꺼짐**입니다. 켜면 작업 전환 화면에서 카드가 사라지고, 끄면 다시 표시됩니다. 앱 아이콘은 그대로 남습니다.
+
+추가 권한은 필요 없습니다. 이 설정만으로 백그라운드 실행이 보장되지는 않습니다. 기기에서 숨기기를 지원하지 않으면 안내가 뜨고 스위치가 꺼집니다.
+
+<img src="docs/160/ko.jpg" width="320" alt="최근 앱에서 숨기기">
+
+[릴리즈 노트](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
+
+<details>
+<summary>이전 버전 변경 내역</summary>
 
 ## 1.5.0 · 화면이 꺼져도 블루투스 연결 유지
 
@@ -40,9 +55,6 @@ Android 9+　·　[1.5.0 · 정식 출시](https://github.com/WaraGe/Iphone_Andr
 아이폰을 바꾸거나 연결을 종료할 때 블루투스 연결이 중복으로 등록되는 문제를 수정했습니다. 앱을 업데이트한 후에는 자동화와 예약한 자동 끄기 타이머를 복원합니다.
 
 [릴리즈 노트](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
-
-<details>
-<summary>이전 버전 변경 내역</summary>
 
 [PadLink 1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
@@ -150,7 +162,7 @@ PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스
 ### 2. 안드로이드 기기를 가상 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 안드로이드 기기에 [PadLink-1.5.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)에서도 받을 수 있습니다.
+2. 안드로이드 기기에 [PadLink-1.6.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)에서도 받을 수 있습니다.
 3. PadLink에서 **아이폰 선택**을 누르고 주변 기기 권한을 허용합니다. 필요하면 아이폰 선택을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **가상 키보드 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -273,7 +285,7 @@ bash build.sh
 - 매 릴리즈에 [변경 내역 템플릿](.github/RELEASE_TEMPLATE.md)을 사용해 한국어, 영어, 중국어 간체, 일본어, 러시아어로 같은 변경 사항과 주의점을 작성합니다. README 다섯 언어의 다운로드 링크와 검증 정보도 함께 갱신합니다.
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
-- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v1.5.0라면 파일명은 PadLink-1.5.0.apk입니다.
+- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v1.6.0라면 파일명은 PadLink-1.6.0.apk입니다.
 - 릴리즈 파일을 확인한 다음 main의 update.json을 한 줄 JSON으로 갱신하세요. versionCode는 이전보다 큰 정수, version은 v를 제외한 문자열, sha256은 최종 APK의 소문자 해시입니다.
 
 ### 배포 파일 확인
@@ -281,8 +293,8 @@ bash build.sh
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-1.5.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk) |
-| SHA-256 | `89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57` |
+| APK | [PadLink-1.6.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk) |
+| SHA-256 | `1d46bfcb2821dfa4441cf41acdfcac410d89ec9c1c80261ccf6d0618866d33e3` |
 
 ### 참고 문서
 

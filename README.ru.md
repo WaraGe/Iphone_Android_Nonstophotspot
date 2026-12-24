@@ -6,9 +6,9 @@
 
 # PadLink
 
-[Скачать APK · v1.5.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk)
+[Скачать APK · v1.6.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
 
-**Обновление с 1.4.0** · Установите APK поверх текущей версии без удаления приложения. Если возникла ошибка подписи, скачайте 1.5.0 заново по ссылке выше.
+Официальную версию 1.6.0 можно обновить без удаления приложения.
 
 [![Включить точку доступа](docs/shortcut-ru-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Выключить точку доступа](docs/shortcut-ru-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -20,6 +20,21 @@
 Управляйте режимом модема iPhone со смартфона или планшета Android.
 
 <a id="changes"></a>
+
+## 1.6.0 · Скрытие PadLink из недавних приложений
+
+**Настройки → Поведение · Автоматизация → Скрыть PadLink из недавних приложений**
+
+Скройте карточку PadLink, чтобы случайно не смахнуть её при очистке списка. **По умолчанию функция выключена.** Отключите её, чтобы вернуть карточку. Значок приложения останется на месте.
+
+Дополнительные разрешения не нужны. Скрытие карточки не гарантирует работу в фоне. Если устройство не поддерживает функцию, появится сообщение и переключатель вернётся в выключенное положение.
+
+<img src="docs/160/ru.jpg" width="320" alt="Скрытие PadLink из недавних приложений">
+
+[Описание выпуска](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
+
+<details>
+<summary>Предыдущие версии</summary>
 
 ## 1.5.0 · Как сохранить соединение Bluetooth при выключенном экране
 
@@ -36,9 +51,6 @@ PadLink отправляет пустой отчёт клавиатуры каж
 Исправлена повторная регистрация клавиатуры при смене iPhone и отключении. После обновления восстанавливаются мониторинг и таймер автоматического отключения.
 
 [Описание выпуска](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
-
-<details>
-<summary>Предыдущие версии</summary>
 
 [PadLink 1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
@@ -107,4 +119,4 @@ PadLink подтверждает отправку клавиш, но не вып
 [Подробное руководство на английском](README.en.md) · [Релизы](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [Сообщить о проблеме](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57`
+SHA-256 · `1d46bfcb2821dfa4441cf41acdfcac410d89ec9c1c80261ccf6d0618866d33e3`

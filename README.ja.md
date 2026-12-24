@@ -6,9 +6,9 @@
 
 # PadLink
 
-[APK をダウンロード · v1.5.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.5.0/PadLink-1.5.0.apk)
+[APK をダウンロード · v1.6.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
 
-**1.4.0 からの更新** · アプリを削除せずに上書きできます。署名エラーが出た場合は、上のボタンから 1.5.0 を再度ダウンロードしてください。
+公式版 1.6.0 は削除せずに上書き更新できます。
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -20,6 +20,21 @@
 Android スマートフォンやタブレットから iPhone のインターネット共有を操作できます。
 
 <a id="changes"></a>
+
+## 1.6.0 · 最近使ったアプリから PadLink を隠す
+
+**設定 → 動作 · 自動化 → 最近使ったアプリから PadLink を隠す**
+
+タスクの整理中に誤って PadLink を閉じるのを防げます。**初期設定はオフ**です。オフに戻すとカードが再表示されます。アプリアイコンは残ります。
+
+追加の権限は不要です。非表示にしてもバックグラウンドでの動作は保証されません。非対応の端末ではメッセージが表示され、スイッチがオフに戻ります。
+
+<img src="docs/160/ja.jpg" width="320" alt="最近使ったアプリから PadLink を隠す">
+
+[リリースノート](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
+
+<details>
+<summary>過去の変更履歴</summary>
 
 ## 1.5.0 · 画面オフ時も Bluetooth 接続を維持
 
@@ -36,9 +51,6 @@ Android スマートフォンやタブレットから iPhone のインターネ�
 iPhone の切り替えや切断時にキーボードが二重登録される問題を修正しました。更新後に自動化の監視と自動オフタイマーが復元されます。
 
 [リリースノート](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.5.0)
-
-<details>
-<summary>過去の変更履歴</summary>
 
 [PadLink 1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
@@ -107,4 +119,4 @@ JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を�
 [詳細な英語ガイド](README.en.md) · [リリース](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [問題報告](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `89050d47e65b1e56457add2e25ee2dde0d6e0f46a8da299fa2ac5d6fbf4fcf57`
+SHA-256 · `1d46bfcb2821dfa4441cf41acdfcac410d89ec9c1c80261ccf6d0618866d33e3`
