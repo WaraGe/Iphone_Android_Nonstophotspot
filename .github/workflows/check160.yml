@@ -1,0 +1,38 @@
+name: Android build
+on:
+  push:
+    branches: [release/verify-160]
+    paths: ['.github/workflows/check160.yml']
+permissions:
+  contents: write
+env:
+  RESULT: build-state.txt
+  FILES: unsigned.apk
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile Android 35
+        run: |
+          if [ ! -x "$ANDROID_HOME/build-tools/35.0.0/d8" ] || [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0' 'platforms;android-35'
+          fi
+          bash build.sh
+          jar="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir -p /tmp/check
+          javac --release 8 -encoding UTF-8 -cp "$jar" -d /tmp/check src/Recents.java tests/RecentsTest.java
+          java -cp "/tmp/check:$jar" com.ukbuild.padlink.RecentsTest
+      - name: Record results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > "$RESULT"
+          for f in "$RESULT" $FILES; do
+            test -f "$f" || continue
+            base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Record release verification output",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
+          done

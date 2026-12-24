@@ -196,7 +196,10 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 ViewGroup.LayoutParams p=item.getLayoutParams();p.width=width;item.setLayoutParams(p);
             }
         });
-        setContentView(root);page=b==null?getIntent().getIntExtra("page",0):b.getInt("page",0);section=b==null?getIntent().getIntExtra("section",0):b.getInt("section");applyTheme(false);
+        setContentView(root);page=b==null?getIntent().getIntExtra("page",0):b.getInt("page",0);section=b==null?getIntent().getIntExtra("section",0):b.getInt("section");
+        if(page<0||page>=TABS.length)page=0;
+        if(section<0||section>=SETTING_TABS.length)section=0;
+        applyTheme(false);
         root.post(this::applySystemBars);
 
         if(updates.auto())updates.check();
@@ -324,7 +327,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     String versionName(){
         try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-        catch(Exception e){return "1.4.0";}
+        catch(Exception e){return "1.6.0";}
     }
     void promptUpdate(){
         if(prompt!=null||(queuedKey!=0&&SystemClock.elapsedRealtime()<expires)||!resumed||isFinishing()||isDestroyed()||!updates.available||updates.running||
@@ -1210,6 +1213,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         divider(c,8);
         add(c,rowWithSwitch("앱을 열 때 자동 확인",null,toggle),8);
         LinearLayout changes=card();text(changes,"변경 내역",18,INK,true,0);
+        text(changes,"1.6.0",15,TEAL,true,10);text(changes,"설정 → 동작 · 자동화에서 최근 앱 목록에 PadLink를 숨길 수 있습니다.",14,MUTED,false,6);
+        text(changes,"1.5.0",15,TEAL,true,10);text(changes,"화면이 꺼졌을 때 블루투스 연결을 유지하는 옵션을 추가했습니다.",14,MUTED,false,6);
         text(changes,"1.4.0",15,TEAL,true,10);text(changes,"설정 탭을 정리하고 글꼴, 스위치, 다크 모드 가독성을 개선했습니다.",14,MUTED,false,6);
         text(changes,"1.3.1",15,TEAL,true,10);text(changes,"자동화와 알림 제어, 자동 끄기 타이머, 최근 실행 기록을 추가했습니다.",13,MUTED,false,6);
         text(changes,"1.3.0",15,TEAL,true,10);text(changes,"Android 9 지원, 자동 재연결, 블루투스 검색 허용 및 연결 진단을 추가했습니다.",13,MUTED,false,6);
