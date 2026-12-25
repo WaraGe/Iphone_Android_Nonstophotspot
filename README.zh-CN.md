@@ -275,8 +275,11 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 
 ```bash
 bash build.sh
+bash test.sh
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks /path/to/your.jks --out local.apk unsigned.apk
 ```
+
+`bash test.sh` 会在仓库根目录运行纯 JVM 回归测试（最近任务隐藏、Keep-Alive、五种语言文本覆盖和更新元数据），GitHub Actions 也会在 Android 构建后自动运行。
 
 自行签名的 APK 如果与官方版本签名不同，就无法直接覆盖安装。仓库中不包含发布用的私钥。
 

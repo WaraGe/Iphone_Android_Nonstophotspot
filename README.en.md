@@ -275,8 +275,11 @@ Install JDK 17, Android SDK Platform 35, Build Tools 35.0.0 and zip. Set ANDROID
 
 ```bash
 bash build.sh
+bash test.sh
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks /path/to/your.jks --out local.apk unsigned.apk
 ```
+
+`bash test.sh` runs the plain-JVM regression tests from the repository root (recent-app hiding, keep-alive, five-language text coverage and update metadata). GitHub Actions also runs them after the Android build.
 
 An APK signed with a different key cannot replace the official build in place. The repository excludes the private signing key.
 

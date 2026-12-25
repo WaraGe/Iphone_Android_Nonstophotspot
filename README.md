@@ -275,8 +275,11 @@ JDK 17, Android SDK Platform 35, Build Tools 35.0.0 및 zip을 준비하고 ANDR
 
 ```bash
 bash build.sh
+bash test.sh
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks /path/to/your.jks --out local.apk unsigned.apk
 ```
+
+`bash test.sh`는 저장소 루트에서 JVM 회귀 테스트(최근 앱 숨기기, Keep-Alive, 5개 언어 문구, 업데이트 메타데이터)를 실행하며 GitHub Actions에서도 빌드 후 자동으로 실행됩니다.
 
 소스에서 직접 서명한 버전과 공식 릴리즈의 서명이 다르면 서로 덮어 설치할 수 없습니다. 배포용 개인 키는 저장소에 포함하지 않습니다.
 
