@@ -114,7 +114,7 @@ PadLink подтверждает отправку клавиш, но не вып
 
 ## Сборка и подробности
 
-Используйте JDK 17, Android SDK 35 и Build Tools 35.0.0, затем выполните `bash build.sh`. Для обновления установленного приложения необходим прежний ключ подписи.
+Используйте JDK 17, Android SDK 35 и Build Tools 35.0.0, затем выполните `bash build.sh`. Для обновления установленного приложения необходим прежний ключ подписи. `bash test.sh` запускает JVM-тесты регрессии (скрытие из недавних приложений, Keep-Alive, тексты на пяти языках и метаданные обновления).
 
 [Подробное руководство на английском](README.en.md) · [Релизы](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [Сообщить о проблеме](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 

@@ -114,7 +114,7 @@ PadLink はキー送信を確認できますが、iPhone が実際にショー�
 
 ## ビルドと詳細
 
-JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を実行します。既存アプリの更新には同じ署名鍵が必要です。
+JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を実行します。既存アプリの更新には同じ署名鍵が必要です。`bash test.sh` で JVM 回帰テスト（最近使ったアプリでの非表示、Keep-Alive、5 言語の文言、更新メタデータ）を実行できます。
 
 [詳細な英語ガイド](README.en.md) · [リリース](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [問題報告](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
