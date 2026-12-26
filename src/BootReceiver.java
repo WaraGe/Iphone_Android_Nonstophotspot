@@ -15,6 +15,6 @@ public final class BootReceiver extends BroadcastReceiver {
             if(boot)start.setAction("boot");
             try{c.startForegroundService(start);}catch(RuntimeException ignored){}
         }
-        AutoMonitor.restoreAutoOff(c);
+        AutoMonitor.restoreAutoOff(c);Planner.restore(c);
     }
 }
