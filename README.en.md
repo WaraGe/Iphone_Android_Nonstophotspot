@@ -4,17 +4,17 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 2.0.0
+# PadLink 2.0.1
 
 **Control your iPhone hotspot from your Android phone or tablet.**
 
-Android 9+　·　[2.0.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.0.0)
+Android 9+　·　[2.0.1 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.0.1)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk)
 
 </div>
 
-> **Before removing 1.x, take screenshots of your settings.** The signing key changed. Uninstall PadLink once, then install 2.0.0. Uninstalling clears app data. Keep your iPhone shortcuts and set up Android permissions, device and Wi-Fi again.
+> **Before removing 1.x, take screenshots of your settings.** The signing key changed. Uninstall PadLink once, then install 2.0.1. Uninstalling clears app data. Keep your iPhone shortcuts and set up Android permissions, device and Wi-Fi again.
 
 <div align="center">
 
@@ -31,7 +31,9 @@ From Lab, export settings as JSON in Settings → Behavior · Automation → Sch
 
 <a id="changes"></a>
 
-## PadLink 2.0.0 · App updates
+## PadLink 2.0.1 · App updates
+
+Scroll down to hide the bottom bar and up slightly to restore it. Transient update connection failures are retried once. Install directly over 2.0.0.
 
 Starting with 2.0, PadLink checks on launch. Tap Update and approve installation in Android. Automatic checks can be disabled in Update.
 
@@ -41,9 +43,9 @@ Starting with 2.0, PadLink checks on launch. Tap Update and approve installation
 
 <img src="docs/v200/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v200/smart.jpg" width="23%" alt="PadLink · smart"> <img src="docs/v200/schedule.jpg" width="23%" alt="PadLink · schedule"> <img src="docs/v200/update.jpg" width="23%" alt="PadLink · update">
 
-[PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk) · `com.ukbuild.padlink` · 38 · [JSON](update-v2.json)
+[PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk) · `com.ukbuild.padlink` · 39 · [JSON](update-v2.json)
 
-SHA-256 `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221`
+SHA-256 `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017`
 
 <details>
 <summary>Previous releases</summary>
@@ -192,7 +194,7 @@ Open both links on your iPhone or scan the QR codes under **Guide (사용법)** 
 ### 2. Connect your Android device as a keyboard
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
-2. Install [PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.0.0).
+2. Install [PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.0.1).
 3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **가상 키보드 연결됨** (Keyboard connected) appears.
 
@@ -306,7 +308,7 @@ An APK signed with a different key cannot replace the official build in place. T
 ### Publishing a release
 
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
-- Sign the APK with the existing key. Publish PadLink-2.0.0.apk under v2.0.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
+- Sign the APK with the existing key. Publish PadLink-2.0.1.apk under v2.0.1, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
 - Verify the published file before updating update-v2.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
 
 ### Verify the download
@@ -314,8 +316,8 @@ An APK signed with a different key cannot replace the official build in place. T
 | Field | Value |
 | --- | --- |
 | Package | `com.ukbuild.padlink` |
-| APK | [PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk) |
-| SHA-256 | `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221` |
+| APK | [PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk) |
+| SHA-256 | `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017` |
 
 ### References
 
