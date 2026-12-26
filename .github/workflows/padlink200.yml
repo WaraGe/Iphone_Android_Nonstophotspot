@@ -1,4 +1,4 @@
-name: PadLink · verify201
+name: PadLink · verify202
 on:
   push:
     branches: [release/padlink-200]
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: verify201
+      - name: verify202
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -39,6 +39,11 @@ jobs:
           emulator -avd pad -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -dns-server "${dns:-8.8.8.8}" >/tmp/emu 2>&1 &
           timeout 180 adb wait-for-device
           for i in {1..100}; do [ "$(adb shell getprop sys.boot_completed |tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell wm size 1080x2520
+          adb shell wm density 300
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
           adb shell wm dismiss-keyguard
           adb install -g prior.apk
           adb install -r candidate.apk > /tmp/migrate 2>&1 || true
@@ -59,7 +64,7 @@ jobs:
               from PIL import Image
               im=Image.open(io.BytesIO(raw)).convert('RGB')
               im.thumbnail((640,1700))
-              im.save('/tmp/pad-'+name+'.jpg',quality=89)
+              im.save('/tmp/ui-'+name+'.jpg',quality=89)
           def screen():
               adb('uiautomator','dump','/sdcard/ui.xml')
               nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
@@ -95,6 +100,10 @@ jobs:
           click('Schedules & apps')
           capture('schedule')
           click('Display · Theme')
+          for _ in range(5):
+              if '한국어' in screen():break
+              adb('input','swipe','510','1940','510','700','400')
+              time.sleep(1)
           click('한국어')
           click('동작 · 자동화')
           click('스마트')
@@ -111,8 +120,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > verify201.txt
-          for f in /tmp/pad-*.jpg verify201.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > verify202.txt
+          for f in /tmp/ui-*.jpg verify202.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
