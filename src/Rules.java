@@ -18,8 +18,11 @@ final class Rules {
         BatteryManager b=c.getSystemService(BatteryManager.class);
         if(b==null)return false;
         int level=b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
-        return Smart.p(c).getBoolean(key(c,"low"),false)&&level>=0&&level<=20
-            ||Smart.p(c).getBoolean(key(c,"charge"),false)&&!b.isCharging();
+        return blockPower(Smart.p(c).getBoolean(key(c,"low"),false),level,
+            Smart.p(c).getBoolean(key(c,"charge"),false),b.isCharging());
+    }
+    static boolean blockPower(boolean low,int level,boolean charge,boolean charging){
+        return low&&level>=0&&level<=20||charge&&!charging;
     }
     static boolean access(Context c){
         AppOpsManager a=c.getSystemService(AppOpsManager.class);
@@ -74,7 +77,7 @@ final class Rules {
         for(String pkg:apps(h))labels.put(pkg,pkg);
         for(ResolveInfo r:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)){
             String pkg=r.activityInfo.packageName;
-            if(!pkg.equals(h.getPackageName()))labels.put(pkg,r.loadLabel(pm).toString());
+            if(!pkg.equals(h.getPackageName())&&r.activityInfo.exported)labels.put(pkg,r.loadLabel(pm).toString());
         }
         List<String> ids=new ArrayList<>(labels.keySet());
         Collections.sort(ids,(a,b)->labels.get(a).compareToIgnoreCase(labels.get(b)));
@@ -122,8 +125,8 @@ final class Rules {
             long now=System.currentTimeMillis();
             if(awake&&access(m)&&!Smart.paused(m)){
                 try{sample(now);}catch(RuntimeException ignored){exit=0;}
-            }else exit=0;
-            cursor=now;
+            }else{exit=0;selected=false;}
+            if(awake)cursor=now;
             m.handler.postDelayed(this,awake?5000:30000);
         }
     };

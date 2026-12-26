@@ -515,7 +515,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             public void onProgressChanged(SeekBar v,int n,boolean user){
                 backgroundLabel.setText(Lang.t(Home.this,"위젯 배경 불투명도")+"  "+n+"%");
                 v.setContentDescription(backgroundLabel.getText());
-                if(user)updates.prefs.edit().putInt("shellAlpha",n).apply();
+                if(user){
+                    updates.prefs.edit().putInt("shellAlpha",n).apply();
+                    ((ImageView)sample.findViewById(R.id.shell_image)).setImageAlpha(Math.round(2.55f*n));
+                    body.removeCallbacks(refreshWidget);body.postDelayed(refreshWidget,180);
+                }
             }
             public void onStartTrackingTouch(SeekBar v){}
             public void onStopTrackingTouch(SeekBar v){PadWidget.refresh(Home.this);}
@@ -593,7 +597,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
         if(device==null){note("자동 재연결 실패 · 아이폰을 다시 선택하세요.");return;}
         connectDevice(device);
-        if(reconnectTries<MAX_RECONNECT&&active&&!linked)body.postDelayed(reconnectTask,6000L<<Math.min(2,reconnectTries-1));
+        if(reconnectTries<MAX_RECONNECT&&active&&!linked)body.postDelayed(reconnectTask,6000L<<Math.max(0,Math.min(2,reconnectTries-1)));
     }
     boolean canAdvertise(){
         return Build.VERSION.SDK_INT<31||checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE)==PackageManager.PERMISSION_GRANTED;
@@ -1075,7 +1079,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             getSystemService(android.content.ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("PadLink",report.toString()));toast("진단 정보를 복사했습니다.");
         }),10);
         add(c,button(Lang.t(this,"연결 복구"),WHITE,TEAL,()->{
-            if(pending||sending)return;
+            if(pending||sending||HotspotService.running!=null){note("빠른 실행 처리 중입니다.");return;}
             if(bluetoothGranted()&&adapter!=null&&!adapter.isEnabled()){startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));return;}
             if(linked){openWifi();return;}
             body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);

@@ -48,7 +48,10 @@ final class Session {
             AutoMonitor.sync(h);PadWidget.refresh(h);
         }),10);
         h.add(c,h.button(Lang.t(h,"측정 초기화"),h.INK,0xffe6ecf2,()->{
-            Usage.reset(h);Smart.p(h).edit().remove("since").remove("bytes").apply();if(h.dashboard!=null)h.dashboard.update();Usage.render(h);PadWidget.refresh(h);
+            new android.app.AlertDialog.Builder(h).setTitle(Lang.t(h,"측정 초기화")).setMessage(Lang.t(h,"7일 추정 사용량")+" · "+Lang.t(h,"측정 초기화")+"?")
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,i)->{
+                    Usage.reset(h);Smart.p(h).edit().remove("since").remove("bytes").apply();if(h.dashboard!=null)h.dashboard.update();Usage.render(h);PadWidget.refresh(h);
+                }).show();
         }),8);
     }
 }

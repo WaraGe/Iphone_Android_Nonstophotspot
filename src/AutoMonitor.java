@@ -616,8 +616,8 @@ public final class AutoMonitor extends Service {
     void recover(){if(Smart.blocked(this)||prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi()))return;
         SharedPreferences p=prefs(this);
         long now=System.currentTimeMillis();
-        if(now-p.getLong("wifiRecoverAt",0)<RECOVER_COOLDOWN)return;
-        p.edit().putLong("wifiRecoverAt",now).apply();
+        if(now-p.getLong("wifiRecoverAt",0)<RECOVER_COOLDOWN||now-p.getLong("autoLastOn",0)<AUTO_COOLDOWN)return;
+        p.edit().putLong("wifiRecoverAt",now).putLong("autoLastOn",now).apply();
         KeyguardManager km=getSystemService(KeyguardManager.class);
         if(km!=null&&km.isDeviceLocked()){
             HotspotService.result(this,"Wi-Fi 끊김 · 잠금 상태");

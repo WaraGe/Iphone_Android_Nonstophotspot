@@ -37,7 +37,7 @@ public final class PadWidget extends AppWidgetProvider {
         if(size==1)height=Math.min(height,104);
         if(size==2)height=Math.min(height,118);
         RemoteViews v=new RemoteViews(c.getPackageName(),glass?R.layout.liquid:R.layout.widget);
-        v.setInt(R.id.shell_image,"setImageAlpha",Math.round(2.55f*HotspotService.prefs(c).getInt("shellAlpha",100)));
+        v.setInt(R.id.shell_image,"setAlpha",Math.round(2.55f*HotspotService.prefs(c).getInt("shellAlpha",100)));
         int dp=TypedValue.COMPLEX_UNIT_DIP;
         int header=height==84?34:height==146?50:42;
         int controls=height-header-10;

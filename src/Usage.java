@@ -19,11 +19,14 @@ final class Usage {
         String k=slot(date);
         return p.getLong(k+"date",-1)==date?p.getLong(k,0):0;
     }
+    static boolean newWindow(boolean changed,long previous,long elapsed,long oldRx,long oldTx,long down,long up){
+        return changed||previous==0||elapsed>95000||elapsed<0||oldRx>down||oldTx>up;
+    }
     static synchronized void sample(Context c,String name,long at,long down,long up){
         SharedPreferences p=Smart.p(c);
         if(name.isEmpty()||down<0||up<0){network="";speed="—";last=0;return;}
         long now=today(),elapsed=at-last;
-        if(!network.equals(name)||last==0||elapsed>95000||elapsed<0||rx>down||tx>up){
+        if(newWindow(!network.equals(name),last,elapsed,rx,tx,down,up)){
             p.edit().putLong("seen",System.currentTimeMillis()).apply();speed="—";
         }else if(elapsed<950)return;
         else{
