@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 
 import android.Manifest;
 import android.app.*;
@@ -56,7 +56,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     static void error(Context c,String text){
         result(c,text);Toast.makeText(c,Lang.t(c,text),Toast.LENGTH_SHORT).show();
     }
-    static void sent(Context c,int k){
+    static void sent(Context c,int k){Smart.sent(c,k);
         prefs(c).edit().putBoolean("lastOn",k==30).apply();
         if(k==30)AutoMonitor.scheduleAutoOff(c);else AutoMonitor.cancelAutoOff(c);
         result(c,k==30?"켜기 전송됨":"끄기 전송됨");
@@ -245,7 +245,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
             try{
                 SystemClock.sleep(180);
                 ok=gesture(device,host,command);
-                if(ok&&twice){SystemClock.sleep(800);ok=gesture(device,host,command);}
+                for(int j=1;ok&&twice&&j<prefs(this).getInt("repeat",2);j++){SystemClock.sleep(800);ok=gesture(device,host,command);}
             }catch(RuntimeException ignored){ok=false;}
             finally{
                 try{ok&=device.sendReport(host,1,new byte[8]);}catch(RuntimeException e){ok=false;}
@@ -267,7 +267,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         if(key==31){finish("끄기 전송됨",false);return;}
         if(ssid.isEmpty()){finish("켜기 전송 · Wi-Fi 미등록",false);return;}
         if(!location){finish("켜기 전송 · Wi-Fi 확인 불가",false);return;}
-        waiting=true;deadline=SystemClock.elapsedRealtime()+90000;
+        waiting=true;deadline=SystemClock.elapsedRealtime()+prefs(this).getInt("waitSec",90)*1000L;
         status("Wi-Fi 연결 대기");
         if(!prefs(this).getBoolean("closeOnWifi",false))releaseHid();
         check();

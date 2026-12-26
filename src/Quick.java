@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 import android.os.Build;
 import android.service.quicksettings.*;
 import java.lang.ref.WeakReference;

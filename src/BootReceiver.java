@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 
 import android.content.*;
 
@@ -15,6 +15,6 @@ public final class BootReceiver extends BroadcastReceiver {
             if(boot)start.setAction("boot");
             try{c.startForegroundService(start);}catch(RuntimeException ignored){}
         }
-        AutoMonitor.restoreAutoOff(c);
+        AutoMonitor.restoreAutoOff(c);Planner.restore(c);
     }
 }
