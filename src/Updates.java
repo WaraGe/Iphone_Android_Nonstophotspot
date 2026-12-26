@@ -46,7 +46,9 @@ final class Updates {
         c.setConnectTimeout(8000); c.setReadTimeout(18000); c.setUseCaches(false);
         c.setRequestProperty("User-Agent","PadLink-Android");
         c.setInstanceFollowRedirects(true);
-        int status=c.getResponseCode();
+        int status;
+        try{status=c.getResponseCode();}
+        catch(IOException e){c.disconnect();throw e;}
         boolean https="https".equals(c.getURL().getProtocol());
         if(status!=200 || !https){
             c.disconnect();
@@ -55,12 +57,20 @@ final class Updates {
         }
         return c;
     }
+    private HttpURLConnection metadata() throws IOException{
+        try{return connection(META);}
+        catch(java.net.UnknownHostException | java.net.ConnectException | java.net.SocketTimeoutException first){
+            // Android may still be bringing up the network on cold start.
+            android.os.SystemClock.sleep(1200);
+            return connection(META);
+        }
+    }
     void check(){
         if(running||waiting)return;
         running=true;available=false;ready=false;display("최신 버전 확인 중…");
         IO.execute(()->{
             try{
-                HttpURLConnection c=connection(META);
+                HttpURLConnection c=metadata();
                 ByteArrayOutputStream bytes=new ByteArrayOutputStream();
                 try(InputStream in=c.getInputStream()){
                     byte[] buf=new byte[1024];int n;
