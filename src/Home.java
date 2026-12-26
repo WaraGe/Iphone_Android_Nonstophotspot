@@ -207,6 +207,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     protected void onSaveInstanceState(Bundle out){out.putInt("group",group);out.putInt("page",page);out.putInt("section",section);super.onSaveInstanceState(out);}
     void show(int index){
+        nav.resetDock();
         dashboard=null;body.removeCallbacks(refresh);page=index;nav.removeAllViews();body.removeAllViews();status=null;wifiCard=null;banner=null;versionInfo=null;
         for(int i=0;i<TABS.length;i++){
             final int id=i;
@@ -238,6 +239,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     public void onConfigurationChanged(android.content.res.Configuration config){
         super.onConfigurationChanged(config);
+        nav.resetDock();
         if(prompt!=null)prompt.fit();
         if(mode()==0&&dark!=systemDark())applyTheme(true);
     }
@@ -438,7 +440,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 updates.prefs.edit().putInt(key,id).apply();
                 PadWidget.refresh(this);
                 int y=scroll.getScrollY();
-                show(3);scroll.post(()->scroll.scrollTo(0,y));
+                show(3);scroll.post(()->{scroll.scrollTo(0,y);nav.resetDock();});
             });
             choice.setSelected(selected);
             choice.setTextSize(14);
@@ -815,7 +817,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             TextView t=button(names[i],selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{
                 if(Lang.selection(Home.this)==id)return;
                 updates.prefs.edit().putInt("language",id).apply();
-                int y=scroll.getScrollY();show(3);scroll.post(()->scroll.scrollTo(0,y));
+                int y=scroll.getScrollY();show(3);scroll.post(()->{scroll.scrollTo(0,y);nav.resetDock();});
                 PadWidget.refresh(Home.this);Quick.refresh();
             });
             t.setSelected(selected);t.setTextSize(14);half(choicesRow,t,i%2==0?0:6);
@@ -901,7 +903,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             TextView t=button(minuteLabels[i],chosen?WHITE:INK,chosen?TEAL:0xffe6ecf2,()->{
                 updates.prefs.edit().putInt("autoOffMinutes",value).apply();
                 if(value==0)AutoMonitor.cancelAutoOff(this);
-                int y=scroll.getScrollY();show(3);scroll.post(()->scroll.scrollTo(0,y));
+                int y=scroll.getScrollY();show(3);scroll.post(()->{scroll.scrollTo(0,y);nav.resetDock();});
             });
             t.setSelected(chosen);t.setTextSize(14);half(minuteRow,t,i==0?0:6);
         }
@@ -1227,7 +1229,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"PadLink   ·   "+versionName()+"   (38)",13,TEAL,true,0);
+        LinearLayout c=card();text(c,"PadLink   ·   "+versionName()+"   (39)",13,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
         check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
@@ -1237,6 +1239,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         divider(c,8);
         add(c,rowWithSwitch("앱을 열 때 자동 확인",null,toggle),8);
         LinearLayout changes=card();text(changes,"변경 내역",18,INK,true,0);
+        text(changes,"2.0.1",15,TEAL,true,10);text(changes,"아래로 스크롤하면 하단 바가 숨고 위로 스크롤하면 다시 나타납니다.",14,MUTED,false,6);
         text(changes,"2.0.0",15,TEAL,true,10);text(changes,"연결 상태에 맞는 동작을 첫 화면에 표시하고 자동화 설정을 세 그룹으로 나눴습니다.",14,MUTED,false,6);
         text(changes,"1.9.0",15,TEAL,true,10);text(changes,"요일별 예약, 설정 백업과 복원, Tasker·MacroDroid 연동을 추가했습니다.",14,MUTED,false,6);
         text(changes,"1.8.0",15,TEAL,true,10);text(changes,"위젯과 앱에서 연결 시간 및 예상 사용량을 확인할 수 있습니다.",14,MUTED,false,6);
@@ -1516,7 +1519,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         refreshDevice();note("아이폰을 연결하세요");
     }
     protected void onStart(){super.onStart();active=true;if(checking())inspect();HotspotService.home=new java.lang.ref.WeakReference<>(this);adoptIfPossible();}
-    protected void onResume(){super.onResume();resumed=true;Session.HomeRef=new java.lang.ref.WeakReference<>(this);body.removeCallbacks(pulse);body.post(pulse);Recents.applySaved(this);refreshWifiCard();checkWifi();adoptIfPossible();updates.resumed();promptUpdate();}
+    protected void onResume(){super.onResume();nav.resetDock();resumed=true;Session.HomeRef=new java.lang.ref.WeakReference<>(this);body.removeCallbacks(pulse);body.post(pulse);Recents.applySaved(this);refreshWifiCard();checkWifi();adoptIfPossible();updates.resumed();promptUpdate();}
     protected void onPause(){resumed=false;super.onPause();}
     protected void onStop(){
         Recents.applySaved(this);

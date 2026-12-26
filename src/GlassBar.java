@@ -53,8 +53,39 @@ final class GlassBar extends LinearLayout {
             try{optics=new RuntimeShader(SHADER);}
             catch(IllegalArgumentException|LinkageError e){android.util.Log.w("PadLink","Using blur-only fallback",e);}
         }
-        source.setOnScrollChangeListener((v,x,y,oldX,oldY)->invalidate());
+        source.setOnScrollChangeListener((v,x,y,oldX,oldY)->{
+            if(y<=0 || !source.canScrollVertically(-1)) resetDock();
+            else if(!dragging && !touchExploration()){
+                int delta=y-oldY;
+                if((travel>0 && delta<0)||(travel<0 && delta>0)) travel=0;
+                travel+=delta;
+                if(!hidden && travel>=16*unit) slide(true);
+                else if(hidden && travel<=-6*unit) slide(false);
+            }else resetDock();
+            if(getVisibility()==VISIBLE) invalidate();
+        });
         source.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->invalidate());
+    }
+    private int travel;
+    private boolean hidden;
+    private boolean touchExploration(){
+        android.view.accessibility.AccessibilityManager a=getContext().getSystemService(android.view.accessibility.AccessibilityManager.class);
+        return a!=null && a.isTouchExplorationEnabled();
+    }
+    void resetDock(){
+        travel=0;
+        if(hidden) slide(false);
+    }
+    private void slide(boolean hide){
+        hidden=hide;
+        travel=0;
+        animate().cancel();
+        setVisibility(VISIBLE);
+        float offset=((View)getParent()).getHeight()-getTop()+margin;
+        animate().translationY(hide?offset:0).setDuration(hide?200:230)
+            .setInterpolator(new PathInterpolator(.2f,0f,0f,1f))
+            .setUpdateListener(a->invalidate())
+            .withEndAction(()->{if(hidden)setVisibility(INVISIBLE);}).start();
     }
     private int current;
     private float startX;
@@ -130,7 +161,7 @@ final class GlassBar extends LinearLayout {
             RecordingCanvas rc=backdrop.beginRecording();
             try{
                 rc.drawColor(dark?0xff10242d:0xffb6ddfa);
-                rc.translate(margin+source.getLeft()-getLeft(),margin+source.getTop()-getTop());
+                rc.translate(margin+source.getLeft()-getLeft(),margin+source.getTop()-getY());
                 if(source.getBackground()!=null)source.getBackground().draw(rc);
                 View body=source.getChildAt(0);
                 rc.translate(body.getLeft(),body.getTop()-source.getScrollY());

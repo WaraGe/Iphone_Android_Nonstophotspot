@@ -4,17 +4,17 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 2.0.0
+# PadLink 2.0.1
 
 **在安卓手机或平板上开关 iPhone 个人热点。**
 
-Android 9+　·　[2.0.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.0.0)
+Android 9+　·　[2.0.1 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.0.1)
 
-[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk)
+[![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk)
 
 </div>
 
-> **1.x 用户请先截图保存设置。** 签名密钥已更换，需要卸载一次旧版 PadLink 后再安装 2.0.0。卸载会清除应用数据。保留 iPhone 快捷指令，在安卓上重新授权并选择设备和 Wi-Fi。
+> **1.x 用户请先截图保存设置。** 签名密钥已更换，需要卸载一次旧版 PadLink 后再安装 2.0.1。卸载会清除应用数据。保留 iPhone 快捷指令，在安卓上重新授权并选择设备和 Wi-Fi。
 
 <div align="center">
 
@@ -31,7 +31,9 @@ Android 9+　·　[2.0.0 · 正式发布](https://github.com/WaraGe/Iphone_Andro
 
 <a id="changes"></a>
 
-## PadLink 2.0.0 · 应用更新
+## PadLink 2.0.1 · 应用更新
+
+向下滚动隐藏底栏，稍微向上滚动即可恢复。更新连接暂时失败时自动重试一次。可直接覆盖安装 2.0.0。
 
 从 2.0 起，启动时自动检查更新。点击更新并在安卓安装界面确认。可在更新页关闭自动检查。
 
@@ -41,9 +43,9 @@ Android 9+　·　[2.0.0 · 正式发布](https://github.com/WaraGe/Iphone_Andro
 
 <img src="docs/v200/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v200/smart.jpg" width="23%" alt="PadLink · smart"> <img src="docs/v200/schedule.jpg" width="23%" alt="PadLink · schedule"> <img src="docs/v200/update.jpg" width="23%" alt="PadLink · update">
 
-[PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk) · `com.ukbuild.padlink` · 38 · [JSON](update-v2.json)
+[PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk) · `com.ukbuild.padlink` · 39 · [JSON](update-v2.json)
 
-SHA-256 `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221`
+SHA-256 `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017`
 
 <details>
 <summary>历史版本</summary>
@@ -192,7 +194,7 @@ PadLink 将安卓手机或平板作为**虚拟蓝牙键盘**连接到 iPhone。�
 ### 2. 将安卓设备连接为蓝牙键盘
 
 1. 通过蓝牙配对两台设备。已配对的设备无需取消配对。
-2. 在安卓设备上安装 [PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.0.0)下载。
+2. 在安卓设备上安装 [PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk)，也可以从[发布页](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.0.1)下载。
 3. 在 PadLink 中点按**选择 iPhone（아이폰 선택）**，允许「附近的设备」权限。如有需要，再点按一次。
 4. 从列表中选择 iPhone，保持应用在前台，直到出现 **가상 키보드 연결됨**（键盘已连接）。
 
@@ -306,7 +308,7 @@ bash build.sh
 ### 发布管理
 
 - 递增 AndroidManifest.xml 中的版本名称和版本号，并更新应用内的版本显示。
-- 使用原有证书签名，将 PadLink-2.0.0.apk 上传到 v2.0.0 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语、简体中文、日语和俄语更新记录。
+- 使用原有证书签名，将 PadLink-2.0.1.apk 上传到 v2.0.1 发布页，并按[发布说明模板](.github/RELEASE_TEMPLATE.md)提供韩语、英语、简体中文、日语和俄语更新记录。
 - 核对发布文件后，在 main 分支更新单行 JSON 文件 update-v2.json。versionCode 为递增整数，version 不带 v，sha256 为最终 APK 的小写哈希值。
 
 ### 核对安装包
@@ -314,8 +316,8 @@ bash build.sh
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.ukbuild.padlink` |
-| APK | [PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk) |
-| SHA-256 | `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221` |
+| APK | [PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk) |
+| SHA-256 | `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017` |
 
 ### 参考资料
 

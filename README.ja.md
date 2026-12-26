@@ -4,13 +4,13 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 2.0.0
+# PadLink 2.0.1
 
-[APK をダウンロード · v2.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk)
+[APK をダウンロード · v2.0.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk)
 
 </div>
 
-> **1.x を削除する前に設定画面を保存してください。** 署名鍵が変わったため、旧版を一度削除して 2.0.0 をインストールします。削除するとアプリデータが消えます。iPhone のショートカットはそのまま使えます。Android の権限、端末、Wi-Fi を再設定してください。
+> **1.x を削除する前に設定画面を保存してください。** 署名鍵が変わったため、旧版を一度削除して 2.0.1 をインストールします。削除するとアプリデータが消えます。iPhone のショートカットはそのまま使えます。Android の権限、端末、Wi-Fi を再設定してください。
 
 <div align="center">
 
@@ -25,7 +25,9 @@ Lab から移行する場合は設定のスケジュール画面で JSON をエ�
 
 <a id="changes"></a>
 
-## PadLink 2.0.0 · アプリの更新
+## PadLink 2.0.1 · アプリの更新
+
+下にスクロールすると下部バーが隠れ、少し上に戻すと再表示されます。更新時の一時的な接続エラーは一度再試行します。2.0.0 から上書き更新できます。
 
 2.0 以降は起動時に更新を確認します。更新をタップし、Android でインストールを承認してください。自動確認は更新画面でオフにできます。
 
@@ -35,9 +37,9 @@ Lab から移行する場合は設定のスケジュール画面で JSON をエ�
 
 <img src="docs/v200/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v200/smart.jpg" width="23%" alt="PadLink · smart"> <img src="docs/v200/schedule.jpg" width="23%" alt="PadLink · schedule"> <img src="docs/v200/update.jpg" width="23%" alt="PadLink · update">
 
-[PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk) · `com.ukbuild.padlink` · 38 · [JSON](update-v2.json)
+[PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk) · `com.ukbuild.padlink` · 39 · [JSON](update-v2.json)
 
-SHA-256 `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221`
+SHA-256 `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017`
 
 <details>
 <summary>以前のバージョン</summary>
@@ -142,4 +144,4 @@ JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を�
 [詳細な英語ガイド](README.en.md) · [リリース](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [問題報告](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221`
+SHA-256 · `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017`
