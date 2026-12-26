@@ -1,4 +1,4 @@
-name: PadLink Lab · test1
+name: PadLink Lab · publish1
 on:
   push:
     branches: [release/lab-200]
@@ -13,125 +13,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: test1
+      - name: publish1
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          bash test.sh
-          tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify --verbose --print-certs candidate.apk
-          "$tools/apksigner" verify --print-certs previous.apk > /tmp/pr
-          "$tools/apksigner" verify --print-certs candidate.apk > /tmp/cr
-          diff <(grep 'certificate SHA-256' /tmp/pr) <(grep 'certificate SHA-256' /tmp/cr)
-          echo "$(jq -r .sha256 update.json)  candidate.apk" | sha256sum -c -
-          curl -fsSL --retry 4 https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/update.json | jq -e '.versionCode == 37 and .package == "com.ukbuild.padlinklab"'
-          set -eu
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          test -e /dev/kvm || exit 2
-          sudo chown "$USER" /dev/kvm
-          dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
-          sdkmanager 'system-images;android-35;default;x86_64' 'emulator' >/tmp/sdklog
-          export ANDROID_AVD_HOME="$HOME/.android/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-35;default;x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
-          if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
-          ls "$ANDROID_AVD_HOME/pad.avd/config.ini"
-          sed -i -E "/^hw.lcd.(width|height|density) *=/d" "$ANDROID_AVD_HOME/pad.avd/config.ini"
-          printf "\nhw.lcd.width=1000\nhw.lcd.height=2400\nhw.lcd.density=200\n" >> "$ANDROID_AVD_HOME/pad.avd/config.ini"
-          "$ANDROID_HOME/emulator/emulator" -list-avds
-          "$ANDROID_HOME/emulator/emulator" -dns-server "${dns:-168.63.129.16}" -avd pad -memory 3072 -cores 2 -no-snapshot-save -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader > /tmp/emu 2>&1 &
-          pid=$!
-          trap 'tail -40 /tmp/emu; timeout 5 adb logcat -b crash -d | tail -40; timeout 5 adb emu kill || true' EXIT
-          sleep 6; kill -0 $pid
-          timeout 90 adb wait-for-device
-          for i in {1..60}; do if adb shell getprop sys.boot_completed | grep -q 1; then break; fi; sleep 2; done
-          adb shell input keyevent 82
-          adb shell settings put global private_dns_mode off
-          adb shell ping -c 1 -W 2 raw.githubusercontent.com || true
-          adb shell date
-          which convert || sudo apt-get install -qq -y imagemagick
-          sleep 12
-          adb install -g previous.apk
-          adb install -g -r candidate.apk
-          adb shell dumpsys package com.ukbuild.padlinklab | grep versionCode=37
-          adb shell dumpsys package com.ukbuild.padlinklab > /tmp/padpkg
-          grep -F PadWidget /tmp/padpkg
-          grep -F .Quick /tmp/padpkg
-          adb shell dumpsys appwidget | grep -F PadWidget || adb shell dumpsys appwidget | head -60
-          adb shell am start -W -n com.ukbuild.padlinklab/.Launcher1
-          adb shell input keyevent KEYCODE_WAKEUP
-          adb shell wm dismiss-keyguard
-          sleep 8
-          python - <<'PY'
-          import re,subprocess,time,xml.etree.ElementTree as ET
-          def adb(*cmd):
-              return subprocess.check_output(['adb','shell',*cmd],text=True)
-          import base64
-          pkg='com.ukbuild.padlinklab'
-          def capture(name):
-              raw=subprocess.check_output(['adb','exec-out','screencap','-p'])
-              small=subprocess.check_output(['convert','png:-','-resize','640x','-quality','87','jpg:-'],input=raw)
-              open('/tmp/lab-'+name+'.jpg','wb').write(small)
-          def screen():
-              adb('uiautomator','dump','/sdcard/ui.xml')
-              nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
-              d={re.sub(' (ON|OFF)$','',n.get('content-desc') or n.get('text') or ''):n for n in nodes.iter('node')}
-              if "Wait" in d and any('Launcher' in k for k in d):
-                  tap(d,'Wait')
-                  time.sleep(3)
-                  return screen()
-              return d
-          def tap(nodes,label):
-              assert label in nodes,list(nodes)
-              x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
-              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(.65)
-          def click(label):
-              tap(screen(),label)
-          def check(*labels):
-              nodes=screen()
-              assert all(l in nodes for l in labels),(labels,list(nodes))
-              print("OK",labels,flush=True)
-              return nodes
-          capture('home')
-          click('Update')
-          auto='Check automatically on launch'
-          n=check(auto,'Check for updates')
-          print('UPDATE SCREEN',list(n))
-          assert n[auto].get('checked')=='true'
-          click(auto)
-          assert screen()[auto].get('checked')=='false'
-          click(auto)
-          time.sleep(5)
-          print('AUTO CHECK',list(screen()))
-          capture('update')
-          click('Settings')
-          click('Behavior · Automation')
-          check('Smart','Schedules & apps')
-          click('Smart')
-          capture('smart')
-          click('Schedules & apps')
-          capture('schedule')
-          click('Display · Theme')
-          click('한국어')
-          click('동작 · 자동화')
-          click('스마트')
-          capture('ko-smart')
-          click('예약·연동')
-          capture('ko-schedule')
-          click('핫스팟')
-          capture('ko-home')
-          assert 'Process: com.ukbuild.padlinklab' not in adb('logcat','-b','crash','-d')
-          print('TEST OK')
-          PY
+          target=32c0462bc1da9dd060191cdf2b1a15ce5188c53d
+          gh api "repos/$GH_REPO/contents/docs/releases/lab-v2.0.0.md?ref=$target" --jq .content | base64 -d > notes.md
+          echo '5dc8fb71fa24ece2a4a65b9d116cec8d01ab351842e5e96725ea419e1bebfd3c  candidate.apk' | sha256sum -c -
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs candidate.apk > certs
+          grep -F 12ea259e525a6e8aacf7337096bb3aed8344e6a309601b4b4b5672a2fd892842 certs
+          grep -F '5dc8fb71fa24ece2a4a65b9d116cec8d01ab351842e5e96725ea419e1bebfd3c' notes.md
+          cp candidate.apk PadLink-Lab-2.0.0.apk
+          gh release create lab-v2.0.0 PadLink-Lab-2.0.0.apk --target "$target" --title 'PadLink Lab 2.0.0' --notes-file notes.md --latest=false
+          gh release download lab-v2.0.0 -p PadLink-Lab-2.0.0.apk -O downloaded.apk
+          cmp candidate.apk downloaded.apk
+          curl -fLsS --retry 3 'https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/lab-v2.0.0/PadLink-Lab-2.0.0.apk' -o public.apk
+          cmp candidate.apk public.apk
+          echo 'RELEASE OK'
       - name: Save results
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > test1.txt
-          for f in test1.txt /tmp/lab-*.jpg; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > publish1.txt
+          for f in publish1.txt ; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Store verification result",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
