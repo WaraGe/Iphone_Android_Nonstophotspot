@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 
 import android.content.*;
 import android.content.pm.*;
@@ -13,7 +13,7 @@ import java.util.concurrent.*;
 
 final class Updates {
     static final String REPO="WaraGe/Iphone_Android_Nonstophotspot";
-    static final String META="https://raw.githubusercontent.com/"+REPO+"/main/update.json";
+    static final String META="https://raw.githubusercontent.com/"+REPO+"/lab/update.json";
     static final ExecutorService IO=Executors.newSingleThreadExecutor();
     final Home home;
     final SharedPreferences prefs;
@@ -31,13 +31,27 @@ final class Updates {
             home.updateStatus();
         });
     }
+    static final String RATE_LIMITED="업데이트 서버 응답 제한 · 잠시 후 다시 시도하세요.";
+    static final String CHECK_FAILED="업데이트 확인 실패 · 인터넷 연결 후 다시 시도하세요.";
+    static final String DOWNLOAD_FAILED="다운로드 실패 · 연결을 확인하고 다시 시도하세요.";
+    /** HTTP status that stopped the updater (only thrown for HTTPS responses). */
+    static final class HttpStatus extends IOException {
+        final int code;
+        HttpStatus(int code){super("HTTP "+code);this.code=code;}
+    }
+    /** GitHub answers 403/429 when the unauthenticated updater is rate-limited; that is temporary, not a dead connection. */
+    static boolean rateLimited(int code){return code==403||code==429;}
     HttpURLConnection connection(String path)throws IOException{
         HttpURLConnection c=(HttpURLConnection)new URL(path).openConnection();
         c.setConnectTimeout(8000); c.setReadTimeout(18000); c.setUseCaches(false);
         c.setRequestProperty("User-Agent","PadLink-Android");
         c.setInstanceFollowRedirects(true);
-        if(c.getResponseCode()!=200 || !"https".equals(c.getURL().getProtocol())){
-            c.disconnect();throw new IOException("HTTP");
+        int status=c.getResponseCode();
+        boolean https="https".equals(c.getURL().getProtocol());
+        if(status!=200 || !https){
+            c.disconnect();
+            if(status>0&&https)throw new HttpStatus(status);
+            throw new IOException("HTTP");
         }
         return c;
     }
@@ -56,6 +70,7 @@ final class Updates {
                     }
                 }finally{c.disconnect();}
                 JSONObject meta=new JSONObject(bytes.toString("UTF-8"));
+                if(!home.getPackageName().equals(meta.getString("package")))throw new IOException();
                 long next=meta.getLong("versionCode");
                 String name=meta.getString("version");
                 if(!name.matches("[0-9]{1,4}([.][0-9]{1,4}){1,2}"))throw new IOException();
@@ -67,7 +82,8 @@ final class Updates {
                 version=name;code=next;hash=hex;
                 boolean saved=ApkProvider.file(home).exists() && valid(ApkProvider.file(home));
                 finish(saved?"설치 준비 완료 · v"+version:"새 버전 v"+version+"을 설치할 수 있습니다.",true,saved);
-            }catch(Exception e){finish("업데이트 확인 실패 · 인터넷 연결 후 다시 시도하세요.",false,false);}
+            }catch(HttpStatus e){finish(rateLimited(e.code)?RATE_LIMITED:CHECK_FAILED,false,false);}
+            catch(Exception e){finish(CHECK_FAILED,false,false);}
         });
     }
     void finish(String text,boolean found,boolean cached){
@@ -102,7 +118,7 @@ final class Updates {
             File apk=ApkProvider.file(home),tmp=new File(home.getCacheDir(),"incoming.apk");
             try{
                 if(!valid(apk)){
-                    String url="https://github.com/"+REPO+"/releases/download/v"+version+"/PadLink-"+version+".apk";
+                    String url="https://github.com/"+REPO+"/releases/download/lab-v"+version+"/PadLink-Lab-"+version+".apk";
                     HttpURLConnection c=connection(url);
                     long len=c.getContentLengthLong(),total=0;
                     try(InputStream in=c.getInputStream();OutputStream file=new FileOutputStream(tmp)){
@@ -125,7 +141,8 @@ final class Updates {
                     if(home.hasWindowFocus())install();
                 });
             }catch(SecurityException e){finish("검증 실패 · 설치를 중단했습니다.",true,false);}
-            catch(Exception e){finish("다운로드 실패 · 연결을 확인하고 다시 시도하세요.",true,false);}
+            catch(HttpStatus e){finish(rateLimited(e.code)?RATE_LIMITED:DOWNLOAD_FAILED,true,false);}
+            catch(Exception e){finish(DOWNLOAD_FAILED,true,false);}
             finally{tmp.delete();}
         });
     }

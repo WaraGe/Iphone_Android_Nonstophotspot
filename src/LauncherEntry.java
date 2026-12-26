@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 
 import android.app.Activity;
 import android.content.Intent;

@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 
 import android.content.SharedPreferences;
 import java.lang.reflect.Proxy;
@@ -15,7 +15,7 @@ import java.util.Map;
  *   javac -encoding UTF-8 -cp "$ANDROID_HOME/platforms/android-35/android.jar" \
  *       -d build/test-classes src/Recents.java tests/RecentsTest.java
  *   java -cp "build/test-classes:$ANDROID_HOME/platforms/android-35/android.jar" \
- *       com.ukbuild.padlink.RecentsTest
+ *       com.ukbuild.padlinklab.RecentsTest
  */
 public final class RecentsTest {
     static int checks;

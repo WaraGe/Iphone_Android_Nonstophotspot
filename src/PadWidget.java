@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 
 import android.app.PendingIntent;
 import android.appwidget.*;
@@ -54,7 +54,7 @@ public final class PadWidget extends AppWidgetProvider {
         }
         HotspotService service=preview?null:HotspotService.running;
         int key=preview?0:HotspotService.activeKey();
-        v.setTextViewText(R.id.open,preview?"PadLink":Lang.t(c,HotspotService.caption(c)));
+        v.setTextViewText(R.id.open,preview?"PadLink":key==0&&Session.enabled(c)?Session.read(c):Lang.t(c,HotspotService.caption(c)));
         v.setTextViewText(R.id.enable,Lang.t(c,key==30?(service!=null&&service.waiting?"연결 대기":"켜는 중…"):"켜기"));
         v.setTextViewText(R.id.disable,Lang.t(c,key==31?"끄는 중…":"끄기"));
         v.setContentDescription(R.id.launch_app,Lang.t(c,"PadLink 열기"));

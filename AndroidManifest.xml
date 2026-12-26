@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ukbuild.padlink" android:versionCode="32" android:versionName="1.6.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ukbuild.padlinklab" android:versionCode="37" android:versionName="2.0.0">
   <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
@@ -17,10 +17,10 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
-  <application android:icon="@mipmap/aurora" android:label="PadLink" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <application android:icon="@mipmap/aurora" android:label="PadLink Lab" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
     <activity android:name=".Home" android:exported="true" android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize">
     </activity>
-    <activity android:name=".LauncherEntry" android:exported="false" android:taskAffinity="com.ukbuild.padlink.entry" android:noHistory="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay"/>
+    <activity android:name=".LauncherEntry" android:exported="false" android:taskAffinity="com.ukbuild.padlinklab.entry" android:noHistory="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay"/>
     <activity-alias android:name=".Launcher1" android:targetActivity=".LauncherEntry" android:exported="true" android:enabled="true" android:icon="@mipmap/aurora">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
@@ -93,13 +93,21 @@
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
     </receiver>
     <receiver android:name=".AutoOffReceiver" android:exported="false"/>
-    <receiver android:name=".PadWidget" android:label="PadLink" android:exported="false">
+    <receiver android:name=".PadWidget" android:label="PadLink Lab" android:exported="false">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/pad_widget"/>
     </receiver>
-    <service android:name=".Quick" android:icon="@drawable/tile" android:label="PadLink" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true">
+    <service android:name=".Quick" android:icon="@drawable/tile" android:label="PadLink Lab" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true">
       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
     </service>
-    <provider android:name=".ApkProvider" android:authorities="com.ukbuild.padlink.apk" android:grantUriPermissions="true" android:exported="false"/>
+    <provider android:name=".ApkProvider" android:authorities="com.ukbuild.padlinklab.apk" android:grantUriPermissions="true" android:exported="false"/>
+  <receiver android:name=".Smart" android:exported="false"/>
+  <receiver android:name=".Bridge" android:exported="true"/>
+    <receiver android:name=".Planner" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.TIME_SET"/>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>

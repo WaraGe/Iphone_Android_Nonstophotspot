@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 import android.content.*;
 import android.database.*;
 import android.net.Uri;
@@ -7,7 +7,7 @@ import android.provider.OpenableColumns;
 import java.io.*;
 
 public final class ApkProvider extends ContentProvider {
-    static final Uri URI=Uri.parse("content://com.ukbuild.padlink.apk/PadLink.apk");
+    static final Uri URI=Uri.parse("content://com.ukbuild.padlinklab.apk/PadLink.apk");
     static final String MIME="application/vnd.android.package-archive";
     static File file(Context c){return new File(c.getCacheDir(),"verified.apk");}
     public boolean onCreate(){return true;}

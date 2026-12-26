@@ -1,4 +1,4 @@
-package com.ukbuild.padlink;
+package com.ukbuild.padlinklab;
 
 import android.Manifest;
 import android.app.*;
@@ -25,11 +25,13 @@ public final class AutoMonitor extends Service {
     static final long AUTO_COOLDOWN=90000, RECOVER_COOLDOWN=120000;
     static final long KEEP_INTERVAL=20000L;
     static final long KEEP_CONNECT_TIMEOUT=15000L;
+    static final long KEEP_PROXY_TIMEOUT=8000L;
+    static final long WIFI_RECHECK_DELAY=1200L;
     static final long[] KEEP_BACKOFF={3000L,10000L,30000L};
     static AutoMonitor running;
     final Handler handler=new Handler(Looper.getMainLooper());
     boolean power,screen,recoverEnabled,bootPending,onHotspot,eventsRegistered;
-    boolean keepAlive,keepRegistered,keepConnected,keepConnecting,keepPendingProxy,registering,ending;
+    boolean keepAlive,keepPaused,keepRegistered,keepConnected,keepConnecting,keepPendingProxy,registering,ending;
     int keepRetry,keepRegRetry;
     BluetoothAdapter bt;
     BluetoothHidDevice keepHid;
@@ -39,14 +41,19 @@ public final class AutoMonitor extends Service {
     ConnectivityManager.NetworkCallback wifiCallback;
     BroadcastReceiver events;
     static SharedPreferences prefs(Context c){return HotspotService.prefs(c);}
-    static boolean keepAliveOn(Context c){
-        SharedPreferences p=prefs(c);
-        return p.getBoolean("keepAlive",false)&&!p.getString("lastHidAddress","").isEmpty();
+    /**
+     * Keep-alive runs only when the toggle is on for a remembered iPhone and the user has not
+     * stopped the keyboard manually. After "키보드 종료" the saved toggle stays on, but the link
+     * must not come back by itself when the app is sent to the background or the screen turns off.
+     */
+    static boolean keepAliveEnabled(SharedPreferences p,boolean keyboardPaused){
+        return p.getBoolean("keepAlive",false)&&!p.getString("lastHidAddress","").isEmpty()&&!keyboardPaused;
     }
+    static boolean keepAliveOn(Context c){return keepAliveEnabled(prefs(c),false);}
     static boolean isKeepAlive(Context c){return keepAliveOn(c);}
     static boolean active(Context c){
         SharedPreferences p=prefs(c);
-        return p.getBoolean("autoOnPower",false)||p.getBoolean("autoOnScreen",false)
+        return Smart.extra(c)||p.getBoolean("autoOnPower",false)||p.getBoolean("autoOnScreen",false)
             ||(p.getBoolean("wifiRecover",false)&&!p.getString("hotspot","").isEmpty())
             ||keepAliveOn(c);
     }
@@ -80,7 +87,13 @@ public final class AutoMonitor extends Service {
     }
     static void suspendShared(Context c){
         AutoMonitor m=running;
-        if(m!=null){m.releaseKeep();m.notifyState();}
+        if(m!=null){m.keepPaused=true;m.releaseKeep();m.notifyState();}
+    }
+    /** Clears a manual keyboard stop and hands the link back to keep-alive (explicit connect or toggle on). */
+    static void resume(Context c){
+        AutoMonitor m=running;
+        if(m!=null&&!m.ending){m.keepPaused=false;m.reloadKeep();}
+        else sync(c);
     }
     static void sync(Context c){
         if(active(c)){
@@ -138,10 +151,16 @@ public final class AutoMonitor extends Service {
             if(am!=null)am.cancel(autoOffIntent(c));
         }catch(RuntimeException ignored){}
         AutoMonitor m=running;
-        if(m!=null){
-            m.handler.removeCallbacks(m.autoOffTask);
-            if(m.startHotspot(31))return;
+        if(m!=null)m.handler.removeCallbacks(m.autoOffTask);
+        KeyguardManager km=c.getSystemService(KeyguardManager.class);
+        if(km!=null&&km.isDeviceLocked()){
+            // The shortcut cannot be sent while locked. Keep the deadline gone but offer the
+            // off action again from a notification instead of failing silently in the service.
+            HotspotService.result(c,"자동 끄기 · 잠금 상태");
+            notifyAutoOff(c);
+            return;
         }
+        if(m!=null&&m.startHotspot(31))return;
         try{c.startForegroundService(HotspotService.intent(c,31));}
         catch(RuntimeException e){notifyAutoOff(c);}
     }
@@ -193,7 +212,7 @@ public final class AutoMonitor extends Service {
             Notification n=notification();
             if(Build.VERSION.SDK_INT<29){startForeground(ID,n);return true;}
             int type=ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
-            if((recoverEnabled||power||screen)&&checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED){
+            if((Session.enabled(this)||recoverEnabled||power||screen)&&checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED){
                 try{startForeground(ID,n,type|ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);return true;}
                 catch(SecurityException ignored){}
             }
@@ -206,32 +225,40 @@ public final class AutoMonitor extends Service {
         SharedPreferences p=prefs(this);
         power=p.getBoolean("autoOnPower",false);
         screen=p.getBoolean("autoOnScreen",false);
-        recoverEnabled=p.getBoolean("wifiRecover",false)&&!p.getString("hotspot","").isEmpty();
-        keepAlive=keepAliveOn(this);
+        recoverEnabled=p.getBoolean("roam",false)||p.getBoolean("wifiRecover",false)&&!p.getString("hotspot","").isEmpty();
+        keepAlive=keepAliveEnabled(p,keepPaused);
         boolean fromBoot=i!=null&&"boot".equals(i.getAction());
         if(fromBoot&&bootOn(this))bootPending=true;
         createChannels();
         if(!startForegroundSafe()){stopSelf();return START_NOT_STICKY;}
-        if(!power&&!screen&&!recoverEnabled&&!keepAlive&&!bootPending){
+        if(!Smart.extra(this)&&!power&&!screen&&!recoverEnabled&&!keepAlive&&!bootPending){
             stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();return START_NOT_STICKY;
         }
         configure();
         if(bootPending)tryBoot();
         return START_STICKY;
     }
+    final Runnable widgetPulse=new Runnable(){
+        public void run(){
+            if(ending||!Session.enabled(AutoMonitor.this))return;
+            Session.read(AutoMonitor.this);PadWidget.refresh(AutoMonitor.this);handler.postDelayed(this,30000);
+        }
+    };
     void configure(){
-        boolean wantEvents=power||screen||bootPending;
+        handler.removeCallbacks(widgetPulse);handler.post(widgetPulse);
+        boolean wantEvents=Smart.extra(this)||power||screen||bootPending;
         if(wantEvents&&!eventsRegistered){
             events=new BroadcastReceiver(){
                 public void onReceive(Context c,Intent intent){
                     String a=intent==null?null:intent.getAction();
                     if(a==null)return;
-                    if(Intent.ACTION_POWER_CONNECTED.equals(a))onPower();
+                    if(Intent.ACTION_SCREEN_OFF.equals(a))Smart.sleep(c,true);
+                    else if(Intent.ACTION_POWER_CONNECTED.equals(a))onPower();
                     else if(Intent.ACTION_SCREEN_ON.equals(a)||Intent.ACTION_USER_PRESENT.equals(a))onScreen(a);
                 }
             };
             IntentFilter f=new IntentFilter();
-            f.addAction(Intent.ACTION_SCREEN_ON);
+            f.addAction(Intent.ACTION_SCREEN_ON);f.addAction(Intent.ACTION_SCREEN_OFF);
             f.addAction(Intent.ACTION_USER_PRESENT);
             f.addAction(Intent.ACTION_POWER_CONNECTED);
             try{
@@ -265,7 +292,9 @@ public final class AutoMonitor extends Service {
     }
     void reloadKeep(){
         if(ending)return;
-        keepAlive=keepAliveOn(this);
+        boolean on=keepAliveOn(this);
+        if(!on)keepPaused=false;
+        keepAlive=on&&!keepPaused;
         configureKeepAlive();
         notifyState();
     }
@@ -318,9 +347,16 @@ public final class AutoMonitor extends Service {
         boolean ok=false;
         try{ok=bt.getProfileProxy(this,keepListener,BluetoothProfile.HID_DEVICE);}catch(RuntimeException e){ok=false;}
         if(!ok){keepPendingProxy=false;scheduleKeepProxyRetry();}
+        else{handler.removeCallbacks(keepProxyTimeout);handler.postDelayed(keepProxyTimeout,KEEP_PROXY_TIMEOUT);}
     }
+    /** A profile proxy that never binds must not leave keep-alive waiting forever. */
+    final Runnable keepProxyTimeout=()->{
+        if(ending||!keepAlive)return;
+        if(keepPendingProxy&&keepHid==null){keepPendingProxy=false;scheduleKeepProxyRetry();}
+    };
     final BluetoothProfile.ServiceListener keepListener=new BluetoothProfile.ServiceListener(){
         public void onServiceConnected(int id,BluetoothProfile profile){
+            handler.removeCallbacks(keepProxyTimeout);
             if(!keepAlive||ending||keepHid!=null){
                 if(profile!=keepHid&&bt!=null)try{bt.closeProfileProxy(id,profile);}catch(RuntimeException ignored){}
                 return;
@@ -330,7 +366,7 @@ public final class AutoMonitor extends Service {
         }
         public void onServiceDisconnected(int id){
             keepHid=null;keepRegistered=false;keepConnected=false;keepConnecting=false;registering=false;
-            handler.removeCallbacks(keepTick);handler.removeCallbacks(keepConnectTimeout);
+            handler.removeCallbacks(keepTick);handler.removeCallbacks(keepConnectTimeout);handler.removeCallbacks(keepProxyTimeout);
             if(keepAlive&&!ending)scheduleKeepProxyRetry();
         }
     };
@@ -365,7 +401,7 @@ public final class AutoMonitor extends Service {
                     if(target==null||!d.getAddress().equals(target.getAddress()))return;
                     keepPhone=target;
                     if(state==BluetoothProfile.STATE_CONNECTED)onKeepConnected();
-                    else if(state==BluetoothProfile.STATE_CONNECTING){keepConnecting=true;notifyState();}
+                    else if(state==BluetoothProfile.STATE_CONNECTING){keepConnecting=true;armKeepConnectTimeout();notifyState();}
                     else if(state==BluetoothProfile.STATE_DISCONNECTED)onKeepDisconnected();
                 }
             };
@@ -382,7 +418,7 @@ public final class AutoMonitor extends Service {
         handler.removeCallbacks(keepReconnectTask);
         handler.removeCallbacks(keepConnectTimeout);
         handler.removeCallbacks(keepTick);
-        handler.postDelayed(keepTick,KEEP_INTERVAL);
+        handler.postDelayed(keepTick,prefs(this).getInt("interval",20)*1000L);
         notifyState();
         Home h=HotspotService.home.get();
         if(h!=null)h.onKeepAliveState(true);
@@ -426,6 +462,7 @@ public final class AutoMonitor extends Service {
     };
     void scheduleKeepReconnect(){
         if(!keepAlive||ending||keepHid==null||!keepRegistered||keepConnected||keepConnecting)return;
+        int limit=prefs(this).getInt("limit",0);if(limit>0&&keepRetry>=limit)return;
         long delay=KEEP_BACKOFF[Math.min(keepRetry,KEEP_BACKOFF.length-1)];
         keepRetry++;
         handler.removeCallbacks(keepReconnectTask);
@@ -442,7 +479,7 @@ public final class AutoMonitor extends Service {
         boolean ok=false;
         try{ok=keepHid.sendReport(keepPhone,1,new byte[8]);}catch(RuntimeException e){ok=false;}
         if(ok){
-            handler.postDelayed(keepTick,KEEP_INTERVAL);
+            handler.postDelayed(keepTick,prefs(this).getInt("interval",20)*1000L);
         }else{
             keepConnected=false;keepConnecting=false;
             notifyState();
@@ -457,6 +494,7 @@ public final class AutoMonitor extends Service {
         handler.removeCallbacks(keepTick);
         handler.removeCallbacks(keepConnectTimeout);
         handler.removeCallbacks(keepReconnectTask);
+        handler.removeCallbacks(keepProxyTimeout);
         BluetoothHidDevice old=keepHid;keepHid=null;
         if(old!=null){
             try{old.unregisterApp();}catch(RuntimeException ignored){}
@@ -487,6 +525,7 @@ public final class AutoMonitor extends Service {
         handler.removeCallbacks(keepConnectTimeout);
         handler.removeCallbacks(keepReconnectTask);
         handler.removeCallbacks(keepProxyRetryTask);
+        handler.removeCallbacks(keepProxyTimeout);
         registering=false;keepRegistered=false;keepConnected=false;keepConnecting=false;keepPendingProxy=false;
         keepRetry=0;keepRegRetry=0;keepPhone=null;
         BluetoothHidDevice old=keepHid;keepHid=null;
@@ -520,7 +559,10 @@ public final class AutoMonitor extends Service {
             return name;
         }catch(RuntimeException ignored){return "";}
     }
+    boolean wasTrusted;
+    final Runnable settle=()->Smart.net(this);
     void configureWifi(){
+        wasTrusted=prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi());
         if(recoverEnabled&&wifiCallback==null){
             cm=getSystemService(ConnectivityManager.class);
             if(cm!=null){
@@ -539,18 +581,34 @@ public final class AutoMonitor extends Service {
             wifiCallback=null;onHotspot=false;
         }
     }
-    void evaluateWifi(boolean available){
+    boolean wifiRecheckPending;
+    void evaluateWifi(boolean available){evaluateWifi(available,false);}
+    void evaluateWifi(boolean available,boolean recheck){
+        handler.removeCallbacks(settle);handler.postDelayed(settle,4000);
+        if(!prefs(this).getBoolean("wifiRecover",false))return;
         SharedPreferences p=prefs(this);
         if(!recoverEnabled)return;
         String ssid=p.getString("hotspot","");
         if(ssid.isEmpty())return;
         boolean connected=ssid.equals(currentWifi());
-        if(available||connected){onHotspot=available?connected:true;return;}
+        if(available||connected){
+            onHotspot=available?connected:true;
+            // Right after onLost() WifiManager can still report the old network for a moment.
+            // Confirm once before treating the hotspot link as still up.
+            if(!available&&connected&&!recheck&&!wifiRecheckPending){
+                wifiRecheckPending=true;
+                handler.postDelayed(wifiRecheckTask,WIFI_RECHECK_DELAY);
+            }
+            return;
+        }
+        wifiRecheckPending=false;
         boolean was=onHotspot;onHotspot=false;
         if(!was||!p.getBoolean("lastOn",false)||HotspotService.running!=null)return;
-        recover();
+        handler.removeCallbacks(delayedRecovery);handler.postDelayed(delayedRecovery,5000);
     }
-    void recover(){
+    final Runnable wifiRecheckTask=()->{wifiRecheckPending=false;evaluateWifi(false,true);};
+    final Runnable delayedRecovery=()->{if(!ending&&!Smart.wifi(this)&&prefs(this).getBoolean("lastOn",false)&&prefs(this).getBoolean("wifiRecover",false))recover();};
+    void recover(){if(Smart.blocked(this)||prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi()))return;
         SharedPreferences p=prefs(this);
         long now=System.currentTimeMillis();
         if(now-p.getLong("wifiRecoverAt",0)<RECOVER_COOLDOWN)return;
@@ -567,11 +625,11 @@ public final class AutoMonitor extends Service {
     void onPower(){
         if(power)autoOn();
     }
-    void onScreen(String action){
+    void onScreen(String action){Smart.sleep(this,false);
         if(bootPending){tryBoot();return;}
         if(screen)autoOn();
     }
-    void autoOn(){
+    void autoOn(){if(Smart.blocked(this)||prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi()))return;
         SharedPreferences p=prefs(this);
         if(HotspotService.running!=null)return;
         String ssid=p.getString("hotspot","");
@@ -589,14 +647,14 @@ public final class AutoMonitor extends Service {
         if(!bootPending||HotspotService.running!=null)return;
         KeyguardManager km=getSystemService(KeyguardManager.class);
         if(km!=null&&km.isDeviceLocked())return;
-        if(!bootOn(this))bootPending=false;
+        if(!bootOn(this)||Smart.blocked(this)||prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi()))bootPending=false;
         else{
             bootPending=false;
             prefs(this).edit().putLong("autoLastOn",System.currentTimeMillis()).apply();
             HotspotService.result(this,"재부팅 후 자동 켜기");
             if(!startHotspot(30))notifyReady();
         }
-        if(!power&&!screen&&!recoverEnabled&&!keepAlive)stopSelf();
+        if(!Smart.extra(this)&&!power&&!screen&&!recoverEnabled&&!keepAlive)stopSelf();
     }
     boolean startHotspot(int key){
         try{startForegroundService(HotspotService.intent(this,key));return true;}
