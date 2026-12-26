@@ -1,0 +1,38 @@
+name: PadLink · build210
+on:
+  push:
+    branches: [check/padlink210]
+    paths: ['.github/workflows/verify210.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: build210
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          bash build.sh
+          cp unsigned.apk build210.apk
+          sha256sum build210.apk
+          sha=$(sha256sum unsigned.apk |cut -d" " -f1)
+          jq -c --arg sha "$sha" ' .sha256=$sha | .versionCode=40 | .version="2.1.0"' update-v2.json >/tmp/manifest.json
+          cp /tmp/manifest.json update-v2.json
+          bash test.sh
+      - name: Save results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > build210.txt
+          for f in build210.apk build210.txt; do
+            test -f "$f" || continue
+            base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
+          done

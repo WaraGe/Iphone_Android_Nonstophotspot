@@ -17,18 +17,17 @@ final class Session {
         boolean hid=(h!=null&&h.linked)||AutoMonitor.sharedConnected();
         boolean wifi=false,valid=false;
         ConnectivityManager cm=c.getSystemService(ConnectivityManager.class);
-        if(cm!=null)for(Network n:cm.getAllNetworks()){
-            NetworkCapabilities caps=cm.getNetworkCapabilities(n);
-            if(caps==null||!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))continue;
-            wifi=true;
-            valid|=caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-        }
+        Network n=cm==null?null:cm.getActiveNetwork();
+        NetworkCapabilities caps=n==null?null:cm.getNetworkCapabilities(n);
+        wifi=caps!=null&&caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)&&!caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN);
+        valid=wifi&&caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
         String bt=hid?Lang.t(c,"BT 연결"):Lang.t(c,"BT 대기");
         String signal=wifi?(valid?Lang.t(c,"인터넷 확인"):Lang.t(c,"Wi-Fi · 확인 중")):Lang.t(c,"Wi-Fi 없음");
         long t=SystemClock.elapsedRealtime(),rx=TrafficStats.getTotalRxBytes(),tx=TrafficStats.getTotalTxBytes();
+        Usage.sample(c,wifi&&name.equals(hot)?name:"",t,rx,tx);
         long start=p.getLong("since",0),base=p.getLong("bytes",0);
         if(!wifi||name.isEmpty()||!name.equals(hot)){
-            if(start!=0&&(!wifi||!name.isEmpty()))p.edit().remove("since").remove("bytes").apply();
+            if(start!=0)p.edit().remove("since").remove("bytes").apply();
             return bt+" · "+signal+"\n"+(hot.isEmpty()?Lang.t(c,"핫스팟 미등록"):name.isEmpty()?Lang.t(c,"핫스팟 미확인"):Lang.t(c,"다른 Wi-Fi"));
         }
         if(start==0||t<start||rx+tx<base||!hot.equals(p.getString("sessionName",""))){
@@ -44,11 +43,12 @@ final class Session {
         h.text(c,Lang.t(h,"위젯과 사용량"),18,h.INK,true,0);
         
         h.text(c,Lang.t(h,"등록한 Wi-Fi를 처음 확인한 시점부터 태블릿 전체 송수신량을 추정합니다. 통신사 사용량과 다를 수 있습니다."),13,h.MUTED,false,9);
+        Usage.panel(h,c);
         h.add(c,h.toggleRow(Lang.t(h,"위젯 실시간 표시"),Lang.t(h,"모니터 실행 중 약 30초마다 갱신합니다. 배터리 사용량이 늘 수 있습니다."),"live",false,()->{
             AutoMonitor.sync(h);PadWidget.refresh(h);
         }),10);
         h.add(c,h.button(Lang.t(h,"측정 초기화"),h.INK,0xffe6ecf2,()->{
-            Smart.p(h).edit().remove("since").remove("bytes").apply();if(h.dashboard!=null)h.dashboard.update();PadWidget.refresh(h);
+            Usage.reset(h);Smart.p(h).edit().remove("since").remove("bytes").apply();if(h.dashboard!=null)h.dashboard.update();Usage.render(h);PadWidget.refresh(h);
         }),8);
     }
 }

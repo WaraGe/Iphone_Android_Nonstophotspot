@@ -212,7 +212,7 @@ public final class AutoMonitor extends Service {
             Notification n=notification();
             if(Build.VERSION.SDK_INT<29){startForeground(ID,n);return true;}
             int type=ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
-            if((Session.enabled(this)||recoverEnabled||power||screen)&&checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED){
+            if((Session.enabled(this)||Rules.active(this)||recoverEnabled||power||screen)&&checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED){
                 try{startForeground(ID,n,type|ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);return true;}
                 catch(SecurityException ignored){}
             }
@@ -240,11 +240,16 @@ public final class AutoMonitor extends Service {
     }
     final Runnable widgetPulse=new Runnable(){
         public void run(){
-            if(ending||!Session.enabled(AutoMonitor.this))return;
-            Session.read(AutoMonitor.this);PadWidget.refresh(AutoMonitor.this);handler.postDelayed(this,30000);
+            if(ending||(!Session.enabled(AutoMonitor.this)&&prefs(AutoMonitor.this).getInt("goal",0)==0))return;
+            Session.read(AutoMonitor.this);
+            boolean awake=getSystemService(PowerManager.class).isInteractive();
+            if(awake&&Session.enabled(AutoMonitor.this))PadWidget.refresh(AutoMonitor.this);
+            handler.postDelayed(this,awake?30000:60000);
         }
     };
+    final Rules rules=new Rules(this);
     void configure(){
+        rules.configure();
         handler.removeCallbacks(widgetPulse);handler.post(widgetPulse);
         boolean wantEvents=Smart.extra(this)||power||screen||bootPending;
         if(wantEvents&&!eventsRegistered){
@@ -629,7 +634,8 @@ public final class AutoMonitor extends Service {
         if(bootPending){tryBoot();return;}
         if(screen)autoOn();
     }
-    void autoOn(){if(Smart.blocked(this)||prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi()))return;
+    void autoOn(){autoOn(false);}
+    void autoOn(boolean byApp){if(Smart.blocked(this)||prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi()))return;
         SharedPreferences p=prefs(this);
         if(HotspotService.running!=null)return;
         String ssid=p.getString("hotspot","");
@@ -641,7 +647,7 @@ public final class AutoMonitor extends Service {
         if(ssid.equals(currentWifi()))return;
         p.edit().putLong("autoLastOn",now).apply();
         HotspotService.result(this,"자동 켜기 실행");
-        if(!startHotspot(30))notifyReady();
+        try{startForegroundService(HotspotService.intent(this,30).putExtra("byApp",byApp));}catch(RuntimeException e){notifyReady();}
     }
     void tryBoot(){
         if(!bootPending||HotspotService.running!=null)return;
@@ -693,6 +699,7 @@ public final class AutoMonitor extends Service {
         try{nm.notify(ALERT_ID,n);}catch(RuntimeException ignored){}
     }
     public void onDestroy(){
+        rules.stop();
         ending=true;
         handler.removeCallbacksAndMessages(null);
         releaseKeep();

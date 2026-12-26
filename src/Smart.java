@@ -10,7 +10,7 @@ import java.util.*;
 public final class Smart extends BroadcastReceiver {
     static SharedPreferences p(Context c){return HotspotService.prefs(c);}
     static boolean extra(Context c){
-        return Session.enabled(c)||p(c).getInt("sleep",0)>0||p(c).getBoolean("roam",false);
+        return Rules.active(c)||Session.enabled(c)||p(c).getInt("sleep",0)>0||p(c).getBoolean("roam",false);
     }
     static boolean wifi(Context c){
         ConnectivityManager cm=c.getSystemService(ConnectivityManager.class);
@@ -23,7 +23,7 @@ public final class Smart extends BroadcastReceiver {
     static boolean paused(Context c){return p(c).getLong("pauseUntil",0)>System.currentTimeMillis();}
     static boolean blocked(Context c){
         SharedPreferences q=p(c);
-        return paused(c)||q.getLong("holdUntil",0)>System.currentTimeMillis()
+        return Rules.powerBlocked(c)||paused(c)||q.getLong("holdUntil",0)>System.currentTimeMillis()
             ||(q.getBoolean("safeWifi",false)&&wifi(c));
     }
     static void sent(Context c,int k){

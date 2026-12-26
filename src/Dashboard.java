@@ -15,7 +15,7 @@ final class Dashboard {
         LinearLayout panel=h.card();
         panel.setBackground(h.glass(h.dark?0xff102c43:0xff173a61,h.dark?0xff114442:0xff036763,27));
         LinearLayout top=h.box(true);top.setGravity(Gravity.CENTER_VERTICAL);h.add(panel,top,0);
-        TextView logo=h.label("PADLINK    /    2.0",12,0xffaef1df,true);
+        TextView logo=h.label("PADLINK    /    2.1",12,0xffaef1df,true);
         logo.setLetterSpacing(.11f);h.half(top,logo,0);
         badge=h.label("",12,0xffd9ffef,true);badge.setGravity(Gravity.END);h.half(top,badge,4);
         state=h.text(panel,"",25,h.WHITE,true,18);

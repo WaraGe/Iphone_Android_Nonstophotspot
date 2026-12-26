@@ -20,6 +20,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     static final String[] TABS={"핫스팟","사용법","업데이트","설정"};
     static final String[] SETTING_TABS={"화면 · 테마","동작 · 자동화","연결 확인","빠른 실행"};
     LinearLayout body;
+    TextView meter;
+    View chart;
+    android.widget.ProgressBar downloadBar;
     GlassBar nav;
     ScrollView scroll;
     TextView status,banner,versionInfo,action,check;
@@ -208,7 +211,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     protected void onSaveInstanceState(Bundle out){out.putInt("group",group);out.putInt("page",page);out.putInt("section",section);super.onSaveInstanceState(out);}
     void show(int index){
         nav.resetDock();
-        dashboard=null;body.removeCallbacks(refresh);page=index;nav.removeAllViews();body.removeAllViews();status=null;wifiCard=null;banner=null;versionInfo=null;
+        meter=null;chart=null;dashboard=null;body.removeCallbacks(refresh);page=index;nav.removeAllViews();body.removeAllViews();status=null;wifiCard=null;banner=null;versionInfo=null;
         for(int i=0;i<TABS.length;i++){
             final int id=i;
             int color=dark?(i==page?WHITE:0xffc8c9ce):(i==page?TEAL:0xff52708c);
@@ -507,6 +510,20 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         slider.setProgress(updates.prefs.getInt("widgetOpacity",85));
         opacity.setText(Lang.t(this,"버튼 불투명도")+"  "+slider.getProgress()+"%");
         slider.setMinimumHeight(dp(48));add(style,slider,4);
+        TextView backgroundLabel=text(style,"",14,INK,true,12);
+        SeekBar bg=new SeekBar(this);bg.setMax(100);
+        bg.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar v,int n,boolean user){
+                backgroundLabel.setText(Lang.t(Home.this,"위젯 배경 불투명도")+"  "+n+"%");
+                v.setContentDescription(backgroundLabel.getText());
+                if(user)updates.prefs.edit().putInt("shellAlpha",n).apply();
+            }
+            public void onStartTrackingTouch(SeekBar v){}
+            public void onStopTrackingTouch(SeekBar v){PadWidget.refresh(Home.this);}
+        });
+        bg.setProgress(updates.prefs.getInt("shellAlpha",100));
+        backgroundLabel.setText(Lang.t(this,"위젯 배경 불투명도")+"  "+bg.getProgress()+"%");
+        add(style,bg,6);
         text(body,"핫스팟 탭에서 Wi-Fi를 등록하면 켜기 요청 후 최대 90초 동안 연결을 기다립니다.",13,FAINT,false,16);
     }
     TextView deviceButton,deviceLabel;
@@ -560,10 +577,10 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(savedAddress().isEmpty()||reconnectTries>=MAX_RECONNECT)return;
         note(why);
         body.removeCallbacks(reconnectTask);
-        body.postDelayed(reconnectTask,2500);
+        body.postDelayed(reconnectTask,2500L<<Math.min(3,reconnectTries));
     }
     void attemptReconnect(){
-        if(!autoReconnect()||manualDisconnect||!active||hid==null||!registered||pending||linked)return;
+        if(!autoReconnect()||manualDisconnect||!active||hid==null||!registered||pending||linked||!bluetoothGranted()||adapter==null||!adapter.isEnabled())return;
         String address=savedAddress();
         if(address.isEmpty())return;
         if(reconnectTries>=MAX_RECONNECT){note("자동 재연결 실패 · 아이폰을 다시 선택하세요.");return;}
@@ -577,7 +594,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
         if(device==null){note("자동 재연결 실패 · 아이폰을 다시 선택하세요.");return;}
         connectDevice(device);
-        if(reconnectTries<MAX_RECONNECT&&active&&!linked)body.postDelayed(reconnectTask,6000);
+        if(reconnectTries<MAX_RECONNECT&&active&&!linked)body.postDelayed(reconnectTask,6000L<<Math.min(2,reconnectTries-1));
     }
     boolean canAdvertise(){
         return Build.VERSION.SDK_INT<31||checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE)==PackageManager.PERMISSION_GRANTED;
@@ -801,6 +818,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             t.setSelected(chosen);t.setTextSize(14);half(row,t,i==0?0:6);
         }
         text(c,Lang.t(this,"현재 화면")+"   ·   "+Lang.t(this,dark?"다크":"라이트"),13,TEAL,true,14);
+        LinearLayout dock=card();
+        add(dock,toggleRow(Lang.t(this,"하단 바 자동 숨김"),null,"autoDock",true,nav::resetDock),0);
+        Smart.choice(this,dock,Lang.t(this,"애니메이션 시간"),"dockMs",200,new int[]{0,120,200,300,450}," ms");
         fontPanel();
         iconPanel();
         languagePanel();
@@ -847,7 +867,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     void automationPanel(){
         final Runnable monitor=()->AutoMonitor.sync(this);
-        Dashboard.sections(this);if(group==1){Smart.panel(this);return;}if(group==2){Planner.panel(this);return;}
+        Dashboard.sections(this);if(group==1){Rules.panel(this);Smart.panel(this);return;}if(group==2){Planner.panel(this);return;}
         LinearLayout behavior=card();
         text(behavior,"동작",18,INK,true,0);
         add(behavior,toggleRow("햅틱 피드백","버튼을 누를 때 짧게 진동합니다.","haptic",false,null),8);
@@ -1055,6 +1075,21 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             else for(int i=0;i<rows.size();i++){if(i>0)report.append('\n');report.append(rows.get(i));}
             getSystemService(android.content.ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("PadLink",report.toString()));toast("진단 정보를 복사했습니다.");
         }),10);
+        add(c,button(Lang.t(this,"연결 복구"),WHITE,TEAL,()->{
+            if(pending||sending)return;
+            if(bluetoothGranted()&&adapter!=null&&!adapter.isEnabled()){startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));return;}
+            if(linked){openWifi();return;}
+            body.removeCallbacks(reconnectTask);body.removeCallbacks(serviceReconnect);
+            reconnectTries=0;queuedKey=0;manualDisconnect=false;manualSelection=false;startKeys();
+        }),8);
+        add(c,button(Lang.t(this,"익명 진단 공유"),INK,0xffe2f2f5,()->{
+            String report="PadLink "+versionName()+" / API "+Build.VERSION.SDK_INT+
+                "\nBT permission="+bluetoothGranted()+" HID="+linked+" attempts="+reconnectTries+
+                "\nMonitor="+(AutoMonitor.running!=null)+" powerBlocked="+Rules.powerBlocked(this)+
+                "\nNotifications="+notificationGranted()+" updatePending="+updates.available+
+                "\n"+updates.prefs.getString("events210","");
+            startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,report),"PadLink"));
+        }),8);
         LinearLayout background=card();
         text(background,"백그라운드 실행",18,INK,true,0);
         text(background,"핫스팟 단축키와 화면이 꺼진 상태에서도 연결이 유지되도록 배터리 최적화 예외와 알림 권한을 확인하세요.",13,MUTED,false,6);
@@ -1142,8 +1177,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     final Runnable pulse=new Runnable(){
         public void run(){
             if(!resumed)return;
-            if(page==0&&dashboard!=null)dashboard.update();
-            body.postDelayed(this,5000);
+            if(page==0&&dashboard!=null){dashboard.update();Usage.render(Home.this);}
+            body.postDelayed(this,page==0&&updates.prefs.getLong("since",0)!=0?2000:10000);
         }
     };
     void controls(){
@@ -1229,16 +1264,19 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"PadLink   ·   "+versionName()+"   (39)",13,TEAL,true,0);
+        LinearLayout c=card();text(c,"PadLink   ·   "+versionName()+"   (40)",13,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
+        downloadBar=new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        downloadBar.setMax(100);downloadBar.setVisibility(View.GONE);add(c,downloadBar,8);
         action=button("업데이트 설치",WHITE,TEAL,()->updates.download());add(c,action,12);
-        check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check());add(c,check,8);
+        check=button("업데이트 확인",INK,0xffe0eff4,()->updates.check(true));add(c,check,8);
         Switch toggle=toggleControl("앱을 열 때 자동 확인");
         toggle.setChecked(updates.auto());
         toggle.setOnCheckedChangeListener((v,x)->{updates.prefs.edit().putBoolean("auto",x).apply();if(x)updates.check();});
         divider(c,8);
         add(c,rowWithSwitch("앱을 열 때 자동 확인",null,toggle),8);
         LinearLayout changes=card();text(changes,"변경 내역",18,INK,true,0);
+        text(changes,"2.1.0",15,TEAL,true,10);text(changes,Lang.t(this,"자동화 프로필, 사용량 통계와 하단 바 설정을 추가했습니다."),14,MUTED,false,6);
         text(changes,"2.0.1",15,TEAL,true,10);text(changes,"아래로 스크롤하면 하단 바가 숨고 위로 스크롤하면 다시 나타납니다.",14,MUTED,false,6);
         text(changes,"2.0.0",15,TEAL,true,10);text(changes,"연결 상태에 맞는 동작을 첫 화면에 표시하고 자동화 설정을 세 그룹으로 나눴습니다.",14,MUTED,false,6);
         text(changes,"1.9.0",15,TEAL,true,10);text(changes,"요일별 예약, 설정 백업과 복원, Tasker·MacroDroid 연동을 추가했습니다.",14,MUTED,false,6);
@@ -1269,6 +1307,9 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             banner.setText(Lang.t(this,"새 버전")+"  "+updates.version+"     "+Lang.t(this,"새 버전 보기")+"  →");
         }
         if(versionInfo!=null){
+            downloadBar.setVisibility(updates.running&&updates.progress!=-1?View.VISIBLE:View.GONE);
+            downloadBar.setIndeterminate(updates.progress==-2);
+            if(updates.progress>=0)downloadBar.setProgress(updates.progress);
             versionInfo.setText(Lang.t(this,updates.state));check.setEnabled(!updates.running);
             action.setVisibility(updates.available?View.VISIBLE:View.GONE);
             action.setEnabled(!updates.running);action.setText(updates.ready?Lang.t(this,"설치 계속하기"):"v"+updates.version+" "+Lang.t(this,"업데이트 설치"));

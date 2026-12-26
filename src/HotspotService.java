@@ -42,6 +42,12 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         PadWidget.refresh(c);Quick.refresh();
     }
     static void result(Context c,String text){
+        String event=android.text.format.DateFormat.format("HH:mm",System.currentTimeMillis())+" "+
+            (text.contains("실패")?"FAIL":text.contains("시간 초과")?"TIMEOUT":text.contains("전송됨")?"SENT":text.contains("잠금")?"LOCKED":"STATE");
+        String[] previous=prefs(c).getString("events210","").split("\\n");
+        StringBuilder history=new StringBuilder(event);
+        for(int j=0;j<Math.min(9,previous.length);j++)if(!previous[j].isEmpty())history.append('\n').append(previous[j]);
+        prefs(c).edit().putString("events210",history.toString()).apply();
         SharedPreferences p=prefs(c);
         long now=System.currentTimeMillis();
         StringBuilder history=new StringBuilder(now+" "+text);
@@ -57,12 +63,12 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         result(c,text);Toast.makeText(c,Lang.t(c,text),Toast.LENGTH_SHORT).show();
     }
     static void sent(Context c,int k){Smart.sent(c,k);
-        prefs(c).edit().putBoolean("lastOn",k==30).apply();
+        prefs(c).edit().putBoolean("appOwner",k==30&&c instanceof HotspotService&&((HotspotService)c).byApp).putBoolean("lastOn",k==30).apply();
         if(k==30)AutoMonitor.scheduleAutoOff(c);else AutoMonitor.cancelAutoOff(c);
         result(c,k==30?"켜기 전송됨":"끄기 전송됨");
     }
     static void reset(Context c){
-        prefs(c).edit().remove("lastOn").remove("shortcutResult").remove("resultTime").remove("log").apply();
+        prefs(c).edit().remove("lastOn").remove("shortcutResult").remove("resultTime").remove("events210").remove("log").apply();
         AutoMonitor.cancelAutoOff(c);refresh(c);
     }
     boolean doubleSend(){return prefs(this).getBoolean("doubleSend",false);}
@@ -87,12 +93,13 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         return !ssid.isEmpty()&&lm!=null&&lm.isLocationEnabled()
                 &&checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
     }
+    boolean byApp;
     public int onStartCommand(Intent i,int flags,int id){
         int k=i==null?0:i.getIntExtra("key",0);
         if(running==this){
             if(waiting&&(k==31||k==30)){
                 handler.removeCallbacksAndMessages(null);
-                waiting=false;transmitting=false;key=k;
+                byApp=false;waiting=false;transmitting=false;key=k;
                 status(k==30?"켜기 전송 중":"끄기 전송 중");
                 if(hid!=null&&registered){handler.postDelayed(()->finish(k==30?"켜기 전송 시간 초과":"끄기 전송 시간 초과",true),18000);transmit();}
                 else if(AutoMonitor.sharedHid()!=null)adoptShared();
@@ -100,7 +107,7 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
             }else Toast.makeText(this,Lang.t(this,"이미 처리 중입니다."),Toast.LENGTH_SHORT).show();
             return START_NOT_STICKY;
         }
-        ended=false;key=k;running=this;
+        byApp=i!=null&&i.getBooleanExtra("byApp",false);ended=false;key=k;running=this;
         message="아이폰 연결 중";
         try{
             ssid=prefs(this).getString("hotspot","");
