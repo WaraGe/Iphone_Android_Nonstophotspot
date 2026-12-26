@@ -1,4 +1,4 @@
-name: PadLink · publish201
+name: PadLink · live201
 on:
   push:
     branches: [check/dock201]
@@ -13,29 +13,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: publish201
+      - name: live201
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          target=5b7b300b510aa4c775774d88afd692d296d10d07
-          gh api "repos/$GH_REPO/contents/docs/releases/v2.0.1.md?ref=$target" --jq .content |base64 -d > notes.md
-          echo '454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017  candidate.apk'|sha256sum -c -
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs candidate.apk |grep -F 12ea259e525a6e8aacf7337096bb3aed8344e6a309601b4b4b5672a2fd892842
-          cp candidate.apk PadLink-2.0.1.apk
-          gh release create v2.0.1 PadLink-2.0.1.apk --target "$target" --title 'PadLink 2.0.1' --latest --notes-file notes.md
-          curl -fsSL --retry 4 'https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk' -o public.apk
-          cmp candidate.apk public.apk
-          gh api repos/$GH_REPO/releases/latest |jq -e '.tag_name=="v2.0.1"'
-          echo OK RELEASE
+          for i in {1..12}; do
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update-v2.json > /tmp/feed
+          if cmp /tmp/feed update-v2.json; then break; fi
+          sleep 10
+          done
+          cmp /tmp/feed update-v2.json
+          v=$(jq -r .version /tmp/feed)
+          curl -fsSL --retry 3 "https://github.com/$GH_REPO/releases/download/v$v/PadLink-$v.apk" -o downloaded.apk
+          echo "$(jq -r .sha256 /tmp/feed)  downloaded.apk"|sha256sum -c -
+          echo OK LIVE
       - name: Save results
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > publish201.txt
-          for f in  publish201.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > live201.txt
+          for f in  live201.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
