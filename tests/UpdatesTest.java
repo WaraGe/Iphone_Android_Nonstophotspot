@@ -59,7 +59,7 @@ public final class UpdatesTest {
             "update.json versionCode must match AndroidManifest versionCode");
         check(sha != null && sha.matches("[0-9a-f]{64}"), "update.json sha256 must be a lowercase 64-hex digest");
         check(update.split("\n").length == 1, "update.json must stay a one-line JSON object");
-        check("com.ukbuild.padlinklab".equals(group("\\"package\\"\\\s*:\\\s*\\"([^\\"]+)\\"", update)), "Lab package required");
+        check(update.replace(" ", "").contains("\"package\":\"com.ukbuild.padlinklab\""), "Lab package required");
         check(Updates.META.startsWith("https://") && Updates.META.endsWith("/lab/update.json"), "metadata URL changed");
 
         System.out.println("UpdatesTest: " + checks + " checks passed");
