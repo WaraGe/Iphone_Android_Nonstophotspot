@@ -28,6 +28,7 @@ final class Lang {
   words.put("아래 설정에서 반복 횟수를 선택하세요.",new String[]{"Choose the repeat count above.","请在上方选择次数。","上で回数を選択します。","Выберите число повторов выше."});
   words.put("자동 끄기 타이머 · ",new String[]{"Auto-off · ","自动关闭 · ","自動オフ · ","Таймер · "});
   words.put("분",new String[]{" min","分钟","分"," мин"});
+  words.put("아래로 스크롤하면 하단 바가 숨고 위로 스크롤하면 다시 나타납니다.",new String[]{"Scroll down to hide the bottom bar and up to bring it back.","向下滚动时隐藏底栏，向上滚动时恢复。","下にスクロールすると下部バーが隠れ、上に戻ると再表示されます。","При прокрутке вниз нижняя панель скрывается, а при прокрутке вверх появляется снова."});
   words.put("연결 상태에 맞는 동작을 첫 화면에 표시하고 자동화 설정을 세 그룹으로 나눴습니다.",new String[]{"The dashboard suggests a next step. Automation has three groups.","主页提示下一步，自动化设置分为三组。","接続案内と3つの設定グループを追加しました。","Добавлены подсказки на главном экране и три группы настроек."});
   words.put("요일별 예약, 설정 백업과 복원, Tasker·MacroDroid 연동을 추가했습니다.",new String[]{"Weekly schedules, backup and Tasker/MacroDroid support.","新增每周计划、备份和外部联动。","曜日予約、バックアップ、外部連携を追加しました。","Расписание, резервные копии и интеграции."});
   words.put("위젯과 앱에서 연결 시간 및 예상 사용량을 확인할 수 있습니다.",new String[]{"Session time and estimated usage in the widget and app.","显示时长及估算流量。","接続時間と推定通信量を追加しました。","Время подключения и примерный трафик."});
