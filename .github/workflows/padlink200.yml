@@ -1,4 +1,4 @@
-name: PadLink · compile
+name: PadLink · verify200
 on:
   push:
     branches: [release/padlink-200]
@@ -13,21 +13,102 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: compile
+      - name: verify200
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          bash build.sh
-          sha256sum unsigned.apk
+          bash test.sh
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose --print-certs candidate.apk |tee /tmp/certs
+          grep -F 12ea259e525a6e8aacf7337096bb3aed8344e6a309601b4b4b5672a2fd892842 /tmp/certs
+          "$tools/zipalign" -c 4 candidate.apk
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update-v2.json > /tmp/meta
+          echo "$(jq -r .sha256 /tmp/meta)  candidate.apk" |sha256sum -c -
+          gh release download v1.6.0 -p PadLink-1.6.0.apk -O prior.apk
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          sudo chown "$USER" /dev/kvm
+          sdkmanager 'system-images;android-35;default;x86_64' 'emulator' >/tmp/sdklog
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-35;default;x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
+          if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
+          dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
+          emulator -avd pad -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -dns-server "${dns:-8.8.8.8}" >/tmp/emu 2>&1 &
+          timeout 180 adb wait-for-device
+          for i in {1..100}; do [ "$(adb shell getprop sys.boot_completed |tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell wm dismiss-keyguard
+          adb install -g prior.apk
+          adb install -r candidate.apk > /tmp/migrate 2>&1 || true
+          cat /tmp/migrate
+          grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE /tmp/migrate
+          adb uninstall com.ukbuild.padlink
+          adb install -g candidate.apk
+          adb install -r -g candidate.apk
+          adb shell am start -n com.ukbuild.padlink/.Home
+          sleep 10
+          python - <<'PY'
+          import re,subprocess,time,xml.etree.ElementTree as ET
+          def adb(*cmd):
+              return subprocess.check_output(['adb','shell',*cmd],text=True)
+          def capture(name):
+              raw=subprocess.check_output(['adb','exec-out','screencap','-p'])
+              small=subprocess.check_output(['convert','png:-','-resize','640x','-quality','89','jpg:-'],input=raw)
+              open('/tmp/pad-'+name+'.jpg','wb').write(small)
+          def screen():
+              adb('uiautomator','dump','/sdcard/ui.xml')
+              nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
+              d={re.sub(' (ON|OFF)$','',n.get('content-desc') or n.get('text') or ''):n for n in nodes.iter('node')}
+              if 'Wait' in d and any('Launcher' in k for k in d):
+                  tap(d,'Wait')
+                  time.sleep(3)
+                  return screen()
+              return d
+          def tap(nodes,label):
+              assert label in nodes,list(nodes)
+              x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
+              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(.8)
+          def click(label):
+              tap(screen(),label)
+          capture('home')
+          click('Update')
+          auto='Check automatically on launch'
+          n=screen()
+          print('OK UPDATE',list(n),flush=True)
+          assert n[auto].get('checked')=='true'
+          click(auto)
+          assert screen()[auto].get('checked')=='false'
+          click(auto)
+          time.sleep(6)
+          n=screen()
+          assert n[auto].get('checked')=='true' and 'You are up to date.' in n,list(n)
+          capture('update')
+          click('Settings')
+          click('Behavior · Automation')
+          click('Smart')
+          capture('smart')
+          click('Schedules & apps')
+          capture('schedule')
+          click('Display · Theme')
+          click('한국어')
+          click('동작 · 자동화')
+          click('스마트')
+          capture('ko-smart')
+          click('예약·연동')
+          capture('ko-schedule')
+          click('핫스팟')
+          capture('ko-home')
+          assert 'Process: com.ukbuild.padlink' not in adb('logcat','-b','crash','-d')
+          print('OK TESTS')
+          PY
       - name: Save results
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > compile.txt
-          for f in unsigned.apk compile.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > verify200.txt
+          for f in /tmp/pad-*.jpg verify200.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
