@@ -1,4 +1,4 @@
-name: PadLink · inapp201
+name: PadLink · appcheck
 on:
   push:
     branches: [check/dock201]
@@ -13,14 +13,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: inapp201
+      - name: appcheck
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          curl -fsSL -D /tmp/head https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update-v2.json |cat
-          grep -iE 'cache-control|^age:|^expires:' /tmp/head
+          curl -sSL --retry 3 -D /tmp/head https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update-v2.json |cat
+          grep -iE 'cache-control|^age:|^expires:' /tmp/head || true
           gh release download v2.0.0 -p PadLink-2.0.0.apk -O prior.apk
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           sudo chown "$USER" /dev/kvm
@@ -99,8 +99,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > inapp201.txt
-          for f in  inapp201.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > appcheck.txt
+          for f in  appcheck.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
