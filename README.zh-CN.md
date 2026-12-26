@@ -6,13 +6,25 @@
 
 # PadLink
 
+[**PadLink Lab 2.0.0 · APK ↓**](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/lab-v2.0.0/PadLink-Lab-2.0.0.apk) · [设置与使用](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/lab/README.zh-CN.md#setup) · [GitHub Release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/lab-v2.0.0)
+
+可单独安装 · 新功能与 Lab 自动更新检查
+
+**已安装 Lab 2.0.0？** 请手动覆盖安装一次。自构建 37 起，每次启动会自动检查 Lab 更新。点击更新并在 Android 中确认安装。可在更新页关闭自动检查。
+
+可与正式版 1.6.0 共存。请先关闭正式版的自动化和保活并断开键盘，再在 Lab 里重新选择 iPhone 和 Wi-Fi。
+
+<img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/home.jpg" width="29%" alt="PadLink Lab · home"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/smart.jpg" width="29%" alt="PadLink Lab · smart"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/schedule.jpg" width="29%" alt="PadLink Lab · schedule">
+
+---
+
+### PadLink 1.6.0
+
 **在安卓手机或平板上开关 iPhone 个人热点。**
 
 Android 9+　·　[1.6.0 · 正式发布](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
 
 [![下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
-
-已安装官方 1.6.0 的用户可以直接覆盖安装，无需卸载。
 
 [![开启热点](docs/shortcut-zh-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![关闭热点](docs/shortcut-zh-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 

@@ -6,13 +6,25 @@
 
 # PadLink
 
+[**PadLink Lab 2.0.0 · APK ↓**](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/lab-v2.0.0/PadLink-Lab-2.0.0.apk) · [설정과 사용법](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/lab/README.md#setup) · [GitHub Release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/lab-v2.0.0)
+
+별도 설치 · 새 기능과 Lab 전용 자동 업데이트
+
+**이전 Lab 2.0.0을 설치했다면** 이 파일을 한 번 덮어 설치하세요. 빌드 37부터 앱을 열 때 Lab 업데이트를 자동으로 확인합니다. 새 버전이 나오면 알림에서 업데이트를 누르고 Android 설치 화면에서 승인하세요. 자동 확인은 업데이트 탭에서 끌 수 있습니다.
+
+정식 PadLink 1.6.0과 별도로 설치됩니다. 정식판을 삭제할 필요는 없습니다. 두 앱이 동시에 키보드 연결을 시도하지 않도록 먼저 기존 앱에서 자동화와 연결 유지를 끄고 키보드를 종료하세요. Lab에서 아이폰과 핫스팟 Wi-Fi를 다시 선택하세요.
+
+<img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/ko-home.jpg" width="29%" alt="PadLink Lab · home"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/ko-smart.jpg" width="29%" alt="PadLink Lab · smart"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/ko-schedule.jpg" width="29%" alt="PadLink Lab · schedule">
+
+---
+
+### PadLink 1.6.0
+
 **안드로이드 스마트폰이나 태블릿에서 아이폰 핫스팟을 켜고 끄세요.**
 
 Android 9+　·　[1.6.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
 
 [![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
-
-공식 1.6.0을 사용 중이라면 기존 앱을 삭제하지 않고 업데이트할 수 있어요.
 
 [![핫스팟 켜기](docs/shortcut-ko-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![핫스팟 끄기](docs/shortcut-ko-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 

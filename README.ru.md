@@ -6,9 +6,21 @@
 
 # PadLink
 
-[Скачать APK · v1.6.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
+[**PadLink Lab 2.0.0 · APK ↓**](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/lab-v2.0.0/PadLink-Lab-2.0.0.apk) · [Настройка и использование](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/lab/README.ru.md#setup) · [GitHub Release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/lab-v2.0.0)
 
-Официальную версию 1.6.0 можно обновить без удаления приложения.
+Отдельная установка · Новые функции и обновления Lab
+
+**Уже установлена Lab 2.0.0?** Один раз установите APK поверх неё вручную. Начиная со сборки 37 Lab проверяет обновления при запуске. Нажмите кнопку обновления и подтвердите установку в Android. Автопроверка отключается на вкладке обновлений.
+
+Lab ставится рядом с версией 1.6.0. Отключите автоматизацию и поддержку связи в старом приложении, отсоедините клавиатуру и заново выберите iPhone и Wi-Fi в Lab.
+
+<img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/home.jpg" width="29%" alt="PadLink Lab · home"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/smart.jpg" width="29%" alt="PadLink Lab · smart"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/schedule.jpg" width="29%" alt="PadLink Lab · schedule">
+
+---
+
+### PadLink 1.6.0
+
+[Скачать APK · v1.6.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
 
 [![Включить точку доступа](docs/shortcut-ru-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Выключить точку доступа](docs/shortcut-ru-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 

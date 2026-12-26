@@ -6,9 +6,21 @@
 
 # PadLink
 
-[APK をダウンロード · v1.6.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
+[**PadLink Lab 2.0.0 · APK ↓**](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/lab-v2.0.0/PadLink-Lab-2.0.0.apk) · [設定と使い方](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/lab/README.ja.md#setup) · [GitHub Release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/lab-v2.0.0)
 
-公式版 1.6.0 は削除せずに上書き更新できます。
+別アプリ · 新機能と Lab の自動更新確認
+
+**旧 Lab 2.0.0 をお使いの場合**は一度だけ手動で上書きしてください。ビルド 37 から起動時に Lab の更新を確認します。更新をタップし Android で承認します。更新タブで自動確認を解除できます。
+
+通常版 1.6.0 と併用できます。通常版の自動化と接続維持を停止し、キーボードを切断してから Lab で iPhone と Wi-Fi を選び直してください。
+
+<img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/home.jpg" width="29%" alt="PadLink Lab · home"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/smart.jpg" width="29%" alt="PadLink Lab · smart"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/schedule.jpg" width="29%" alt="PadLink Lab · schedule">
+
+---
+
+### PadLink 1.6.0
+
+[APK をダウンロード · v1.6.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 

@@ -6,13 +6,25 @@
 
 # PadLink
 
+[**PadLink Lab 2.0.0 · APK ↓**](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/lab-v2.0.0/PadLink-Lab-2.0.0.apk) · [Setup and usage](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/lab/README.en.md#setup) · [GitHub Release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/lab-v2.0.0)
+
+Separate installation · New features and Lab update checks
+
+**Already on Lab 2.0.0?** Install this APK over the previous Lab build once. Starting with build 37, Lab checks for updates on launch. Tap Update and approve installation in Android. You can turn off automatic checks in Update.
+
+Lab installs alongside PadLink 1.6.0. Keep the original app installed, disable its automations and keep-alive, and disconnect its keyboard before selecting your iPhone and Wi-Fi again in Lab.
+
+<img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/home.jpg" width="29%" alt="PadLink Lab · home"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/smart.jpg" width="29%" alt="PadLink Lab · smart"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/schedule.jpg" width="29%" alt="PadLink Lab · schedule">
+
+---
+
+### PadLink 1.6.0
+
 **Control your iPhone hotspot from your Android phone or tablet.**
 
 Android 9+　·　[1.6.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.6.0)
 
 [![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
-
-Install over the official 1.6.0 release without uninstalling the app.
 
 [![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
