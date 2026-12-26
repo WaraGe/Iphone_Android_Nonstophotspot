@@ -4,6 +4,10 @@ import java.util.*;
 final class Lang {
  static final Map<String,String[]> words=new LinkedHashMap<>();
  static {
+  words.put("잠금",new String[]{"Locked","锁定","ロック","Заблокировано"});
+  words.put("전송됨",new String[]{"Sent","已发送","送信済み","Отправлено"});
+  words.put("시간 초과",new String[]{"Timeout","超时","タイムアウト","Время истекло"});
+  words.put("실패",new String[]{"Failure","失败","失敗","Сбой"});
   words.put("사용량",new String[]{"Usage","用量","使用量","Расход"});
   words.put("마지막 연결",new String[]{"Last connection","上次连接","前回の接続","Последнее подключение"});
   words.put("오늘",new String[]{"Today","今天","今日","Сегодня"});

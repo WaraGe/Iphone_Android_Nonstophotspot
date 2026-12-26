@@ -45,9 +45,9 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         String event=android.text.format.DateFormat.format("HH:mm",System.currentTimeMillis())+" "+
             (text.contains("실패")?"FAIL":text.contains("시간 초과")?"TIMEOUT":text.contains("전송됨")?"SENT":text.contains("잠금")?"LOCKED":"STATE");
         String[] previous=prefs(c).getString("events210","").split("\\n");
-        StringBuilder history=new StringBuilder(event);
-        for(int j=0;j<Math.min(9,previous.length);j++)if(!previous[j].isEmpty())history.append('\n').append(previous[j]);
-        prefs(c).edit().putString("events210",history.toString()).apply();
+        StringBuilder recentEvents=new StringBuilder(event);
+        for(int j=0;j<Math.min(9,previous.length);j++)if(!previous[j].isEmpty())recentEvents.append('\n').append(previous[j]);
+        prefs(c).edit().putString("events210",recentEvents.toString()).apply();
         SharedPreferences p=prefs(c);
         long now=System.currentTimeMillis();
         StringBuilder history=new StringBuilder(now+" "+text);

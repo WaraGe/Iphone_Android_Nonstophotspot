@@ -20,7 +20,6 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     static final String[] TABS={"핫스팟","사용법","업데이트","설정"};
     static final String[] SETTING_TABS={"화면 · 테마","동작 · 자동화","연결 확인","빠른 실행"};
     LinearLayout body;
-    TextView meter;
     View chart;
     android.widget.ProgressBar downloadBar;
     GlassBar nav;
