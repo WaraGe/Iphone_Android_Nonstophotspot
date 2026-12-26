@@ -4,23 +4,15 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink
+# PadLink 2.0.0
 
-[**PadLink Lab 2.0.0 · APK ↓**](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/lab-v2.0.0/PadLink-Lab-2.0.0.apk) · [Настройка и использование](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/lab/README.ru.md#setup) · [GitHub Release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/lab-v2.0.0)
+[Скачать APK · v2.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk)
 
-Отдельная установка · Новые функции и обновления Lab
+</div>
 
-**Уже установлена Lab 2.0.0?** Один раз установите APK поверх неё вручную. Начиная со сборки 37 Lab проверяет обновления при запуске. Нажмите кнопку обновления и подтвердите установку в Android. Автопроверка отключается на вкладке обновлений.
+> **Перед удалением 1.x сделайте снимки настроек.** Ключ подписи сменился. Один раз удалите старую версию и установите 2.0.0. Данные приложения будут удалены. Сохраните команды iPhone, заново выдайте разрешения Android и выберите устройство и Wi-Fi.
 
-Lab ставится рядом с версией 1.6.0. Отключите автоматизацию и поддержку связи в старом приложении, отсоедините клавиатуру и заново выберите iPhone и Wi-Fi в Lab.
-
-<img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/home.jpg" width="29%" alt="PadLink Lab · home"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/smart.jpg" width="29%" alt="PadLink Lab · smart"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/schedule.jpg" width="29%" alt="PadLink Lab · schedule">
-
----
-
-### PadLink 1.6.0
-
-[Скачать APK · v1.6.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
+<div align="center">
 
 [![Включить точку доступа](docs/shortcut-ru-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Выключить точку доступа](docs/shortcut-ru-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -29,9 +21,26 @@ Lab ставится рядом с версией 1.6.0. Отключите ав
 
 </div>
 
-Управляйте режимом модема iPhone со смартфона или планшета Android.
+В Lab экспортируйте настройки в JSON в разделе расписаний. Отключите автоматизацию и клавиатуру. Восстановите настройки в PadLink, снова выберите устройство и Wi-Fi. Удалите Lab после проверки.
 
 <a id="changes"></a>
+
+## PadLink 2.0.0 · Обновления приложения
+
+С версии 2.0 приложение проверяет обновления при запуске. Нажмите «Обновить» и подтвердите установку в Android. Автопроверку можно отключить на вкладке обновлений.
+
+- На главном экране есть подсказки по подключению. Виджет показывает время соединения и оценку трафика всего устройства.
+- В разделе **Настройки → Поведение · Автоматизация → Авто** доступны правила Wi-Fi, пауза и таймер. В разделе **План и связь** доступны расписание, резервная копия JSON и Tasker/MacroDroid.
+- Исправлены зависание подключения и повторное подключение после остановки клавиатуры. Запрос отключения при блокировке можно повторить из уведомления.
+
+<img src="docs/v200/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v200/smart.jpg" width="23%" alt="PadLink · smart"> <img src="docs/v200/schedule.jpg" width="23%" alt="PadLink · schedule"> <img src="docs/v200/update.jpg" width="23%" alt="PadLink · update">
+
+[PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk) · `com.ukbuild.padlink` · 38 · [JSON](update-v2.json)
+
+SHA-256 `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221`
+
+<details>
+<summary>Предыдущие версии</summary>
 
 ## 1.6.0 · Скрытие PadLink из недавних приложений
 
@@ -102,6 +111,8 @@ PadLink отправляет пустой отчёт клавиатуры каж
 
 </details>
 
+</details>
+
 ## Возможности
 
 PadLink использует устройство Android 9+ как виртуальную Bluetooth-клавиатуру и отправляет сочетания клавиш на iPhone. Поддерживаются плитка быстрых настроек, виджет и обновление приложения.
@@ -131,4 +142,4 @@ PadLink подтверждает отправку клавиш, но не вып
 [Подробное руководство на английском](README.en.md) · [Релизы](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [Сообщить о проблеме](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `1d46bfcb2821dfa4441cf41acdfcac410d89ec9c1c80261ccf6d0618866d33e3`
+SHA-256 · `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221`

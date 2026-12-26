@@ -4,23 +4,15 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink
+# PadLink 2.0.0
 
-[**PadLink Lab 2.0.0 · APK ↓**](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/lab-v2.0.0/PadLink-Lab-2.0.0.apk) · [設定と使い方](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/lab/README.ja.md#setup) · [GitHub Release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/lab-v2.0.0)
+[APK をダウンロード · v2.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk)
 
-別アプリ · 新機能と Lab の自動更新確認
+</div>
 
-**旧 Lab 2.0.0 をお使いの場合**は一度だけ手動で上書きしてください。ビルド 37 から起動時に Lab の更新を確認します。更新をタップし Android で承認します。更新タブで自動確認を解除できます。
+> **1.x を削除する前に設定画面を保存してください。** 署名鍵が変わったため、旧版を一度削除して 2.0.0 をインストールします。削除するとアプリデータが消えます。iPhone のショートカットはそのまま使えます。Android の権限、端末、Wi-Fi を再設定してください。
 
-通常版 1.6.0 と併用できます。通常版の自動化と接続維持を停止し、キーボードを切断してから Lab で iPhone と Wi-Fi を選び直してください。
-
-<img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/home.jpg" width="29%" alt="PadLink Lab · home"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/smart.jpg" width="29%" alt="PadLink Lab · smart"> <img src="https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/lab/docs/lab200/schedule.jpg" width="29%" alt="PadLink Lab · schedule">
-
----
-
-### PadLink 1.6.0
-
-[APK をダウンロード · v1.6.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v1.6.0/PadLink-1.6.0.apk)
+<div align="center">
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -29,9 +21,26 @@
 
 </div>
 
-Android スマートフォンやタブレットから iPhone のインターネット共有を操作できます。
+Lab から移行する場合は設定のスケジュール画面で JSON をエクスポートし、自動化とキーボード接続を停止します。正式版で復元し、端末と Wi-Fi を選び直して動作確認後に Lab を削除してください。
 
 <a id="changes"></a>
+
+## PadLink 2.0.0 · アプリの更新
+
+2.0 以降は起動時に更新を確認します。更新をタップし、Android でインストールを承認してください。自動確認は更新画面でオフにできます。
+
+- 接続状況に応じて次の操作を案内します。ウィジェットに接続時間と端末全体の推定通信量を表示できます。
+- **設定 → 動作 · 自動化 → スマート**で Wi-Fi、画面オフ後の終了、一時停止を設定します。**予約・連携**で曜日予約、JSON バックアップ、Tasker/MacroDroid 連携を設定します。
+- キーボード停止後の再接続と接続待ちの問題を修正しました。ロック中の自動オフは通知から再試行できます。
+
+<img src="docs/v200/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v200/smart.jpg" width="23%" alt="PadLink · smart"> <img src="docs/v200/schedule.jpg" width="23%" alt="PadLink · schedule"> <img src="docs/v200/update.jpg" width="23%" alt="PadLink · update">
+
+[PadLink-2.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.0/PadLink-2.0.0.apk) · `com.ukbuild.padlink` · 38 · [JSON](update-v2.json)
+
+SHA-256 `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221`
+
+<details>
+<summary>以前のバージョン</summary>
 
 ## 1.6.0 · 最近使ったアプリから PadLink を隠す
 
@@ -102,6 +111,8 @@ iPhone の切り替えや切断時にキーボードが二重登録される問�
 
 </details>
 
+</details>
+
 ## 主な機能
 
 Android 9 以降の端末を仮想 Bluetooth キーボードとして使用し、iPhone にショートカットキーを送信します。クイック設定タイル、ホーム画面ウィジェット、アプリ内更新に対応します。
@@ -131,4 +142,4 @@ JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を�
 [詳細な英語ガイド](README.en.md) · [リリース](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [問題報告](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `1d46bfcb2821dfa4441cf41acdfcac410d89ec9c1c80261ccf6d0618866d33e3`
+SHA-256 · `0d8d77297c300f930176a4dc8d7fbc1ae55dd96397c9394c25dcf4c9477e8221`
