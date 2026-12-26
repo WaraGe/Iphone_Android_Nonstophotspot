@@ -1,4 +1,4 @@
-name: PadLink · build212
+name: PadLink · smoke212
 on:
   push:
     branches: [check/padlink210]
@@ -13,26 +13,136 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: build212
+      - name: smoke212
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          bash build.sh
-          cp unsigned.apk build212.apk
-          sha256sum build212.apk
-          sha=$(sha256sum unsigned.apk |cut -d" " -f1)
-          jq -c --arg sha "$sha" ' .sha256=$sha | .versionCode=40 | .version="2.1.0"' update-v2.json >/tmp/manifest.json
-          cp /tmp/manifest.json update-v2.json
           bash test.sh
+          python -m pip install --quiet Pillow
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose --print-certs candidate.apk |tee /tmp/certs
+          grep -F 12ea259e525a6e8aacf7337096bb3aed8344e6a309601b4b4b5672a2fd892842 /tmp/certs
+          "$tools/zipalign" -c 4 candidate.apk
+          echo 'f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948  candidate.apk' |sha256sum -c -
+          gh release download v2.0.1 -p PadLink-2.0.1.apk -O prior.apk
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          sudo chown "$USER" /dev/kvm
+          sdkmanager 'system-images;android-35;default;x86_64' 'emulator' >/tmp/sdklog
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-35;default;x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
+          if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
+          dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
+          emulator -avd pad -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -dns-server "${dns:-8.8.8.8}" >/tmp/emu 2>&1 &
+          timeout 180 adb wait-for-device
+          for i in {1..100}; do [ "$(adb shell getprop sys.boot_completed |tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell wm size 1080x2520
+          adb shell wm density 270
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell wm dismiss-keyguard
+          adb install -g prior.apk
+          adb install -g -r candidate.apk
+          adb shell dumpsys package com.ukbuild.padlink |grep versionName=2.1.0
+          adb shell am start -n com.ukbuild.padlink/.Home
+          sleep 10
+          python - <<'PY'
+          import re,subprocess,time,xml.etree.ElementTree as ET
+          def adb(*cmd):
+              return subprocess.check_output(['adb','shell',*cmd],text=True)
+          def capture(name):
+              raw=subprocess.check_output(['adb','exec-out','screencap','-p'])
+              import io
+              from PIL import Image
+              im=Image.open(io.BytesIO(raw)).convert('RGB')
+              im.thumbnail((640,1700))
+              im.save('/tmp/smoke212-'+name+'.jpg',quality=89)
+          def screen():
+              adb('uiautomator','dump','/sdcard/ui.xml')
+              nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
+              d={re.sub(' (ON|OFF)$','',n.get('content-desc') or n.get('text') or ''):n for n in nodes.iter('node')}
+              if 'Wait' in d and any('Launcher' in k for k in d):
+                  tap(d,'Wait')
+                  time.sleep(3)
+                  return screen()
+              return d
+          def tap(nodes,label):
+              assert label in nodes,list(nodes)
+              x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
+              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(.8)
+          def click(label):
+              tap(screen(),label)
+          def find(prefix):
+              for _ in range(5):
+                  d=screen()
+                  for k in d:
+                      if k.startswith(prefix):return k
+                  adb('input','swipe','500','1800','500','900','450')
+              raise Exception((prefix,list(d)))
+          def top():
+              for _ in range(3):adb('input','swipe','500','480','500','2100','220')
+              time.sleep(1)
+          def check(prefix):
+              k=find(prefix)
+              print('OK',prefix,flush=True)
+              return k
+          capture('home')
+          check('7-day estimate')
+          top()
+          click('Settings')
+          click(check('Hide bar on scroll'))
+          click('Hide bar on scroll')
+          click('Behavior · Automation')
+          click('Smart')
+          capture('rules')
+          click(check('Profiles'))
+          click('Car')
+          check('Profiles')
+          click(check('Block auto-on'))
+          click(check('Auto-on only'))
+          click(check('Choose apps'))
+          adb('input','keyevent','4')
+          top()
+          click('Schedules & apps')
+          click(check('Enable integration'))
+          check('Rotate token')
+          top()
+          click('Connection')
+          check('Repair connection')
+          check('Share redacted')
+          top()
+          click('Quick access')
+          check('Widget background opacity')
+          capture('widget')
+          top()
+          click('Update')
+          click('Check for updates')
+          time.sleep(7)
+          print('OK CHECK',list(screen())[:7])
+          capture('update')
+          click('Settings')
+          click('Display · Theme')
+          click(check('한국어'))
+          top()
+          click('핫스팟')
+          capture('ko-home')
+          click('설정')
+          click('동작 · 자동화')
+          click('스마트')
+          capture('ko-rules')
+          assert 'Process: com.ukbuild.padlink' not in adb('logcat','-b','crash','-d')
+          print('OK COMPLETE')
+          PY
       - name: Save results
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > build212.txt
-          for f in build212.apk build212.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > smoke212.txt
+          for f in /tmp/smoke212-*.jpg smoke212.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
