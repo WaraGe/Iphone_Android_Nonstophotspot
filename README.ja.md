@@ -77,11 +77,19 @@ iPhone の切り替えや切断時にキーボードが二重登録される問�
 
 ### PadLink 1.3.x
 
+<div align="left">
+
 - **設定 → 自動化**で充電開始時、画面点灯時、再起動後にホットスポットのオンを要求できます。先に iPhone とホットスポットの Wi-Fi を登録してください。Wi-Fi 切断時の復旧も選べます。
 - 通知からオフや再度オンの操作ができます。0.8 秒後のショートカット再送と、オンの送信から 30 分・1 時間・2 時間後のオフを設定できます。
 
+</div>
+
+<div align="left">
+
 - Android 9 以降に対応しました。Bluetooth HID デバイスモードに対応した端末が必要です。
 - ホットスポット画面から最大 300 秒間、端末の検出を許可できます。接続診断で HID の対応状況、バッテリー最適化、通知権限を確認できます。
+
+</div>
 
 ### PadLink 1.2.0
 
@@ -89,12 +97,20 @@ iPhone の切り替えや切断時にキーボードが二重登録される問�
 | :---: | :---: |
 | ![リキッドグラス](docs/liquid.jpg) | ![クラシック](docs/classic.jpg) |
 
+<div align="left">
+
 - 設定の「クイック操作」でリキッドグラスとクラシックを選べます。従来の3種類はクラシックで使えます。
+
+</div>
 
 <details>
 <summary>PadLink 1.1.0</summary>
 
+<div align="left">
+
 - システムの言語を自動判別します。韓国語、英語、簡体字中国語、日本語、ロシア語に対応し、その他は英語になります。設定のダークモードで言語と触覚フィードバックを変更できます。
+
+</div>
 
 </details>
 
@@ -116,11 +132,15 @@ Android 9 以降の端末を仮想 Bluetooth キーボードとして使用し�
 
 [![ホットスポットをオン](docs/shortcut-ja-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![ホットスポットをオフ](docs/shortcut-ja-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
+<div align="left">
+
 1. iPhone に上記のオン・オフ両方のショートカットを追加します。
 2. iPhone の設定 → アクセシビリティ → キーボードと入力 → フルキーボードアクセスを有効にします。
 3. Android と iPhone を Bluetooth でペアリングし、PadLink で iPhone を選択します。
 4. フルキーボードアクセスのコマンドでオンに Ctrl + Shift + 1、オフに Ctrl + Shift + 2 を割り当てます。
 5. iPhone のロックを解除してテストし、Android の Wi-Fi 設定でホットスポットに接続します。
+
+</div>
 
 PadLink はキー送信を確認できますが、iPhone が実際にショートカットを実行したかは確認できません。自動接続は保証されません。
 

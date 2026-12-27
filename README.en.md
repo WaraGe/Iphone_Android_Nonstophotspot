@@ -83,11 +83,19 @@ Switching iPhones or disconnecting no longer registers the keyboard twice. App u
 
 ### PadLink 1.3.x
 
+<div align="left">
+
 - Under **Settings → Automation**, optionally request hotspot activation when charging begins, the screen wakes or the device reboots. Save your iPhone and hotspot Wi-Fi first. Recovery can request activation again after a Wi-Fi drop.
 - Turn off or restart the hotspot from a notification. Optionally repeat the shortcut after 0.8 seconds or schedule an off request 30 minutes, 1 hour or 2 hours after sending the on command.
 
+</div>
+
+<div align="left">
+
 - Install on Android 9 or later. Your device must support Bluetooth HID device mode.
 - Make your device discoverable for up to 300 seconds from Hotspot. Check HID availability, battery optimization and notification permissions in connection diagnostics.
+
+</div>
 
 ### PadLink 1.2.0
 
@@ -95,12 +103,20 @@ Switching iPhones or disconnecting no longer registers the keyboard twice. App u
 | :---: | :---: |
 | ![Liquid Glass](docs/liquid.jpg) | ![Classic](docs/classic.jpg) |
 
+<div align="left">
+
 - Switch between Liquid Glass and Classic in **Settings → Quick access**. Classic includes the original Glass, Minimal and Solid styles.
+
+</div>
 
 <details>
 <summary>PadLink 1.1.0</summary>
 
+<div align="left">
+
 - PadLink follows your system language and supports Korean, English, Simplified Chinese, Japanese and Russian. Other languages default to English. Select a language or enable haptics under **Settings → Dark mode**.
+
+</div>
 
 </details>
 
@@ -145,9 +161,13 @@ When an update appears, choose **Update** or **Later**. PadLink shows the prompt
 
 Select the iPhone on the Hotspot tab once. After the first successful keyboard connection, PadLink saves the device’s Bluetooth address and name locally.
 
+<div align="left">
+
 - **On / Off** in the app or widget reconnects to the saved iPhone and sends the requested combination once. Opening PadLink alone sends no keys.
 - **Connect now** connects the keyboard without sending a command. Select the phone again if it is missing from the paired devices list.
 - **Settings → Connection status → Change device** lets you choose another phone. **Forget** clears the saved phone and ends the keyboard session. Bluetooth pairing and the saved Wi-Fi network remain intact.
+
+</div>
 
 Look for **Ready to send** under Connection status. The keyboard connection is independent of O+ Connect notifications. Switching between PadLink tabs keeps the session open.
 
@@ -171,19 +191,27 @@ Open both links on your iPhone or scan the QR codes under **Guide** with the iPh
 <details>
 <summary>Create manually</summary>
 
+<div align="left">
+
 1. In **Shortcuts**, tap **+** and search for **Set Personal Hotspot**.
 2. Set the action to **On** and name it **Hotspot On**.
 3. Repeat with **Off** and name it **Hotspot Off**.
 4. Run each shortcut manually. Check that **Allow Others to Join** changes in your iPhone’s Personal Hotspot settings.
 
+</div>
+
 </details>
 
 ### 2. Connect your Android device as a keyboard
+
+<div align="left">
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
 2. Install [PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0).
 3. In PadLink, tap **Select iPhone** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **Keyboard connected** appears.
+
+</div>
 
 <a id="keys"></a>
 
@@ -204,11 +232,15 @@ In **Settings → Quick access**, add the widget and Quick Settings tile. If no 
 
 After connecting the iPhone as a keyboard host once, you can send commands without opening PadLink.
 
+<div align="left">
+
 - **Widget** — Tap On or Off. If an older widget still opens PadLink, remove it and add it again.
 - **Quick Settings tile** — The first tap requests On. Later taps alternate based on the last command sent successfully. If you changed the hotspot directly on the iPhone, use the widget to send a specific command.
 - **Highlighted controls** indicate that PadLink is sending a command or waiting for Wi-Fi. They do not confirm the iPhone’s hotspot state.
 - **Wi-Fi wait** lasts up to 90 seconds after sending On. Both highlights clear when the Android device joins the saved network. Tap Off or the tile to request Off while waiting.
 - **Permissions** — Turn on Bluetooth and grant Nearby devices access. To check Wi-Fi, enable Location and grant precise location access. Without a saved network or access to its name, PadLink can only report the send result. Some devices restrict background keyboard registration.
+
+</div>
 
 ### Save the hotspot network and disconnect the keyboard automatically
 
@@ -220,9 +252,13 @@ With automatic disconnect enabled, the app ends its keyboard session when the ne
 
 Since v2.0, PadLink checks [version information](update-v2.json) on launch. Disable automatic checks on the Updates tab if preferred. Bluetooth commands work offline.
 
+<div align="left">
+
 1. Tap the new version banner or **Updates → Install update**. You can follow download progress in the app.
 2. PadLink checks the SHA-256 digest, package name, version and signing certificate. It keeps the APK in its private cache.
 3. On the first install, enable **Allow from this source** for PadLink in Android settings, then return and approve installation. If you cancel, tap **Continue installation** to retry.
+
+</div>
 
 <a id="help"></a>
 
@@ -255,18 +291,26 @@ Check Nearby devices permission and Bluetooth pairing. If switching apps ended t
 
 Install JDK 17, Android SDK Platform 35, Build Tools 35.0.0 and zip. Set ANDROID_HOME and run these commands in Bash.
 
+<div align="left">
+
 ```bash
 bash build.sh
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks /path/to/your.jks --out local.apk unsigned.apk
 ```
 
+</div>
+
 An APK signed with a different key cannot replace the official build in place. The repository excludes the private signing key.
 
 ### Publishing a release
 
+<div align="left">
+
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
 - Sign the APK with the existing key. Publish PadLink-3.0.0.apk under v3.0.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
 - Verify the published file before updating update-v2.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
+
+</div>
 
 ### Verify the download
 
