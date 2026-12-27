@@ -1,4 +1,4 @@
-name: PadLink · publish210
+name: PadLink · install210
 on:
   push:
     branches: [check/padlink210]
@@ -13,31 +13,95 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: publish210
+      - name: install210
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          target=4cdcc41661636d2e750a4e7a92fa2f74b7753969
-          mkdir /tmp/clean
-          gh api repos/$GH_REPO/tarball/$target |tar xz -C /tmp/clean --strip-components=1
-          for p in AndroidManifest.xml src tests res update-v2.json; do diff -r "$p" "/tmp/clean/$p"; done
-          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "eb43050f724bef62726c2646df7858cd495089cb"
-          echo "$(jq -r .sha256 update-v2.json)  candidate.apk" |sha256sum -c -
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs candidate.apk |grep 12ea259e525a6e8aacf7337096bb3aed8344e6a309601b4b4b5672a2fd892842
-          cp candidate.apk PadLink-2.1.0.apk
-          gh release create v2.1.0 PadLink-2.1.0.apk --target "$target" --title 'PadLink 2.1.0' --latest --notes-file /tmp/clean/docs/releases/v2.1.0.md
-          curl -fsSL --retry 4 'https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk' -o public.apk
-          cmp candidate.apk public.apk
-          gh api repos/$GH_REPO/releases/latest |jq -e '.tag_name=="v2.1.0"'
+          curl -sSL --retry 3 -D /tmp/head https://raw.githubusercontent.com/WaraGe/Iphone_Android_Nonstophotspot/main/update-v2.json |cat
+          grep -iE 'cache-control|^age:|^expires:' /tmp/head || true
+          gh release download v2.0.1 -p PadLink-2.0.1.apk -O prior.apk
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          sudo chown "$USER" /dev/kvm
+          sdkmanager 'system-images;android-35;default;x86_64' 'emulator' >/tmp/sdklog
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd -n pad -d pixel_6 -k "system-images;android-35;default;x86_64" -p "$ANDROID_AVD_HOME/pad.avd" --force
+          if [ ! -f "$ANDROID_AVD_HOME/pad.ini" ]; then echo "path=$ANDROID_AVD_HOME/pad.avd" > "$ANDROID_AVD_HOME/pad.ini"; fi
+          dns=$(awk '/^nameserver/ && $2 !~ /^127/ {print $2;exit}' /run/systemd/resolve/resolv.conf || true)
+          emulator -avd pad -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -cores 2 -dns-server "${dns:-8.8.8.8}" >/tmp/emu 2>&1 &
+          timeout 180 adb wait-for-device
+          for i in {1..100}; do [ "$(adb shell getprop sys.boot_completed |tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell wm size 1080x2520
+          adb shell wm density 460
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell wm dismiss-keyguard
+          adb install -g prior.apk
+          adb shell appops set com.ukbuild.padlink REQUEST_INSTALL_PACKAGES allow
+          adb shell am start -n com.ukbuild.padlink/.Home
+          sleep 10
+          python - <<'PY'
+          import re,subprocess,time,xml.etree.ElementTree as ET
+          def adb(*cmd):
+              return subprocess.check_output(['adb','shell',*cmd],text=True)
+          def capture(name):
+              raw=subprocess.check_output(['adb','exec-out','screencap','-p'])
+              import io
+              from PIL import Image
+              im=Image.open(io.BytesIO(raw)).convert('RGB')
+              im.thumbnail((640,1700))
+              im.save('/tmp/final-'+name+'.jpg',quality=89)
+          def screen():
+              adb('uiautomator','dump','/sdcard/ui.xml')
+              nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
+              d={re.sub(' (ON|OFF)$','',n.get('content-desc') or n.get('text') or ''):n for n in nodes.iter('node')}
+              if 'Wait' in d and any('Launcher' in k for k in d):
+                  tap(d,'Wait')
+                  time.sleep(3)
+                  return screen()
+              return d
+          def tap(nodes,label):
+              assert label in nodes,list(nodes)
+              x,y,r,b=map(int,re.findall(r'\d+',nodes[label].get('bounds')))
+              adb('input','tap',str((x+r)//2),str((y+b)//2));time.sleep(.8)
+          def click(label):
+              tap(screen(),label)
+          d=screen()
+          print('OK launch',list(d)[:10],flush=True)
+          if 'Update available' not in d:
+              click('Update')
+              click('Check for updates')
+              time.sleep(5)
+              d=screen()
+              print('OK retry',list(d)[:10],flush=True)
+          assert any('2.1.0' in k for k in d),list(d)
+          if 'Update available' in d:tap(d,'Update')
+          else:tap(d,'Install update')
+          for i in range(7):
+              time.sleep(2)
+              d=screen()
+              print('OK download',list(d)[:9],flush=True)
+              if any('packageinstaller' in n.get('package','') for n in d.values()):break
+          assert any('packageinstaller' in n.get('package','') for n in d.values())
+          for k in d:
+              if k.lower() in ('update','install'):
+                  tap(d,k)
+                  break
+          time.sleep(7)
+          PY
+          adb shell dumpsys package com.ukbuild.padlink |grep versionName=2.1.0
+          echo OK installed
+          
       - name: Save results
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > publish210.txt
-          for f in publish210.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > install210.txt
+          for f in install210.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
