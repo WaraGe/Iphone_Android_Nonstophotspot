@@ -1,4 +1,4 @@
-name: PadLink · trial300
+name: PadLink · trial301
 on:
   push:
     branches: [check/padlink300]
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: trial300
+      - name: trial301
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -84,7 +84,7 @@ jobs:
               from PIL import Image
               im=Image.open(io.BytesIO(raw)).convert('RGB')
               im.thumbnail((640,1700))
-              im.save('/tmp/trial300-'+name+'.jpg',quality=89)
+              im.save('/tmp/trial301-'+name+'.jpg',quality=89)
           def screen():
               adb('uiautomator','dump','/sdcard/ui.xml')
               nodes=ET.fromstring(adb('cat','/sdcard/ui.xml'))
@@ -115,7 +115,7 @@ jobs:
               print('OK',prefix,flush=True)
               return k
           d=screen()
-          if 'Next' in d:adb('input','keyevent','4')
+          if 'NEXT' in d or 'Next' in d:adb('input','keyevent','4')
           time.sleep(1)
           print('OK Home',list(screen())[:12],flush=True)
           capture('home')
@@ -139,12 +139,12 @@ jobs:
           adb('wm','size','2000x1200')
           time.sleep(3)
           capture('wide')
-          check('Switch iPhone')
+          check('Choose iPhone')
           adb('wm','size','1080x2520')
           time.sleep(2)
           top()
           click('Settings')
-          click('Display · Theme')
+          if 'Display · Theme' in screen():click('Display · Theme')
           click(check('한국어'))
           top()
           click('핫스팟')
@@ -157,8 +157,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > trial300.txt
-          for f in /tmp/trial300-*.jpg trial300.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > trial301.txt
+          for f in /tmp/trial301-*.jpg trial301.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
