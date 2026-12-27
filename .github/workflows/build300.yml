@@ -1,4 +1,4 @@
-name: PadLink · install300
+name: PadLink · install301
 on:
   push:
     branches: [check/padlink300]
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: install300
+      - name: install301
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -79,7 +79,7 @@ jobs:
               print('OK retry',list(d)[:10],flush=True)
           assert any('3.0.0' in k for k in d),list(d)
           if 'Update available' in d:tap(d,'Update')
-          else:tap(d,'Install update')
+          else:tap(d,next(k for k in d if k.endswith('Install update')))
           for i in range(7):
               time.sleep(2)
               d=screen()
@@ -100,8 +100,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > install300.txt
-          for f in  install300.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > install301.txt
+          for f in  install301.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
