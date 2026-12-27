@@ -73,16 +73,19 @@ public final class Planner extends BroadcastReceiver {
     static final String[] ints="theme language widgetDesign widgetOpacity widgetSize widgetStyle interval waitSec limit repeat hold sleep autoOffMinutes plan30 plan31 plan30days plan31days dockMs shellAlpha goal".split(" ");
     static final int[] lo={0,-1,0,0,0,0,10,15,0,2,0,0,0,0,0,1,1,0,0,0};
     static final int[] hi={2,4,1,100,3,2,60,120,10,3,120,30,720,1439,1439,127,127,450,100,10240};
-    static void file(Home h,int code,Uri uri){
+    static void file(Home h,int code,Uri uri){file(h,code,uri,null);}
+    static void file(Home h,int code,Uri uri,char[] password){
         if(uri==null||!"content".equals(uri.getScheme()))return;
         new Thread(()->{
             try{
                 SharedPreferences p=Smart.p(h);
-                if(code==761){
+                if(code==761||code==763){
                     JSONObject o=new JSONObject().put("PadLink",1).put("autoDock",p.getBoolean("autoDock",true));
                     for(String k:flags)o.put(k,p.getBoolean(k,k.equals("notifControls")));
                     for(String k:ints)if(p.contains(k))o.put(k,p.getInt(k,0));
-                    try(OutputStream out=h.getContentResolver().openOutputStream(uri,"wt")){out.write(o.toString(2).getBytes("UTF-8"));}
+                    byte[] payload=o.toString(2).getBytes("UTF-8");
+                    if(code==763)payload=Vault.crypt(payload,password,true);
+                    try(OutputStream out=h.getContentResolver().openOutputStream(uri,"wt")){out.write(payload);}
                     h.runOnUiThread(()->h.toast(Lang.t(h,"설정을 저장했습니다.")));
                 }else{
                     ByteArrayOutputStream bytes=new ByteArrayOutputStream();
@@ -90,7 +93,7 @@ public final class Planner extends BroadcastReceiver {
                         byte[] buf=new byte[2048];int n;
                         while((n=in.read(buf))!=-1){if(bytes.size()+n>32768)throw new IOException();bytes.write(buf,0,n);}
                     }
-                    JSONObject o=new JSONObject(bytes.toString("UTF-8"));if(!Integer.valueOf(1).equals(o.get("PadLink")))throw new IOException();
+                    JSONObject o=new JSONObject(code==764?new String(Vault.crypt(bytes.toByteArray(),password,false),"UTF-8"):bytes.toString("UTF-8"));if(!Integer.valueOf(1).equals(o.get("PadLink")))throw new IOException();
                     Set<String> allowed=new HashSet<>(Arrays.asList(flags));allowed.addAll(Arrays.asList(ints));
                     allowed.add("PadLink");allowed.add("autoDock");
                     for(Iterator<String> it=o.keys();it.hasNext();)if(!allowed.contains(it.next()))throw new IOException();
@@ -117,7 +120,8 @@ public final class Planner extends BroadcastReceiver {
         }).start();
     }
     static void picker(Home h,int code){
-        Intent i=new Intent(code==761?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
+        Intent i=new Intent((code==761||code==763)?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(code>=763?(code==764?"*/*":"application/octet-stream"):"application/json");
+        if(code==763)i.putExtra(Intent.EXTRA_TITLE,"PadLink.pl3");
         if(code==761)i.putExtra(Intent.EXTRA_TITLE,"PadLink-settings.json");
         try{h.startActivityForResult(i,code);}catch(RuntimeException e){h.toast(Lang.t(h,"파일 앱을 사용할 수 없습니다."));}
     }
@@ -131,7 +135,11 @@ public final class Planner extends BroadcastReceiver {
         LinearLayout row=h.box(true);h.add(c,row,10);
         h.half(row,h.button(Lang.t(h,"내보내기"),h.WHITE,h.TEAL,()->picker(h,761)),0);
         h.half(row,h.button(Lang.t(h,"복원"),h.INK,0xffe6ecf2,()->picker(h,762)),8);
+        h.add(c,h.button(Lang.t(h,"암호화 백업"),h.INK,0xffe6ecf2,()->picker(h,763)),8);
+        h.add(c,h.button(Lang.t(h,"암호화 복원"),h.INK,0xffe6ecf2,()->picker(h,764)),8);
         c=h.card();h.text(c,"Tasker · MacroDroid",18,h.INK,true,0);
+        Plus.expire(h);
+        Plus.choice(h,c,"연동 코드 유효기간","tokenDays",0,new int[]{0,1,7,30,90}," d");
         String code=Smart.p(h).getString("bridge","");
         h.text(c,Lang.t(h,"명시적 브로드캐스트로 켜기·끄기를 요청합니다. 연결 코드는 신뢰하는 앱에만 입력하세요."),13,h.MUTED,false,6);
         if(!code.isEmpty())h.add(c,h.button(Lang.t(h,"연동 정보 보기"),h.INK,0xffe6ecf2,()->{
@@ -149,10 +157,10 @@ public final class Planner extends BroadcastReceiver {
         }),10);
         if(!code.isEmpty())h.add(c,h.button(Lang.t(h,"코드 재발급"),h.INK,0xffe6ecf2,()->{
             new AlertDialog.Builder(h).setMessage(Lang.t(h,"기존 코드가 즉시 폐기됩니다.")).setNegativeButton(android.R.string.cancel,null)
-                .setPositiveButton(android.R.string.ok,(d,i)->{Smart.p(h).edit().putString("bridge",UUID.randomUUID().toString()).apply();h.show(3);}).show();
+                .setPositiveButton(android.R.string.ok,(d,i)->{Smart.p(h).edit().putLong("tokenBorn",System.currentTimeMillis()).putString("bridge",UUID.randomUUID().toString()).apply();h.show(3);}).show();
         }),8);
         h.add(c,h.button(code.isEmpty()?Lang.t(h,"연동 켜기"):Lang.t(h,"연동 해제 및 코드 폐기"),h.WHITE,h.TEAL,()->{
-            Smart.p(h).edit().putString("bridge",code.isEmpty()?UUID.randomUUID().toString():"").apply();h.show(3);
+            Smart.p(h).edit().putLong("tokenBorn",System.currentTimeMillis()).putString("bridge",code.isEmpty()?UUID.randomUUID().toString():"").apply();h.show(3);
         }),10);
     }
 }

@@ -58,6 +58,7 @@ final class Updates {
         return c;
     }
     int progress=-1;
+    String notes="";
     private HttpURLConnection metadata(boolean manual) throws IOException{
         String url=manual?META+"?check="+System.currentTimeMillis():META;
         try{return connection(url);}
@@ -84,6 +85,9 @@ final class Updates {
                 }finally{c.disconnect();}
                 JSONObject meta=new JSONObject(bytes.toString("UTF-8"));
                 if(!home.getPackageName().equals(meta.getString("package")))throw new IOException();
+                if(prefs.getBoolean("beta",false)&&meta.has("beta")&&meta.getJSONObject("beta").getLong("versionCode")>meta.getLong("versionCode"))meta=meta.getJSONObject("beta");
+                if(!home.getPackageName().equals(meta.getString("package")))throw new IOException();
+                notes=meta.optString(Lang.mode(home)==0?"notesKo":"notes","");if(notes.length()>350)notes=notes.substring(0,350);
                 long next=meta.getLong("versionCode");
                 String name=meta.getString("version");
                 if(!name.matches("[0-9]{1,4}([.][0-9]{1,4}){1,2}"))throw new IOException();

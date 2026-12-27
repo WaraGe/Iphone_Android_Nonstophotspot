@@ -1,0 +1,38 @@
+name: PadLink · compile300
+on:
+  push:
+    branches: [check/padlink300]
+    paths: ['.github/workflows/build300.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: compile300
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          bash build.sh
+          cp unsigned.apk compile300.apk
+          sha256sum compile300.apk
+          sha=$(sha256sum unsigned.apk |cut -d" " -f1)
+          jq -c --arg sha "$sha" ' .sha256=$sha | .versionCode=50 | .version="3.0.0"' update-v2.json >/tmp/manifest.json
+          cp /tmp/manifest.json update-v2.json
+          bash test.sh
+      - name: Save results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > compile300.txt
+          for f in compile300.apk compile300.txt; do
+            test -f "$f" || continue
+            base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
+          done

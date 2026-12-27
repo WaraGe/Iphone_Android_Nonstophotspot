@@ -36,7 +36,8 @@ public final class PadWidget extends AppWidgetProvider {
         int size=size(c),limit=capWidth(size);
         if(size==1)height=Math.min(height,104);
         if(size==2)height=Math.min(height,118);
-        RemoteViews v=new RemoteViews(c.getPackageName(),glass?R.layout.liquid:R.layout.widget);
+        boolean swap=Smart.p(c).getBoolean("swap",false);
+        RemoteViews v=new RemoteViews(c.getPackageName(),swap?(glass?R.layout.liquid_reverse:R.layout.widget_reverse):(glass?R.layout.liquid:R.layout.widget));
         v.setInt(R.id.shell_image,"setAlpha",Math.round(2.55f*HotspotService.prefs(c).getInt("shellAlpha",100)));
         int dp=TypedValue.COMPLEX_UNIT_DIP;
         int header=height==84?34:height==146?50:42;
@@ -55,7 +56,7 @@ public final class PadWidget extends AppWidgetProvider {
         }
         HotspotService service=preview?null:HotspotService.running;
         int key=preview?0:HotspotService.activeKey();
-        v.setTextViewText(R.id.open,preview?"PadLink":key==0&&Session.enabled(c)?Session.read(c):Lang.t(c,HotspotService.caption(c)));
+        v.setTextViewText(R.id.open,preview?"PadLink":key==0&&Session.enabled(c)?(Smart.p(c).getBoolean("widgetRate",false)?Usage.rate(c):Session.read(c)):Lang.t(c,HotspotService.caption(c)));
         v.setTextViewText(R.id.enable,Lang.t(c,key==30?(service!=null&&service.waiting?"연결 대기":"켜는 중…"):"켜기"));
         v.setTextViewText(R.id.disable,Lang.t(c,key==31?"끄는 중…":"끄기"));
         v.setContentDescription(R.id.launch_app,Lang.t(c,"PadLink 열기"));

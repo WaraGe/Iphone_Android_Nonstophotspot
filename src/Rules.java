@@ -94,13 +94,24 @@ final class Rules {
 
     private final AutoMonitor m;
     private boolean listening,selected;
-    private long cursor,exit;
+    private long cursor,exit,retryAt;
+    private int retries;
+    void wake(){if(!apps(m).isEmpty()){m.handler.removeCallbacks(tick);m.handler.postDelayed(tick,800);}}
     Rules(AutoMonitor service){m=service;}
     final BroadcastReceiver bt=new BroadcastReceiver(){
         public void onReceive(Context c,Intent i){
-            if(!BluetoothDevice.ACTION_ACL_CONNECTED.equals(i.getAction()))return;
+            if(BluetoothAdapter.ACTION_STATE_CHANGED.equals(i.getAction())){
+                if(i.getIntExtra(BluetoothAdapter.EXTRA_STATE,-1)==BluetoothAdapter.STATE_ON&&Smart.p(m).getBoolean("btResume",false))
+                    m.handler.postDelayed(()->{if(!m.ending&&Smart.p(m).getBoolean("btResume",false)&&Smart.p(m).getBoolean("lastOn",false)&&!Smart.wifi(m))m.autoOn();},5000);
+                return;
+            }
             BluetoothDevice d=i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
-            if(d!=null&&d.getAddress().equals(device(m))&&!d.getAddress().equals(Smart.p(m).getString("lastHidAddress","")))m.autoOn();
+            if(d==null)return;
+            boolean connected=BluetoothDevice.ACTION_ACL_CONNECTED.equals(i.getAction());
+            if(Smart.p(m).getBoolean("profilesAuto",false)&&d.getAddress().equals(Smart.p(m).getString("profile3.device",""))){
+                Smart.p(m).edit().putBoolean("carConnected",connected).apply();Plus.autoProfile(m);
+            }
+            if(connected&&d.getAddress().equals(device(m))&&!d.getAddress().equals(Smart.p(m).getString("lastHidAddress","")))m.autoOn();
         }
     };
     void stop(){
@@ -109,13 +120,14 @@ final class Rules {
     }
     void configure(){
         stop();
-        if(!device(m).isEmpty())try{
+        if(!device(m).isEmpty()||Smart.p(m).getBoolean("profilesAuto",false)||Smart.p(m).getBoolean("btResume",false))try{
             IntentFilter f=new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
+            f.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);f.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
             if(Build.VERSION.SDK_INT>=33)m.registerReceiver(bt,f,Context.RECEIVER_EXPORTED);
             else m.registerReceiver(bt,f);
             listening=true;
         }catch(RuntimeException ignored){}
-        selected=false;exit=0;cursor=System.currentTimeMillis();
+        selected=false;exit=0;retries=0;cursor=System.currentTimeMillis();
         if(!apps(m).isEmpty())m.handler.postDelayed(tick,3500);
     }
     final Runnable tick=new Runnable(){
@@ -127,11 +139,11 @@ final class Rules {
                 try{sample(now);}catch(RuntimeException ignored){exit=0;}
             }else{exit=0;selected=false;}
             if(awake)cursor=now;
-            m.handler.postDelayed(this,awake?5000:30000);
+            m.handler.postDelayed(this,awake?(selected||exit>0?5000:10000):60000);
         }
     };
     void sample(long now){
-        UsageEvents events=m.getSystemService(UsageStatsManager.class).queryEvents(Math.max(cursor,now-35000),now);
+        UsageEvents events=m.getSystemService(UsageStatsManager.class).queryEvents(Math.max(cursor,now-300000),now);
         if(events==null)return;
         UsageEvents.Event e=new UsageEvents.Event();
         String top=null;
@@ -142,8 +154,11 @@ final class Rules {
         SharedPreferences p=Smart.p(m);
         if(top!=null){
             boolean next=apps(m).contains(top);
-            if(next&&!selected&&!p.getBoolean("lastOn",false)&&!Smart.wifi(m))m.autoOn(true);
+            if(next&&!selected){retries=0;retryAt=0;}
             selected=next;
+        }
+        if(selected&&!p.getBoolean("lastOn",false)&&!Smart.wifi(m)&&!Smart.blocked(m)&&retries<3&&now>=retryAt){
+            m.autoOn(true);retries++;retryAt=now+95000;
         }
         if(selected||!p.getBoolean("appOwner",false)){exit=0;return;}
         if(top!=null&&exit==0)exit=SystemClock.elapsedRealtime();

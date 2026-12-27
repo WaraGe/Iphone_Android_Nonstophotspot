@@ -19,12 +19,17 @@ final class Session {
         ConnectivityManager cm=c.getSystemService(ConnectivityManager.class);
         Network n=cm==null?null:cm.getActiveNetwork();
         NetworkCapabilities caps=n==null?null:cm.getNetworkCapabilities(n);
-        wifi=caps!=null&&caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)&&!caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN);
+        boolean vpn=caps!=null&&caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN);
+        wifi=caps!=null&&caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+        if(vpn&&!name.isEmpty())wifi=true;
         valid=wifi&&caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-        String bt=hid?Lang.t(c,"BT 연결"):Lang.t(c,"BT 대기");
+        boolean connected=!name.isEmpty()&&name.equals(hot);
+        Usage.confirm(c,connected);
+        String bt=(vpn?"VPN · ":"")+(hid?Lang.t(c,"BT 연결"):Lang.t(c,"BT 대기"));
         String signal=wifi?(valid?Lang.t(c,"인터넷 확인"):Lang.t(c,"Wi-Fi · 확인 중")):Lang.t(c,"Wi-Fi 없음");
         long t=SystemClock.elapsedRealtime(),rx=TrafficStats.getTotalRxBytes(),tx=TrafficStats.getTotalTxBytes();
-        Usage.sample(c,wifi&&name.equals(hot)?name:"",t,rx,tx);
+        Usage.sample(c,wifi&&!vpn&&connected?name:"",t,rx,tx);
+        if(vpn&&connected)return bt+" · "+Lang.t(c,"핫스팟 연결됨")+" · "+Lang.t(c,"측정 불가");
         long start=p.getLong("since",0),base=p.getLong("bytes",0);
         if(!wifi||name.isEmpty()||!name.equals(hot)){
             if(start!=0)p.edit().remove("since").remove("bytes").apply();
@@ -43,7 +48,7 @@ final class Session {
         h.text(c,Lang.t(h,"위젯과 사용량"),18,h.INK,true,0);
         
         h.text(c,Lang.t(h,"등록한 Wi-Fi를 처음 확인한 시점부터 태블릿 전체 송수신량을 추정합니다. 통신사 사용량과 다를 수 있습니다."),13,h.MUTED,false,9);
-        Usage.panel(h,c);
+        Usage.panel(h,c);Usage.more(h,c);
         h.add(c,h.toggleRow(Lang.t(h,"위젯 실시간 표시"),Lang.t(h,"모니터 실행 중 약 30초마다 갱신합니다. 배터리 사용량이 늘 수 있습니다."),"live",false,()->{
             AutoMonitor.sync(h);PadWidget.refresh(h);
         }),10);

@@ -10,7 +10,7 @@ import java.util.*;
 public final class Smart extends BroadcastReceiver {
     static SharedPreferences p(Context c){return HotspotService.prefs(c);}
     static boolean extra(Context c){
-        return Rules.active(c)||Session.enabled(c)||p(c).getInt("sleep",0)>0||p(c).getBoolean("roam",false);
+        return Plus.extra(c)||Rules.active(c)||Session.enabled(c)||p(c).getInt("sleep",0)>0||p(c).getBoolean("roam",false);
     }
     static boolean wifi(Context c){
         ConnectivityManager cm=c.getSystemService(ConnectivityManager.class);
@@ -23,8 +23,7 @@ public final class Smart extends BroadcastReceiver {
     static boolean paused(Context c){return p(c).getLong("pauseUntil",0)>System.currentTimeMillis();}
     static boolean blocked(Context c){
         SharedPreferences q=p(c);
-        return Rules.powerBlocked(c)||paused(c)||q.getLong("holdUntil",0)>System.currentTimeMillis()
-            ||(q.getBoolean("safeWifi",false)&&wifi(c));
+        return !Plus.reason(c).isEmpty();
     }
     static void sent(Context c,int k){
         SharedPreferences q=p(c);
@@ -81,7 +80,7 @@ public final class Smart extends BroadcastReceiver {
         new AlertDialog.Builder(h).setTitle(Lang.t(h,"자동화 일시정지")).setItems(new String[]{Lang.t(h,"바로 재개"),Lang.t(h,"30분"),Lang.t(h,"1시간"),Lang.t(h,"오늘 자정까지")},(d,i)->{
             Calendar cal=Calendar.getInstance();cal.add(Calendar.DATE,1);cal.set(Calendar.HOUR_OF_DAY,0);cal.set(Calendar.MINUTE,0);cal.set(Calendar.SECOND,0);
             long end=i==0?0:i==3?cal.getTimeInMillis():System.currentTimeMillis()+i*1800000L;
-            p(h).edit().putLong("pauseUntil",end).remove("holdUntil").apply();
+            p(h).edit().putLong("pauseUntil",end).apply();
             h.show(h.page);
         }).show();
     }

@@ -59,10 +59,10 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         }
         p.edit().putString("log",history.toString()).putString("shortcutResult",text).putLong("resultTime",now).apply();refresh(c);
     }
-    static void error(Context c,String text){
+    static void error(Context c,String text){Plus.feedback(c,false);
         result(c,text);Toast.makeText(c,Lang.t(c,text),Toast.LENGTH_SHORT).show();
     }
-    static void sent(Context c,int k){Smart.sent(c,k);
+    static void sent(Context c,int k){Smart.sent(c,k);Usage.command(c,k);
         prefs(c).edit().putBoolean("appOwner",k==30&&c instanceof HotspotService&&((HotspotService)c).byApp).putBoolean("lastOn",k==30).apply();
         if(k==30)AutoMonitor.scheduleAutoOff(c);else AutoMonitor.cancelAutoOff(c);
         result(c,k==30?"켜기 전송됨":"끄기 전송됨");
