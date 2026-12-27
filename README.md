@@ -1,5 +1,7 @@
 <div align="center">
 
+<div align="center">
+
 [한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)　·　[日本語](README.ja.md)　·　[Русский](README.ru.md)
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
@@ -277,3 +279,5 @@ bash build.sh
 ### 참고 문서
 
 [Apple 전체 키보드 접근](https://support.apple.com/ko-kr/guide/iphone/ipha4375873f/ios) · [Android BluetoothHidDevice](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice)
+
+</div>

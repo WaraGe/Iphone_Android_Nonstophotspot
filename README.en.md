@@ -1,5 +1,7 @@
 <div align="center">
 
+<div align="center">
+
 [한국어](README.md)　·　[English](README.en.md)　·　[简体中文](README.zh-CN.md)　·　[日本語](README.ja.md)　·　[Русский](README.ru.md)
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
@@ -79,17 +81,13 @@ Switching iPhones or disconnecting no longer registers the keyboard twice. App u
 
 [PadLink 1.4.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v1.4.0)
 
-## PadLink 1.3.1
+### PadLink 1.3.x
 
 - Under **Settings → Automation**, optionally request hotspot activation when charging begins, the screen wakes or the device reboots. Save your iPhone and hotspot Wi-Fi first. Recovery can request activation again after a Wi-Fi drop.
 - Turn off or restart the hotspot from a notification. Optionally repeat the shortcut after 0.8 seconds or schedule an off request 30 minutes, 1 hour or 2 hours after sending the on command.
-- Connection diagnostics shows the five latest actions. Only notification buttons are enabled by default. Battery restrictions may delay automation.
-
-## PadLink 1.3.0
 
 - Install on Android 9 or later. Your device must support Bluetooth HID device mode.
 - Make your device discoverable for up to 300 seconds from Hotspot. Check HID availability, battery optimization and notification permissions in connection diagnostics.
-- Enable **Auto-reconnect** in Settings to retry the last iPhone up to three times after an unexpected disconnect while the app is open. It is off by default and skips manual disconnects.
 
 ### PadLink 1.2.0
 
@@ -98,18 +96,11 @@ Switching iPhones or disconnecting no longer registers the keyboard twice. App u
 | ![Liquid Glass](docs/liquid.jpg) | ![Classic](docs/classic.jpg) |
 
 - Switch between Liquid Glass and Classic in **Settings → Quick access**. Classic includes the original Glass, Minimal and Solid styles.
-- Choose Auto, Small, Medium or Large. If space is limited, long-press the widget on your home screen and expand its frame.
-- Preview the design and button opacity in settings. Tap the header to open PadLink or use On and Off to send commands directly.
 
 <details>
 <summary>PadLink 1.1.0</summary>
 
-
 - PadLink follows your system language and supports Korean, English, Simplified Chinese, Japanese and Russian. Other languages default to English. Select a language or enable haptics under **Settings → Dark mode**.
-- The four settings tabs are Display · Theme / Behavior · Automation / Connection / Quick access. Find fonts and icons together under **Theme**.
-- In **Quick access**, choose Glass, Minimal or Solid and adjust button opacity. The transparent widget sends On and Off directly. Tap ↗ to open PadLink.
-- **Connection** shows up to five recent results with timestamps. Clear the log or copy diagnostics without device addresses or Wi-Fi names.
-- Read release notes in the Update tab. The buttons and QR codes above link to the two iPhone shortcuts.
 
 </details>
 
@@ -135,30 +126,30 @@ The app interface and screenshots are in Korean. The four icons along the bottom
 
 | Tab | What you can do |
 | --- | --- |
-| Hotspot · 핫스팟 | Select an iPhone and send the On or Off command |
-| Guide · 사용법 | Set up iPhone shortcuts and assign keys |
-| Updates · 업데이트 | Check for and install updates, view the developer profile and project page |
-| Settings · 설정 | Dark mode, Theme, Connection and Quick access |
+| Hotspot | Select an iPhone and send the On or Off command |
+| Guide | Set up iPhone shortcuts and assign keys |
+| Updates | Check for and install updates, view the developer profile and project page |
+| Settings | Dark mode, Theme, Connection and Quick access |
 
 Tap an icon or swipe across the bar to switch tabs. Press and hold an icon to see its label. A red dot on Updates means a new version is available. The tab also links to [WaraGe](https://github.com/WaraGe) and the [project overview](README.en.md).
 
-**Settings → Display · Theme → Icon (아이콘)** lets you change the home screen icon. A check mark identifies the current choice. Pick **Aurora Link (오로라 링크)** to restore the default.
+**Settings → Display · Theme → Icon** lets you change the home screen icon. A check mark identifies the current choice. Pick **Aurora Link** to restore the default.
 
-**Settings → Display · Theme (화면 · 테마)** defaults to Auto (자동), which follows the system theme. On (켜기) and Off (끄기) override the system setting and persist across launches.
+**Settings → Display · Theme** defaults to Auto, which follows the system theme. On and Off override the system setting and persist across launches.
 
-**Settings → Display · Theme → Font (글꼴)** lets you preview and apply a TTF or OTF file up to 32 MB. The font stays in PadLink. You can restore the system font at any time. You may need to reconnect the keyboard after leaving the app to select a file.
+**Settings → Display · Theme → Font** lets you preview and apply a TTF or OTF file up to 32 MB. The font stays in PadLink. You can restore the system font at any time. You may need to reconnect the keyboard after leaving the app to select a file.
 
-When an update appears, choose **Update (업데이트)** or **Later (나중에)**. PadLink shows the prompt once per version while the app process is running.
+When an update appears, choose **Update** or **Later**. PadLink shows the prompt once per version while the app process is running.
 
 ### Remember an iPhone
 
 Select the iPhone on the Hotspot tab once. After the first successful keyboard connection, PadLink saves the device’s Bluetooth address and name locally.
 
 - **On / Off** in the app or widget reconnects to the saved iPhone and sends the requested combination once. Opening PadLink alone sends no keys.
-- **Connect now (바로 연결)** connects the keyboard without sending a command. Select the phone again if it is missing from the paired devices list.
-- **Settings → Connection status (연결 확인) → Change device (기기 변경)** lets you choose another phone. **Forget (기억 지우기)** clears the saved phone and ends the keyboard session. Bluetooth pairing and the saved Wi-Fi network remain intact.
+- **Connect now** connects the keyboard without sending a command. Select the phone again if it is missing from the paired devices list.
+- **Settings → Connection status → Change device** lets you choose another phone. **Forget** clears the saved phone and ends the keyboard session. Bluetooth pairing and the saved Wi-Fi network remain intact.
 
-Look for **단축키 전송 준비 완료** (Ready to send) under Connection status. The keyboard connection is independent of O+ Connect notifications. Switching between PadLink tabs keeps the session open.
+Look for **Ready to send** under Connection status. The keyboard connection is independent of O+ Connect notifications. Switching between PadLink tabs keeps the session open.
 
 </details>
 
@@ -173,7 +164,7 @@ Look for **단축키 전송 준비 완료** (Ready to send) under Connection sta
 
 ### 1. Add the iPhone shortcuts
 
-Open both links on your iPhone or scan the QR codes under **Guide (사용법)** with the iPhone camera. Skip this step if the shortcuts are installed. Assign the keys separately in [step 3](#keys).
+Open both links on your iPhone or scan the QR codes under **Guide** with the iPhone camera. Skip this step if the shortcuts are installed. Assign the keys separately in [step 3](#keys).
 
 [![Enable hotspot](docs/shortcut-en-on.svg)](https://www.icloud.com/shortcuts/b7cc111f6c814d4a82384d76876b9125)　[![Disable hotspot](docs/shortcut-en-off.svg)](https://www.icloud.com/shortcuts/1b438c12e0ba418ab6820beef6da96b5)
 
@@ -191,8 +182,8 @@ Open both links on your iPhone or scan the QR codes under **Guide (사용법)** 
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
 2. Install [PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0).
-3. In PadLink, tap **Select iPhone (아이폰 선택)** and grant the Nearby devices permission. Tap again if needed.
-4. Choose your iPhone and keep PadLink open until **가상 키보드 연결됨** (Keyboard connected) appears.
+3. In PadLink, tap **Select iPhone** and grant the Nearby devices permission. Tap again if needed.
+4. Choose your iPhone and keep PadLink open until **Keyboard connected** appears.
 
 <a id="keys"></a>
 
@@ -202,14 +193,14 @@ Open **Settings → Accessibility → Keyboards & Typing → Full Keyboard Acces
 
 | PadLink button | Keys sent | iPhone shortcut |
 | --- | --- | --- |
-| On · 켜기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | Hotspot On · 개인용 핫스팟 켬 |
-| Off · 끄기 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> | Hotspot Off · 개인용 핫스팟 끔 |
+| On | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | Hotspot On |
+| Off | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> | Hotspot Off |
 
 If you used F8, reassign only Hotspot On to Ctrl + Shift + 1. Existing assignments for 1 and 2 still work.
 
 ### 4. Use the widget and Quick Settings tile
 
-In **Settings → Quick access (빠른 실행)**, add the widget and Quick Settings tile. If no prompt appears, look for PadLink in the launcher’s widget picker or the Control Center editor.
+In **Settings → Quick access**, add the widget and Quick Settings tile. If no prompt appears, look for PadLink in the launcher’s widget picker or the Control Center editor.
 
 After connecting the iPhone as a keyboard host once, you can send commands without opening PadLink.
 
@@ -221,7 +212,7 @@ After connecting the iPhone as a keyboard host once, you can send commands witho
 
 ### Save the hotspot network and disconnect the keyboard automatically
 
-Go to **Hotspot → Keyboard auto-disconnect → Choose Wi-Fi (Wi-Fi 선택)**. Join your iPhone’s hotspot, entering its password on the first connection. Tap **Save current Wi-Fi (현재 Wi-Fi 등록)** and confirm the name. PadLink does not store the password. Use the switch next to the saved network to turn automatic disconnect on or off.
+Go to **Hotspot → Keyboard auto-disconnect → Choose Wi-Fi**. Join your iPhone’s hotspot, entering its password on the first connection. Tap **Save current Wi-Fi** and confirm the name. PadLink does not store the password. Use the switch next to the saved network to turn automatic disconnect on or off.
 
 With automatic disconnect enabled, the app ends its keyboard session when the network name matches and the Android device has an IPv4 address. Choose a unique name because networks with the same name cannot be distinguished. If already connected to the hotspot, reconnect the keyboard to send Off. Leaving the app can end a manual keyboard session. Quick access releases its keyboard registration when the request finishes.
 
@@ -229,39 +220,9 @@ With automatic disconnect enabled, the app ends its keyboard session when the ne
 
 Since v2.0, PadLink checks [version information](update-v2.json) on launch. Disable automatic checks on the Updates tab if preferred. Bluetooth commands work offline.
 
-1. Tap the new version banner or **Updates → Install update (업데이트 설치)**. You can follow download progress in the app.
+1. Tap the new version banner or **Updates → Install update**. You can follow download progress in the app.
 2. PadLink checks the SHA-256 digest, package name, version and signing certificate. It keeps the APK in its private cache.
-3. On the first install, enable **Allow from this source** for PadLink in Android settings, then return and approve installation. If you cancel, tap **Continue installation (설치 계속하기)** to retry.
-
-<details>
-<summary>1.0.0 · Stable release</summary>
-
-- Home now identifies the virtual Bluetooth keyboard. The guide includes QR codes and sharing links for both iPhone shortcuts.
-- Save Wi-Fi and manage automatic keyboard disconnection below the hotspot controls. Existing settings carry over.
-- Add the tile and widget from **Settings → Quick access**. The widget now has a transparent background with translucent buttons.
-
-<details>
-<summary>Earlier changes</summary>
-
-- Light mode pairs the sky blue and mint of Aurora Link with white cards and navy text.
-- Connection status and iPhone selection now sit at the top. Tap the mint **On** tile or the peach **Off** tile. Bluetooth settings and keyboard disconnect are below them.
-- Dark mode uses the same layout. Your keyboard shortcuts stay the same.
-
-- **Icons** — Aurora Link is the new default in v1.0 Beta. All ten previous icons, including Blue Wave, are still available. The launcher may take a moment to refresh.
-- **Dialogs** — Rounded cards and pill buttons follow the app theme and font. The update prompt compares the installed and available versions.
-- **Hotspot commands** — Ctrl + Shift + 1 and 2 replace the separate F8 and O+ Connect buttons.
-- **Reconnection** — PadLink remembers the last successfully connected iPhone. Change or forget it without removing Bluetooth pairing.
-- **Automatic disconnect** — End the keyboard session when the Android device joins the saved hotspot network.
-- **Diagnostics** — Check permissions, Bluetooth, pairing, the selected phone and keyboard registration. Improved timeout messages and background key transmission keep the interface responsive.
-- **Quick access** — Send commands from the widget or tile and track the wait for Wi-Fi on both.
-- **Navigation** — A floating bar with blur and refraction supports taps, swipes and long-press labels. The main screen has fewer headings and duplicate buttons.
-- **Appearance** — Choose light, dark or system mode. Preview custom fonts and restore the default.
-- **Help** — Follow the in-app setup guide or open the developer profile and project page.
-- **Updates** — A red dot and a dialog announce updates. PadLink verifies the APK before opening Android’s installer. Automatic checks are optional.
-
-</details>
-
-</details>
+3. On the first install, enable **Allow from this source** for PadLink in Android settings, then return and approve installation. If you cancel, tap **Continue installation** to retry.
 
 <a id="help"></a>
 
@@ -277,7 +238,7 @@ Unlock the iPhone and try from its Home Screen. Check that Full Keyboard Access 
 <details>
 <summary><strong>A blue outline appears or the iPhone keyboard disappears.</strong></summary>
 
-The outline indicates Full Keyboard Access focus. Shorten the auto-hide delay under Appearance. Tap **Disconnect keyboard (키보드 종료)** in PadLink to use the onscreen keyboard again.
+The outline indicates Full Keyboard Access focus. Shorten the auto-hide delay under Appearance. Tap **Disconnect keyboard** in PadLink to use the onscreen keyboard again.
 
 </details>
 
@@ -318,3 +279,5 @@ An APK signed with a different key cannot replace the official build in place. T
 ### References
 
 [Apple Full Keyboard Access](https://support.apple.com/en-us/guide/iphone/ipha4375873f/ios) · [Android BluetoothHidDevice](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice)
+
+</div>
