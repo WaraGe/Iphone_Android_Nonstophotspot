@@ -225,7 +225,7 @@ public final class AutoMonitor extends Service {
         SharedPreferences p=prefs(this);
         power=p.getBoolean("autoOnPower",false);
         screen=p.getBoolean("autoOnScreen",false);
-        recoverEnabled=p.getBoolean("roam",false)||p.getBoolean("wifiRecover",false)&&!p.getString("hotspot","").isEmpty();
+        recoverEnabled=p.getBoolean("profilesAuto",false)||p.getBoolean("roam",false)||p.getBoolean("wifiRecover",false)&&!p.getString("hotspot","").isEmpty();
         keepAlive=keepAliveEnabled(p,keepPaused);
         boolean fromBoot=i!=null&&"boot".equals(i.getAction());
         if(fromBoot&&bootOn(this))bootPending=true;
@@ -240,16 +240,16 @@ public final class AutoMonitor extends Service {
     }
     final Runnable widgetPulse=new Runnable(){
         public void run(){
-            if(ending||(!Session.enabled(AutoMonitor.this)&&prefs(AutoMonitor.this).getInt("goal",0)==0))return;
-            Session.read(AutoMonitor.this);
+            if(ending||(!Plus.extra(AutoMonitor.this)&&!Session.enabled(AutoMonitor.this)&&prefs(AutoMonitor.this).getInt("goal",0)==0))return;
+            Plus.autoProfile(AutoMonitor.this);Session.read(AutoMonitor.this);
             boolean awake=getSystemService(PowerManager.class).isInteractive();
             if(awake&&Session.enabled(AutoMonitor.this))PadWidget.refresh(AutoMonitor.this);
-            handler.postDelayed(this,awake?30000:60000);
+            handler.postDelayed(this,prefs(AutoMonitor.this).getLong("connectAt",0)>0?5000:awake?30000:60000);
         }
     };
     final Rules rules=new Rules(this);
     void configure(){
-        rules.configure();
+        rules.configure();Plus.autoProfile(this);
         handler.removeCallbacks(widgetPulse);handler.post(widgetPulse);
         boolean wantEvents=Smart.extra(this)||power||screen||bootPending;
         if(wantEvents&&!eventsRegistered){
@@ -258,6 +258,7 @@ public final class AutoMonitor extends Service {
                     String a=intent==null?null:intent.getAction();
                     if(a==null)return;
                     if(Intent.ACTION_SCREEN_OFF.equals(a))Smart.sleep(c,true);
+                    else if(Intent.ACTION_POWER_DISCONNECTED.equals(a)&&prefs(c).getBoolean("unplug",false))Plus.safeOff(c);
                     else if(Intent.ACTION_POWER_CONNECTED.equals(a))onPower();
                     else if(Intent.ACTION_SCREEN_ON.equals(a)||Intent.ACTION_USER_PRESENT.equals(a))onScreen(a);
                 }
@@ -265,7 +266,7 @@ public final class AutoMonitor extends Service {
             IntentFilter f=new IntentFilter();
             f.addAction(Intent.ACTION_SCREEN_ON);f.addAction(Intent.ACTION_SCREEN_OFF);
             f.addAction(Intent.ACTION_USER_PRESENT);
-            f.addAction(Intent.ACTION_POWER_CONNECTED);
+            f.addAction(Intent.ACTION_POWER_CONNECTED);f.addAction(Intent.ACTION_POWER_DISCONNECTED);
             try{
                 if(Build.VERSION.SDK_INT>=33)registerReceiver(events,f,Context.RECEIVER_NOT_EXPORTED);
                 else registerReceiver(events,f);
@@ -565,7 +566,7 @@ public final class AutoMonitor extends Service {
         }catch(RuntimeException ignored){return "";}
     }
     boolean wasTrusted;
-    final Runnable settle=()->Smart.net(this);
+    final Runnable settle=()->{Plus.autoProfile(this);Smart.net(this);};
     void configureWifi(){
         wasTrusted=prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi());
         if(recoverEnabled&&wifiCallback==null){
@@ -616,7 +617,8 @@ public final class AutoMonitor extends Service {
     void recover(){if(Smart.blocked(this)||prefs(this).getStringSet("trusted",java.util.Collections.emptySet()).contains(currentWifi()))return;
         SharedPreferences p=prefs(this);
         long now=System.currentTimeMillis();
-        if(now-p.getLong("wifiRecoverAt",0)<RECOVER_COOLDOWN||now-p.getLong("autoLastOn",0)<AUTO_COOLDOWN)return;
+        long remaining=Math.max(RECOVER_COOLDOWN-(now-p.getLong("wifiRecoverAt",0)),AUTO_COOLDOWN-(now-p.getLong("autoLastOn",0)));
+        if(remaining>0){handler.removeCallbacks(delayedRecovery);handler.postDelayed(delayedRecovery,Math.min(remaining,RECOVER_COOLDOWN)+250);return;}
         p.edit().putLong("wifiRecoverAt",now).putLong("autoLastOn",now).apply();
         KeyguardManager km=getSystemService(KeyguardManager.class);
         if(km!=null&&km.isDeviceLocked()){
@@ -630,7 +632,7 @@ public final class AutoMonitor extends Service {
     void onPower(){
         if(power)autoOn();
     }
-    void onScreen(String action){Smart.sleep(this,false);
+    void onScreen(String action){rules.wake();Smart.sleep(this,false);
         if(bootPending){tryBoot();return;}
         if(screen)autoOn();
     }

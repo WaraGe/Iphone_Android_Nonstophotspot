@@ -59,7 +59,7 @@ final class GlassBar extends LinearLayout {
                 int delta=y-oldY;
                 if((travel>0 && delta<0)||(travel<0 && delta>0)) travel=0;
                 travel+=delta;
-                if(!hidden && travel>=16*unit) slide(true);
+                if(!hidden && travel>=Smart.p(getContext()).getInt("threshold",16)*unit) slide(true);
                 else if(hidden && travel<=-6*unit) slide(false);
             }else resetDock();
             if(getVisibility()==VISIBLE) invalidate();
@@ -167,7 +167,8 @@ final class GlassBar extends LinearLayout {
                 rc.translate(body.getLeft(),body.getTop()-source.getScrollY());
                 body.draw(rc);
             }finally{backdrop.endRecording();}
-            RenderEffect blur=RenderEffect.createBlurEffect(unit*8,unit*8,Shader.TileMode.CLAMP);
+            float strength=Smart.p(getContext()).getInt("blur",8)*unit;
+            RenderEffect blur=RenderEffect.createBlurEffect(strength,strength,Shader.TileMode.CLAMP);
             if(optics!=null){
                 optics.setFloatUniform("center",mid);
                 backdrop.setRenderEffect(RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(optics,"image"),blur));

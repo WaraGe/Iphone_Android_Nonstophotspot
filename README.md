@@ -4,17 +4,17 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 2.1.0
+# PadLink 3.0.0
 
 **안드로이드 스마트폰이나 태블릿에서 아이폰 핫스팟을 켜고 끄세요.**
 
-Android 9+　·　[2.1.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.1.0)
+Android 9+　·　[3.0.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)
 
-[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk)
+[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk)
 
 </div>
 
-> **1.x 사용자는 삭제 전에 설정을 캡처하세요.** 서명키가 바뀌어 기존 PadLink를 한 번 삭제하고 2.1.0을 설치해야 합니다. 삭제하면 앱 데이터가 사라집니다. iPhone 단축어는 그대로 두고 Android에서 권한과 기기, Wi-Fi를 다시 설정하세요.
+> **1.x 사용자는 삭제 전에 설정을 캡처하세요.** 서명키가 바뀌어 기존 PadLink를 한 번 삭제하고 3.0.0을 설치해야 합니다. 삭제하면 앱 데이터가 사라집니다. iPhone 단축어는 그대로 두고 Android에서 권한과 기기, Wi-Fi를 다시 설정하세요.
 
 <div align="center">
 
@@ -31,25 +31,20 @@ Lab에서 옮긴다면 **설정 → 동작 · 자동화 → 예약·연동 → �
 
 <a id="changes"></a>
 
-## PadLink 2.1.0 · 앱 업데이트
+## PadLink 3.0.0 · 앱 업데이트
 
-2.0.x에서 삭제 없이 업데이트하세요. **설정 → 동작 · 자동화 → 스마트**에서 집·회사·외출·차량 프로필을 직접 선택하고 충전 조건, 배터리 20% 이하 자동 켜기 차단, 블루투스 기기와 대상 앱을 지정하세요.
+2.x 정식판은 삭제 없이 업데이트할 수 있습니다. **업데이트 → 업데이트 확인**에서 설치를 승인하세요.
 
-- 앱별 자동화는 기본으로 꺼져 있습니다. 사용 기록 접근을 허용하면 잠금 해제 중 기기에서 앱 전환을 감지합니다. 이 규칙이 켰을 때만 앱을 떠난 약 30초 뒤 등록한 Wi-Fi를 확인하고 끄기를 요청합니다. 아이폰 잠금과 백그라운드 제한이 동작에 영향을 줄 수 있습니다.
-- 핫스팟 탭에 마지막 연결, 오늘 누적량, 송수신 속도와 7일 그래프를 추가했습니다. 등록한 Wi-Fi가 기본 연결인 측정 구간의 기기 전체 추정치로, VPN·절전·권한 제한으로 누락될 수 있습니다. 하루 목표 알림에는 알림 권한이 필요합니다.
-- 화면 · 테마에서 하단 바 자동 숨김과 속도를, 빠른 실행에서 위젯 배경을 조절하세요. 연결 확인에서 복구와 익명 진단 공유를 지원합니다. 수동 업데이트 캐시, 다운로드 진행률, 재시도와 백업 검사를 개선했습니다. 연동 코드는 15초만 표시하며 재발급할 수 있습니다. 프로필별 조건·앱·기기·토큰과 기록은 백업에서 제외됩니다.
+- **설정 → 동작 · 자동화 → 스마트**에서 집·회사 Wi-Fi와 차량 블루투스를 지정하고, 요일과 조용한 시간을 설정하세요. 조건 테스트로 자동 실행 여부를 확인할 수 있습니다. 수동으로 끈 뒤에는 자동화 일시정지를 풀어도 차단 시간이 유지됩니다.
+- 핫스팟 탭에서 아이폰 전환, 월별 사용량과 CSV 내보내기, 연결 시간과 속도 그래프를 지원합니다. 등록된 Wi-Fi 사용 중 관측한 기기 전체 추정치이며 VPN과 측정 공백은 제외됩니다.
+- 가로 화면 2열 배치, OLED 검정 테마, 하단 바와 위젯 조절, 암호화 설정 백업을 추가했습니다. **예약·연동**에서 백업할 때 암호를 따로 보관하세요. 분실하면 복원할 수 없습니다.
+- [아이폰 상태 응답 설정](docs/phone.md)은 선택 사항입니다. 실험 기능으로, 별도 단축어와 연결된 핫스팟, 열린 PadLink 화면이 필요합니다.
 
-2.0부터 앱을 열 때 새 버전을 확인합니다. 업데이트를 누르고 Android 설치 화면에서 승인하세요. 자동 확인은 업데이트 탭에서 끌 수 있습니다.
+<img src="docs/v300/ko-home.jpg" width="27%" alt="PadLink 3.0 · portrait"> <img src="docs/v300/wide.jpg" width="68%" alt="PadLink 3.0 · landscape">
 
-- 연결 상태에 따라 첫 화면에서 다음 동작을 안내합니다. 위젯에는 연결 시간과 기기 전체의 예상 통신량을 표시할 수 있습니다.
-- **설정 → 동작 · 자동화 → 스마트**에서 집·회사 Wi-Fi, 화면 꺼짐 후 종료, 자동 켜기 차단, 일시정지 시간을 설정하세요. **예약·연동**에서 요일별 켜기·끄기, JSON 설정 백업, Tasker·MacroDroid를 설정합니다.
-- 키보드 종료 뒤 재연결되는 문제와 연결 대기 중 멈추는 문제를 수정했습니다. 잠금 중 자동 끄기 요청은 알림에서 다시 실행할 수 있습니다.
+[PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) · `com.ukbuild.padlink` · 50 · [JSON](update-v2.json)
 
-<img src="docs/v210/ko-home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v210/ko-rules.jpg" width="23%" alt="PadLink · rules"> <img src="docs/v210/widget.jpg" width="23%" alt="PadLink · widget"> <img src="docs/v210/update.jpg" width="23%" alt="PadLink · update">
-
-[PadLink-2.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk) · `com.ukbuild.padlink` · 40 · [JSON](update-v2.json)
-
-SHA-256 `f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948`
+SHA-256 `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
 
 <details>
 <summary>이전 버전의 변경 사항</summary>
@@ -192,7 +187,7 @@ PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스
 ### 2. 안드로이드 기기를 가상 키보드로 연결하기
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 안드로이드 기기에 [PadLink-2.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v2.1.0)에서도 받을 수 있습니다.
+2. 안드로이드 기기에 [PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)에서도 받을 수 있습니다.
 3. PadLink에서 **아이폰 선택**을 누르고 주변 기기 권한을 허용합니다. 필요하면 아이폰 선택을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **가상 키보드 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -314,7 +309,7 @@ bash build.sh
 - 매 릴리즈에 [변경 내역 템플릿](.github/RELEASE_TEMPLATE.md)을 사용해 한국어, 영어, 중국어 간체, 일본어, 러시아어로 같은 변경 사항과 주의점을 작성합니다. README 다섯 언어의 다운로드 링크와 검증 정보도 함께 갱신합니다.
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
-- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v2.1.0라면 파일명은 PadLink-2.1.0.apk입니다.
+- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v3.0.0라면 파일명은 PadLink-3.0.0.apk입니다.
 - 릴리즈 파일을 확인한 다음 main의 update-v2.json을 한 줄 JSON으로 갱신하세요. versionCode는 이전보다 큰 정수, version은 v를 제외한 문자열, sha256은 최종 APK의 소문자 해시입니다.
 
 ### 배포 파일 확인
@@ -322,8 +317,8 @@ bash build.sh
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-2.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk) |
-| SHA-256 | `f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948` |
+| APK | [PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) |
+| SHA-256 | `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55` |
 
 ### 참고 문서
 

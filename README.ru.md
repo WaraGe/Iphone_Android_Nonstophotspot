@@ -4,13 +4,13 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 2.1.0
+# PadLink 3.0.0
 
-[Скачать APK · v2.1.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk)
+[Скачать APK · v3.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk)
 
 </div>
 
-> **Перед удалением 1.x сделайте снимки настроек.** Ключ подписи сменился. Один раз удалите старую версию и установите 2.1.0. Данные приложения будут удалены. Сохраните команды iPhone, заново выдайте разрешения Android и выберите устройство и Wi-Fi.
+> **Перед удалением 1.x сделайте снимки настроек.** Ключ подписи сменился. Один раз удалите старую версию и установите 3.0.0. Данные приложения будут удалены. Сохраните команды iPhone, заново выдайте разрешения Android и выберите устройство и Wi-Fi.
 
 <div align="center">
 
@@ -25,21 +25,17 @@
 
 <a id="changes"></a>
 
-## PadLink 2.1.0 · Обновления приложения
+## PadLink 3.0.0 · Обновления приложения
 
-Обновляйте поверх 2.0.x. Вручную выберите профиль дома, работы, выезда или автомобиля. Настройте зарядку, порог 20%, Bluetooth и приложения. С разрешения пользователя активность проверяется локально. Только при запуске этим правилом через 30 секунд после выхода проверяется Wi-Fi и запрашивается отключение. Добавлены скорость, оценка трафика за неделю, уведомления, настройки панели и фона виджета, восстановление связи, обезличенная диагностика и смена кода. Улучшены проверка копий и обновления.
+Официальную версию 2.x можно обновить без удаления. Настройте домашнюю и рабочую сети Wi-Fi, Bluetooth автомобиля, дни недели и тихие часы. Проверьте условия автоматизации.
 
-С версии 2.0 приложение проверяет обновления при запуске. Нажмите «Обновить» и подтвердите установку в Android. Автопроверку можно отключить на вкладке обновлений.
+Добавлены переключение iPhone, месячные отчёты CSV, график скорости, две колонки на широком экране, чёрная тема OLED, настройки виджета и шифрование резервных копий. Сохраните пароль. Расход оценивается по трафику устройства в сохранённой сети, без VPN и длительных перерывов. [Ответы iPhone](docs/phone.md) экспериментальны. Нужны отдельная команда, активная точка доступа и открытый PadLink.
 
-- На главном экране есть подсказки по подключению. Виджет показывает время соединения и оценку трафика всего устройства.
-- В разделе **Настройки → Поведение · Автоматизация → Авто** доступны правила Wi-Fi, пауза и таймер. В разделе **План и связь** доступны расписание, резервная копия JSON и Tasker/MacroDroid.
-- Исправлены зависание подключения и повторное подключение после остановки клавиатуры. Запрос отключения при блокировке можно повторить из уведомления.
+<img src="docs/v300/home.jpg" width="27%" alt="PadLink 3.0 · portrait"> <img src="docs/v300/wide.jpg" width="68%" alt="PadLink 3.0 · landscape">
 
-<img src="docs/v210/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v210/rules.jpg" width="23%" alt="PadLink · rules"> <img src="docs/v210/widget.jpg" width="23%" alt="PadLink · widget"> <img src="docs/v210/update.jpg" width="23%" alt="PadLink · update">
+[PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) · `com.ukbuild.padlink` · 50 · [JSON](update-v2.json)
 
-[PadLink-2.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk) · `com.ukbuild.padlink` · 40 · [JSON](update-v2.json)
-
-SHA-256 `f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948`
+SHA-256 `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
 
 <details>
 <summary>Предыдущие версии</summary>
@@ -144,4 +140,4 @@ PadLink подтверждает отправку клавиш, но не вып
 [Подробное руководство на английском](README.en.md) · [Релизы](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [Сообщить о проблеме](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948`
+SHA-256 · `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
