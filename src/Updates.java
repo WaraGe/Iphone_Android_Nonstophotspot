@@ -57,20 +57,23 @@ final class Updates {
         }
         return c;
     }
-    private HttpURLConnection metadata() throws IOException{
-        try{return connection(META);}
+    int progress=-1;
+    private HttpURLConnection metadata(boolean manual) throws IOException{
+        String url=manual?META+"?check="+System.currentTimeMillis():META;
+        try{return connection(url);}
         catch(java.net.UnknownHostException | java.net.ConnectException | java.net.SocketTimeoutException first){
             // Android may still be bringing up the network on cold start.
             android.os.SystemClock.sleep(1200);
-            return connection(META);
+            return connection(url);
         }
     }
-    void check(){
+    void check(){check(false);}
+    void check(boolean manual){
         if(running||waiting)return;
         running=true;available=false;ready=false;display("최신 버전 확인 중…");
         IO.execute(()->{
             try{
-                HttpURLConnection c=metadata();
+                HttpURLConnection c=metadata(manual);
                 ByteArrayOutputStream bytes=new ByteArrayOutputStream();
                 try(InputStream in=c.getInputStream()){
                     byte[] buf=new byte[1024];int n;
@@ -98,7 +101,7 @@ final class Updates {
     }
     void finish(String text,boolean found,boolean cached){
         home.runOnUiThread(()->{
-            running=false;available=found;ready=cached;
+            progress=-1;running=false;available=found;ready=cached;
             if(!home.isDestroyed())display(text);
         });
     }
@@ -123,7 +126,7 @@ final class Updates {
     }
     void download(){
         if(running||!available)return;
-        running=true;display("설치 파일 확인 중…");
+        running=true;progress=0;display("설치 파일 확인 중…");
         IO.execute(()->{
             File apk=ApkProvider.file(home),tmp=new File(home.getCacheDir(),"incoming.apk");
             try{
@@ -137,15 +140,16 @@ final class Updates {
                             total+=n;if(total>33554432L)throw new IOException();
                             file.write(b,0,n);
                             int p=len>0?(int)(100*total/len):(int)(total/1024);
-                            if(p!=last){display("다운로드 중 · "+p+(len>0?"%":" KB"));last=p;}
+                            if(p!=last){progress=len>0?Math.min(100,p):-2;display("다운로드 중 · "+p+(len>0?"%":" KB"));last=p;}
                         }
                     }finally{c.disconnect();}
                     display("파일과 앱 서명 검증 중…");
+                    if(len>0&&len!=total)throw new IOException();
                     if(!valid(tmp))throw new SecurityException();
                     if(!tmp.renameTo(apk))throw new IOException();
                 }
                 home.runOnUiThread(()->{
-                    running=false;ready=true;
+                    progress=-1;running=false;ready=true;
                     if(home.isDestroyed())return;
                     display("설치 준비 완료 · v"+version);
                     if(home.hasWindowFocus())install();

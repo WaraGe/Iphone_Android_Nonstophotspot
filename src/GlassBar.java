@@ -54,7 +54,7 @@ final class GlassBar extends LinearLayout {
             catch(IllegalArgumentException|LinkageError e){android.util.Log.w("PadLink","Using blur-only fallback",e);}
         }
         source.setOnScrollChangeListener((v,x,y,oldX,oldY)->{
-            if(y<=0 || !source.canScrollVertically(-1)) resetDock();
+            if(!Smart.p(getContext()).getBoolean("autoDock",true)||y<=0 || !source.canScrollVertically(-1)) resetDock();
             else if(!dragging && !touchExploration()){
                 int delta=y-oldY;
                 if((travel>0 && delta<0)||(travel<0 && delta>0)) travel=0;
@@ -82,7 +82,7 @@ final class GlassBar extends LinearLayout {
         animate().cancel();
         setVisibility(VISIBLE);
         float offset=((View)getParent()).getHeight()-getTop()+margin;
-        animate().translationY(hide?offset:0).setDuration(hide?200:230)
+        animate().translationY(hide?offset:0).setDuration(Smart.p(getContext()).getInt("dockMs",hide?200:230))
             .setInterpolator(new PathInterpolator(.2f,0f,0f,1f))
             .setUpdateListener(a->invalidate())
             .withEndAction(()->{if(hidden)setVisibility(INVISIBLE);}).start();

@@ -70,16 +70,16 @@ public final class Planner extends BroadcastReceiver {
           }).show();
     }
     static final String[] flags="haptic autoReconnect autoOnPower autoOnScreen autoOnBoot wifiRecover closeOnWifi doubleSend keepAlive live notifControls roam safeWifi hideFromRecents".split(" ");
-    static final String[] ints="theme language widgetDesign widgetOpacity widgetSize widgetStyle interval waitSec limit repeat hold sleep autoOffMinutes plan30 plan31 plan30days plan31days".split(" ");
-    static final int[] lo={0,-1,0,0,0,0,10,15,0,2,0,0,0,0,0,1,1};
-    static final int[] hi={2,4,1,100,3,2,60,120,10,3,120,30,720,1439,1439,127,127};
+    static final String[] ints="theme language widgetDesign widgetOpacity widgetSize widgetStyle interval waitSec limit repeat hold sleep autoOffMinutes plan30 plan31 plan30days plan31days dockMs shellAlpha goal".split(" ");
+    static final int[] lo={0,-1,0,0,0,0,10,15,0,2,0,0,0,0,0,1,1,0,0,0};
+    static final int[] hi={2,4,1,100,3,2,60,120,10,3,120,30,720,1439,1439,127,127,450,100,10240};
     static void file(Home h,int code,Uri uri){
         if(uri==null||!"content".equals(uri.getScheme()))return;
         new Thread(()->{
             try{
                 SharedPreferences p=Smart.p(h);
                 if(code==761){
-                    JSONObject o=new JSONObject().put("PadLink",1);
+                    JSONObject o=new JSONObject().put("PadLink",1).put("autoDock",p.getBoolean("autoDock",true));
                     for(String k:flags)o.put(k,p.getBoolean(k,k.equals("notifControls")));
                     for(String k:ints)if(p.contains(k))o.put(k,p.getInt(k,0));
                     try(OutputStream out=h.getContentResolver().openOutputStream(uri,"wt")){out.write(o.toString(2).getBytes("UTF-8"));}
@@ -90,9 +90,17 @@ public final class Planner extends BroadcastReceiver {
                         byte[] buf=new byte[2048];int n;
                         while((n=in.read(buf))!=-1){if(bytes.size()+n>32768)throw new IOException();bytes.write(buf,0,n);}
                     }
-                    JSONObject o=new JSONObject(bytes.toString("UTF-8"));if(o.getInt("PadLink")!=1)throw new IOException();
+                    JSONObject o=new JSONObject(bytes.toString("UTF-8"));if(!Integer.valueOf(1).equals(o.get("PadLink")))throw new IOException();
+                    Set<String> allowed=new HashSet<>(Arrays.asList(flags));allowed.addAll(Arrays.asList(ints));
+                    allowed.add("PadLink");allowed.add("autoDock");
+                    for(Iterator<String> it=o.keys();it.hasNext();)if(!allowed.contains(it.next()))throw new IOException();
+                    for(String flag:flags)if(!(o.get(flag) instanceof Boolean))throw new IOException();
+                    for(String k:ints)if(o.has(k)&&!(o.get(k) instanceof Integer))throw new IOException();
+                    if(o.has("autoDock")&&!(o.get("autoDock") instanceof Boolean))throw new IOException();
+                    for(String k:new String[]{"plan30","plan31"})if(o.has(k)!=o.has(k+"days"))throw new IOException();
                     if(o.optInt("plan30",-1)>=0&&o.optInt("plan30",-1)==o.optInt("plan31",-1)&&(o.optInt("plan30days",0)&o.optInt("plan31days",0))!=0)throw new IOException();
                     SharedPreferences.Editor e=p.edit();
+                    e.putBoolean("autoDock",o.optBoolean("autoDock",true));
                     for(String k:flags)e.putBoolean(k,o.getBoolean(k));
                     for(int i=0;i<ints.length;i++){
                         String k=ints[i];if(!o.has(k)){e.remove(k);continue;}
@@ -129,9 +137,20 @@ public final class Planner extends BroadcastReceiver {
         if(!code.isEmpty())h.add(c,h.button(Lang.t(h,"연동 정보 보기"),h.INK,0xffe6ecf2,()->{
             TextView info=new TextView(h);info.setTextIsSelectable(true);info.setPadding(32,24,32,24);
             String pkg=h.getPackageName();
-            info.setText("Package  "+pkg+"\nClass  "+pkg+".Bridge\nAction  "+pkg+".ON\n"+pkg+".OFF\nString extra  token\n"+code);
-            new AlertDialog.Builder(h).setView(info).setPositiveButton(Lang.t(h,"닫기"),null).show();
+            String header="Package  "+pkg+"\nClass  "+pkg+".Bridge\nAction  "+pkg+".ON\n"+pkg+".OFF\nString extra  token\n";
+            info.setText(header+"••••••••");
+            AlertDialog dialog=new AlertDialog.Builder(h).setView(info).setNeutralButton(Lang.t(h,"코드 표시"),null).setPositiveButton(Lang.t(h,"닫기"),null).create();
+            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            dialog.show();
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
+                info.setText(header+code);v.setEnabled(false);
+                info.postDelayed(()->{info.setText(header+"••••••••");v.setEnabled(true);},15000);
+            });
         }),10);
+        if(!code.isEmpty())h.add(c,h.button(Lang.t(h,"코드 재발급"),h.INK,0xffe6ecf2,()->{
+            new AlertDialog.Builder(h).setMessage(Lang.t(h,"기존 코드가 즉시 폐기됩니다.")).setNegativeButton(android.R.string.cancel,null)
+                .setPositiveButton(android.R.string.ok,(d,i)->{Smart.p(h).edit().putString("bridge",UUID.randomUUID().toString()).apply();h.show(3);}).show();
+        }),8);
         h.add(c,h.button(code.isEmpty()?Lang.t(h,"연동 켜기"):Lang.t(h,"연동 해제 및 코드 폐기"),h.WHITE,h.TEAL,()->{
             Smart.p(h).edit().putString("bridge",code.isEmpty()?UUID.randomUUID().toString():"").apply();h.show(3);
         }),10);

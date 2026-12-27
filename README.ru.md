@@ -4,13 +4,13 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 2.0.1
+# PadLink 2.1.0
 
-[Скачать APK · v2.0.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk)
+[Скачать APK · v2.1.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk)
 
 </div>
 
-> **Перед удалением 1.x сделайте снимки настроек.** Ключ подписи сменился. Один раз удалите старую версию и установите 2.0.1. Данные приложения будут удалены. Сохраните команды iPhone, заново выдайте разрешения Android и выберите устройство и Wi-Fi.
+> **Перед удалением 1.x сделайте снимки настроек.** Ключ подписи сменился. Один раз удалите старую версию и установите 2.1.0. Данные приложения будут удалены. Сохраните команды iPhone, заново выдайте разрешения Android и выберите устройство и Wi-Fi.
 
 <div align="center">
 
@@ -25,9 +25,9 @@
 
 <a id="changes"></a>
 
-## PadLink 2.0.1 · Обновления приложения
+## PadLink 2.1.0 · Обновления приложения
 
-При прокрутке вниз панель скрывается, а при прокрутке вверх возвращается. При временной ошибке подключения проверка обновлений повторяется один раз. Установите поверх 2.0.0.
+Обновляйте поверх 2.0.x. Вручную выберите профиль дома, работы, выезда или автомобиля. Настройте зарядку, порог 20%, Bluetooth и приложения. С разрешения пользователя активность проверяется локально. Только при запуске этим правилом через 30 секунд после выхода проверяется Wi-Fi и запрашивается отключение. Добавлены скорость, оценка трафика за неделю, уведомления, настройки панели и фона виджета, восстановление связи, обезличенная диагностика и смена кода. Улучшены проверка копий и обновления.
 
 С версии 2.0 приложение проверяет обновления при запуске. Нажмите «Обновить» и подтвердите установку в Android. Автопроверку можно отключить на вкладке обновлений.
 
@@ -35,11 +35,11 @@
 - В разделе **Настройки → Поведение · Автоматизация → Авто** доступны правила Wi-Fi, пауза и таймер. В разделе **План и связь** доступны расписание, резервная копия JSON и Tasker/MacroDroid.
 - Исправлены зависание подключения и повторное подключение после остановки клавиатуры. Запрос отключения при блокировке можно повторить из уведомления.
 
-<img src="docs/v200/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v200/smart.jpg" width="23%" alt="PadLink · smart"> <img src="docs/v200/schedule.jpg" width="23%" alt="PadLink · schedule"> <img src="docs/v200/update.jpg" width="23%" alt="PadLink · update">
+<img src="docs/v210/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v210/rules.jpg" width="23%" alt="PadLink · rules"> <img src="docs/v210/widget.jpg" width="23%" alt="PadLink · widget"> <img src="docs/v210/update.jpg" width="23%" alt="PadLink · update">
 
-[PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk) · `com.ukbuild.padlink` · 39 · [JSON](update-v2.json)
+[PadLink-2.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk) · `com.ukbuild.padlink` · 40 · [JSON](update-v2.json)
 
-SHA-256 `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017`
+SHA-256 `f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948`
 
 <details>
 <summary>Предыдущие версии</summary>
@@ -144,4 +144,4 @@ PadLink подтверждает отправку клавиш, но не вып
 [Подробное руководство на английском](README.en.md) · [Релизы](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [Сообщить о проблеме](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017`
+SHA-256 · `f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948`

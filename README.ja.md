@@ -4,13 +4,13 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 2.0.1
+# PadLink 2.1.0
 
-[APK をダウンロード · v2.0.1](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk)
+[APK をダウンロード · v2.1.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk)
 
 </div>
 
-> **1.x を削除する前に設定画面を保存してください。** 署名鍵が変わったため、旧版を一度削除して 2.0.1 をインストールします。削除するとアプリデータが消えます。iPhone のショートカットはそのまま使えます。Android の権限、端末、Wi-Fi を再設定してください。
+> **1.x を削除する前に設定画面を保存してください。** 署名鍵が変わったため、旧版を一度削除して 2.1.0 をインストールします。削除するとアプリデータが消えます。iPhone のショートカットはそのまま使えます。Android の権限、端末、Wi-Fi を再設定してください。
 
 <div align="center">
 
@@ -25,9 +25,9 @@ Lab から移行する場合は設定のスケジュール画面で JSON をエ�
 
 <a id="changes"></a>
 
-## PadLink 2.0.1 · アプリの更新
+## PadLink 2.1.0 · アプリの更新
 
-下にスクロールすると下部バーが隠れ、少し上に戻すと再表示されます。更新時の一時的な接続エラーは一度再試行します。2.0.0 から上書き更新できます。
+2.0.x から上書き更新できます。スマート設定で自宅・職場・外出・車を手動選択し、充電、残量20%以下、Bluetooth、アプリの条件を設定します。使用状況へのアクセス許可後、端末内で判定し、このルールでオンにした場合のみ離れて約30秒後にWi-Fiを確認しオフを要求します。速度、7日間の推定通信量、通知を追加。下部バー、ウィジェット背景、接続復旧、匿名診断、コード再発行に対応。更新とバックアップ検証も改善しました。
 
 2.0 以降は起動時に更新を確認します。更新をタップし、Android でインストールを承認してください。自動確認は更新画面でオフにできます。
 
@@ -35,11 +35,11 @@ Lab から移行する場合は設定のスケジュール画面で JSON をエ�
 - **設定 → 動作 · 自動化 → スマート**で Wi-Fi、画面オフ後の終了、一時停止を設定します。**予約・連携**で曜日予約、JSON バックアップ、Tasker/MacroDroid 連携を設定します。
 - キーボード停止後の再接続と接続待ちの問題を修正しました。ロック中の自動オフは通知から再試行できます。
 
-<img src="docs/v200/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v200/smart.jpg" width="23%" alt="PadLink · smart"> <img src="docs/v200/schedule.jpg" width="23%" alt="PadLink · schedule"> <img src="docs/v200/update.jpg" width="23%" alt="PadLink · update">
+<img src="docs/v210/home.jpg" width="23%" alt="PadLink · home"> <img src="docs/v210/rules.jpg" width="23%" alt="PadLink · rules"> <img src="docs/v210/widget.jpg" width="23%" alt="PadLink · widget"> <img src="docs/v210/update.jpg" width="23%" alt="PadLink · update">
 
-[PadLink-2.0.1.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.0.1/PadLink-2.0.1.apk) · `com.ukbuild.padlink` · 39 · [JSON](update-v2.json)
+[PadLink-2.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v2.1.0/PadLink-2.1.0.apk) · `com.ukbuild.padlink` · 40 · [JSON](update-v2.json)
 
-SHA-256 `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017`
+SHA-256 `f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948`
 
 <details>
 <summary>以前のバージョン</summary>
@@ -144,4 +144,4 @@ JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を�
 [詳細な英語ガイド](README.en.md) · [リリース](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [問題報告](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
 
-SHA-256 · `454af1600a0afb502d90c3abe778444d543b9a326e27b32437ff2fedf719a017`
+SHA-256 · `f1548dc8f0aa378288d09e5276e2433ee44a22e393a1957125b0363a19df7948`
