@@ -41,13 +41,11 @@ final class Plus {
     static void toggle(Home h,LinearLayout c,String label,String key){
         h.add(c,h.toggleRow(Lang.t(h,label),null,key,false,()->{
             PadWidget.refresh(h);AutoMonitor.sync(h);
-            if(key.equals("oled"))h.applyTheme(false);
-            else if(key.equals("beta")){h.updates.available=false;h.updates.check(true);}
+            if(key.equals("beta")){h.updates.available=false;h.updates.check(true);}
         }),8);
     }
     static void appearance(Home h){
         LinearLayout c=h.card();
-        toggle(h,c,"OLED 검정 배경","oled");
         choice(h,c,"유리 흐림 강도","blur",8,new int[]{2,4,8,12,16}," dp");
         choice(h,c,"하단 바 불투명도","barOpacity",100,new int[]{65,75,85,100},"%");
         choice(h,c,"숨김 이동 거리","threshold",16,new int[]{8,16,32,48}," dp");
@@ -77,10 +75,10 @@ final class Plus {
         if(p.getBoolean("hideUsage",false))cards.remove(usage);
         else if(p.getBoolean("firstUsage",false)){cards.remove(usage);cards.add(0,usage);}
         if(p.getBoolean("hideWifi",false))cards.remove(wifi);
-        if(!wide(h)){for(View v:cards)h.add(body,v,16);return;}
+        if(!wide(h)){for(View v:cards)h.add(body,v,24);return;}
         LinearLayout row=h.box(true),left=h.box(false),right=h.box(false);
         h.add(body,row,0);h.half(row,left,0);h.half(row,right,14);
-        for(View v:cards)h.add(v==usage||v==wifi||v==cards.get(cards.size()-1)?right:left,v,16);
+        for(View v:cards)h.add(v==usage||v==wifi||v==cards.get(cards.size()-1)?right:left,v,24);
     }
     static void feedback(Context c,boolean success){
         if(!Smart.p(c).getBoolean("buzz",false))return;

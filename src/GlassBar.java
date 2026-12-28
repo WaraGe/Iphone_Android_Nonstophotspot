@@ -53,7 +53,7 @@ final class GlassBar extends LinearLayout {
             current=-1;
             return;
         }
-        setElevation(7*unit);setOutlineSpotShadowColor(0xff111111);
+        setElevation(6*unit);setOutlineSpotShadowColor(0xff111111);
         setOutlineAmbientShadowColor(0xff151515);
         if(Build.VERSION.SDK_INT>=31){
             try{backdrop=new RenderNode("PadLink backdrop");}
@@ -255,11 +255,11 @@ final class GlassBar extends LinearLayout {
     private void palette(int w,int h){
         tintDark=dark;
         int[] base=source==null
-            ?(dark?new int[]{0xc52a4156,0xbf102439}:new int[]{0x484fa6cd,0x549cdad9})
-            :(dark?new int[]{0xd41d2a3a,0xb4152130,0xd6192635}:new int[]{0xcaffffff,0x80e3f4ff,0x90dcf9f8,0xcaffffff});
+            ?(dark?new int[]{0xff272727,0xff1e1e1e}:new int[]{0xffededed,0xffe6e6e6})
+            :(dark?new int[]{0xe3202020,0xda111111}:new int[]{0xeaffffff,0xd9f0f0f0});
         baseTint=new LinearGradient(0,0,w,h,base,null,Shader.TileMode.CLAMP);
-        lensTint=new LinearGradient(0,0,0,h,dark?new int[]{0xb9537488,0x91395771,0xb332696a}:
-            new int[]{0xfaffffff,0xe1effaff,0xdacaf7f1},null,Shader.TileMode.CLAMP);
+        lensTint=new LinearGradient(0,0,0,h,dark?new int[]{0xff555555,0xff363636}:
+            new int[]{0xffffffff,0xfffafafa},null,Shader.TileMode.CLAMP);
         edgeTint=new LinearGradient(0,0,0,h,dark?new int[]{0x88ffffff,0x19ffffff,0x08ffffff,0x35ffffff}:
             new int[]{0xffffffff,0x55ffffff,0x23000000,0xe6ffffff},null,Shader.TileMode.CLAMP);
     }
@@ -277,7 +277,7 @@ final class GlassBar extends LinearLayout {
         if(Build.VERSION.SDK_INT>=31&&backdrop!=null&&canvas.isHardwareAccelerated()&&source.getChildCount()>0){
             RecordingCanvas rc=backdrop.beginRecording();
             try{
-                rc.drawColor(dark?0xff10242d:0xffb6ddfa);
+                rc.drawColor(dark?Color.BLACK:Color.WHITE);
                 rc.translate(margin+source.getLeft()-getLeft(),margin+source.getTop()-getY());
                 if(source.getBackground()!=null)source.getBackground().draw(rc);
                 View body=source.getChildAt(0);
@@ -291,7 +291,7 @@ final class GlassBar extends LinearLayout {
                 backdrop.setRenderEffect(RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(optics,"image"),blur));
             }else backdrop.setRenderEffect(blur);
             canvas.save();canvas.translate(-margin,-margin);canvas.drawRenderNode(backdrop);canvas.restore();
-        }else if(source!=null)canvas.drawColor(dark?0xff172333:0xffdeeff4);
+        }else if(source!=null)canvas.drawColor(dark?0xff222222:0xffebebeb);
         if(baseTint==null||tintDark!=dark)palette(w,h);
         layer(canvas,bounds,baseTint,0);
         if(index>=0){
@@ -304,7 +304,7 @@ final class GlassBar extends LinearLayout {
             layer(canvas,lens,edgeTint,1.15f);
         }
         if(badge){
-            paint.setStyle(Paint.Style.FILL);paint.setColor(0xfff04e57);
+            paint.setStyle(Paint.Style.FILL);paint.setColor(0xff797979);
             canvas.drawCircle(inset+2.5f*cell+10*unit,h*.5f-16*unit,3*unit,paint);
         }
         layer(canvas,line,edgeTint,0.85f);

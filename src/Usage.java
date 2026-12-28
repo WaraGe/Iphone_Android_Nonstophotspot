@@ -74,7 +74,7 @@ final class Usage {
                 for(int i=0;i<7;i++){
                     long d=date-6+i,n=sum(p,d);
                     float x=w*(i+.5f),y=base-(base-h.dp(22))*n/max;
-                    brush.setColor(i==6?h.TEAL:0xff75bdb6);
+                    brush.setColor(i==6?h.TEAL:h.dark?0xff848484:0xff999999);
                     canvas.drawRoundRect(x-w*.29f,Math.min(y,base-2),x+w*.29f,base,6,6,brush);
                     brush.setColor(h.INK);
                     canvas.drawText(""+LocalDate.ofEpochDay(d).getDayOfMonth(),x,base+h.dp(16),brush);

@@ -1,0 +1,20 @@
+<resources>
+    <style name="PadLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#111111</item>
+        <item name="android:windowBackground">#ffffff</item>
+        <item name="android:alertDialogTheme">@style/DialogLight</item>
+    </style>
+    <style name="PadDark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#ffffff</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:alertDialogTheme">@style/DialogDark</item>
+    </style>
+    <style name="DialogLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#111111</item>
+        <item name="android:colorBackground">#ffffff</item>
+    </style>
+    <style name="DialogDark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#ffffff</item>
+        <item name="android:colorBackground">#101010</item>
+    </style>
+</resources>
