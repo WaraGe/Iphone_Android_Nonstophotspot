@@ -224,7 +224,15 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(updates.auto())updates.check();
     }
     protected void onSaveInstanceState(Bundle out){out.putInt("group",group);out.putInt("page",page);out.putInt("section",section);super.onSaveInstanceState(out);}
+    void refreshPage(){
+        int y=scroll.getScrollY(),shown=page;
+        show(shown);
+        scroll.post(()->{
+            if(page==shown){scroll.scrollTo(0,y);nav.resetDock();}
+        });
+    }
     void show(int index){
+        reply.detachLabel();
         nav.resetDock();
         meter=null;chart=null;trend=null;month=null;dashboard=null;body.removeCallbacks(refresh);page=index;nav.removeAllViews();body.removeAllViews();status=null;wifiCard=null;banner=null;versionInfo=null;
         for(int i=0;i<TABS.length;i++){
@@ -1599,7 +1607,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     protected void onStart(){super.onStart();active=true;if(checking())inspect();HotspotService.home=new java.lang.ref.WeakReference<>(this);adoptIfPossible();}
     protected void onResume(){super.onResume();nav.resetDock();resumed=true;reply.refresh();Session.HomeRef=new java.lang.ref.WeakReference<>(this);body.removeCallbacks(pulse);body.post(pulse);Recents.applySaved(this);refreshWifiCard();checkWifi();adoptIfPossible();updates.resumed();promptUpdate();}
-    protected void onPause(){resumed=false;reply.stop();super.onPause();}
+    protected void onPause(){resumed=false;body.removeCallbacks(pulse);reply.stop();super.onPause();}
     protected void onStop(){
         Recents.applySaved(this);
         if(HotspotService.home.get()==this)HotspotService.home.clear();

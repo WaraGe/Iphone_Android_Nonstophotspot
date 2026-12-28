@@ -73,9 +73,21 @@ public final class Planner extends BroadcastReceiver {
     static final String[] ints="theme language widgetDesign widgetOpacity widgetSize widgetStyle interval waitSec limit repeat hold sleep autoOffMinutes plan30 plan31 plan30days plan31days dockMs shellAlpha goal".split(" ");
     static final int[] lo={0,-1,0,0,0,0,10,15,0,2,0,0,0,0,0,1,1,0,0,0};
     static final int[] hi={2,4,1,100,3,2,60,120,10,3,120,30,720,1439,1439,127,127,450,100,10240};
+    // Optional fields keep backups written before Mono compatible.
+    static final String[] displayFlags={"buzz","firstUsage","hideUsage","hideWifi","widgetRate","swap"};
+    static final String[] displayInts={"blur","barOpacity","threshold"};
+    static final int[][] choices={{2,4,8,12,16},{65,75,85,100},{8,16,32,48}};
+    static final int[] defaults={8,100,16};
+    static boolean validChoice(int index,int value){
+        for(int n:choices[index])if(n==value)return true;
+        return false;
+    }
     static void file(Home h,int code,Uri uri){file(h,code,uri,null);}
     static void file(Home h,int code,Uri uri,char[] password){
-        if(uri==null||!"content".equals(uri.getScheme()))return;
+        if(uri==null||!"content".equals(uri.getScheme())){
+            if(password!=null)Arrays.fill(password,'\0');
+            return;
+        }
         new Thread(()->{
             try{
                 SharedPreferences p=Smart.p(h);
@@ -83,6 +95,8 @@ public final class Planner extends BroadcastReceiver {
                     JSONObject o=new JSONObject().put("PadLink",1).put("autoDock",p.getBoolean("autoDock",true));
                     for(String k:flags)o.put(k,p.getBoolean(k,k.equals("notifControls")));
                     for(String k:ints)if(p.contains(k))o.put(k,p.getInt(k,0));
+                    for(String k:displayFlags)o.put(k,p.getBoolean(k,false));
+                    for(int i=0;i<displayInts.length;i++)o.put(displayInts[i],p.getInt(displayInts[i],defaults[i]));
                     byte[] payload=o.toString(2).getBytes("UTF-8");
                     if(code==763)payload=Vault.crypt(payload,password,true);
                     try(OutputStream out=h.getContentResolver().openOutputStream(uri,"wt")){out.write(payload);}
@@ -95,6 +109,8 @@ public final class Planner extends BroadcastReceiver {
                     }
                     JSONObject o=new JSONObject(code==764?new String(Vault.crypt(bytes.toByteArray(),password,false),"UTF-8"):bytes.toString("UTF-8"));if(!Integer.valueOf(1).equals(o.get("PadLink")))throw new IOException();
                     Set<String> allowed=new HashSet<>(Arrays.asList(flags));allowed.addAll(Arrays.asList(ints));
+                    allowed.addAll(Arrays.asList(displayFlags));
+                    allowed.addAll(Arrays.asList(displayInts));
                     allowed.add("PadLink");allowed.add("autoDock");
                     for(Iterator<String> it=o.keys();it.hasNext();)if(!allowed.contains(it.next()))throw new IOException();
                     for(String flag:flags)if(!(o.get(flag) instanceof Boolean))throw new IOException();
@@ -103,6 +119,15 @@ public final class Planner extends BroadcastReceiver {
                     for(String k:new String[]{"plan30","plan31"})if(o.has(k)!=o.has(k+"days"))throw new IOException();
                     if(o.optInt("plan30",-1)>=0&&o.optInt("plan30",-1)==o.optInt("plan31",-1)&&(o.optInt("plan30days",0)&o.optInt("plan31days",0))!=0)throw new IOException();
                     SharedPreferences.Editor e=p.edit();
+                    for(String k:displayFlags)if(o.has(k)){
+                        if(!(o.get(k) instanceof Boolean))throw new IOException();
+                        e.putBoolean(k,o.getBoolean(k));
+                    }
+                    for(int i=0;i<displayInts.length;i++){
+                        String k=displayInts[i];if(!o.has(k))continue;
+                        if(!(o.get(k) instanceof Integer)||!validChoice(i,o.getInt(k)))throw new IOException();
+                        e.putInt(k,o.getInt(k));
+                    }
                     e.putBoolean("autoDock",o.optBoolean("autoDock",true));
                     for(String k:flags)e.putBoolean(k,o.getBoolean(k));
                     for(int i=0;i<ints.length;i++){
@@ -117,6 +142,7 @@ public final class Planner extends BroadcastReceiver {
                     });
                 }
             }catch(Exception e){h.runOnUiThread(()->h.toast(Lang.t(h,"파일을 읽거나 쓸 수 없습니다. PadLink 설정 파일을 확인하세요.")));}
+            finally{if(password!=null)Arrays.fill(password,'\0');}
         }).start();
     }
     static void picker(Home h,int code){
