@@ -72,7 +72,7 @@ public final class Smart extends BroadcastReceiver {
             new AlertDialog.Builder(h).setTitle(title).setItems(labels,(d,i)->{
                 p(h).edit().putInt(key,values[i]).apply();
                 if(key.equals("sleep"))sleep(h,false);
-                AutoMonitor.sync(h);h.show(3);
+                AutoMonitor.sync(h);h.refreshPage();
             }).show();
         }),9);
     }

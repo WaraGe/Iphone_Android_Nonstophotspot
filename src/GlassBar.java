@@ -86,13 +86,18 @@ final class GlassBar extends LinearLayout {
         travel=0;
         if(hidden) slide(false);
     }
+    private int duration(){return Smart.p(getContext()).getInt("dockMs",200);}
+    private boolean moving(){return ValueAnimator.areAnimatorsEnabled() && duration()>0;}
     private void slide(boolean hide){
         hidden=hide;
         travel=0;
         animate().cancel();
         setVisibility(VISIBLE);
         float offset=((View)getParent()).getHeight()-getTop()+margin;
-        animate().translationY(hide?offset:0).setDuration(Smart.p(getContext()).getInt("dockMs",hide?200:230))
+        if(!moving()){
+            setTranslationY(hide?offset:0);setVisibility(hide?INVISIBLE:VISIBLE);return;
+        }
+        animate().translationY(hide?offset:0).setDuration(duration())
             .setInterpolator(new PathInterpolator(.2f,0f,0f,1f))
             .setUpdateListener(a->invalidate())
             .withEndAction(()->{if(hidden)setVisibility(INVISIBLE);}).start();
@@ -140,7 +145,7 @@ final class GlassBar extends LinearLayout {
     }
     private void lift(float to){
         if(pulse!=null)pulse.cancel();
-        if(!ValueAnimator.areAnimatorsEnabled()){grab=0;invalidate();return;}
+        if(!moving()){grab=0;invalidate();return;}
         pulse=ValueAnimator.ofFloat(grab,to);
         pulse.setDuration(to>0?110:190);
         pulse.addUpdateListener(a->{grab=(float)a.getAnimatedValue();invalidate();});
@@ -200,12 +205,12 @@ final class GlassBar extends LinearLayout {
     void select(int target){
         current=target;
         if(motion!=null)motion.cancel();
-        if(index<0||target<0||index==target||!ValueAnimator.areAnimatorsEnabled()){
+        if(index<0||target<0||index==target||!moving()){
             index=target;stretch=0;invalidate();return;
         }
         float from=index;
         motion=ValueAnimator.ofFloat(0f,1f);
-        motion.setDuration(Smart.p(getContext()).getInt("dockMs",200)+100);
+        motion.setDuration(duration());
         motion.setInterpolator(new android.view.animation.OvershootInterpolator(.95f));
         motion.addUpdateListener(a->{
             float f=(float)a.getAnimatedValue();
@@ -222,11 +227,12 @@ final class GlassBar extends LinearLayout {
     }
     @Override protected void dispatchDraw(Canvas c){
         Home h=(Home)getContext();
+        float power=moving()?Math.max(grab,stretch):0;
         for(int i=0;i<getChildCount();i++){
             View v=getChildAt(i);
             float proximity=index<0?0:Math.max(0,1-Math.abs(index-i));
             float wave=proximity*proximity*(3-2*proximity);
-            float power=ValueAnimator.areAnimatorsEnabled()?Math.max(grab,stretch):0;
+
             float scale=1+wave*(source==null?.032f:.09f)*power;
             v.setScaleX(scale);v.setScaleY(scale);
             v.setTranslationY(-wave*power*unit*1.5f);

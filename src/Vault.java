@@ -10,7 +10,12 @@ import java.security.SecureRandom;
 
 final class Vault {
     static byte[] crypt(byte[] input,char[] pass,boolean encrypt)throws Exception{
-        if(pass==null||pass.length<8)throw new IOException();
+        if(pass==null)throw new IOException();
+        try{return process(input,pass,encrypt);}
+        finally{Arrays.fill(pass,'\0');}
+    }
+    private static byte[] process(byte[] input,char[] pass,boolean encrypt)throws Exception{
+        if(pass.length<8)throw new IOException();
         byte[] salt=new byte[16];
         if(encrypt)new SecureRandom().nextBytes(salt);
         else{
@@ -31,13 +36,13 @@ final class Vault {
             ByteArrayOutputStream out=new ByteArrayOutputStream();
             out.write(new byte[]{'P','L','3',1});out.write(salt);out.write(cipher.getIV());out.write(cipher.doFinal(input));
             return out.toByteArray();
-        }finally{spec.clearPassword();Arrays.fill(pass,'\0');}
+        }finally{spec.clearPassword();}
     }
     static void ask(Home h,int code,Uri uri){
         EditText pass=new EditText(h);pass.setInputType(129);pass.setImportantForAutofill(2);
         AlertDialog d=new AlertDialog.Builder(h).setTitle(Lang.t(h,"암호 8자 이상 · 분실 시 복구 불가")).setView(pass)
             .setPositiveButton(android.R.string.ok,null).setNegativeButton(android.R.string.cancel,null).create();
-        d.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);d.show();
+        d.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);d.setOnDismissListener(dialog->pass.getText().clear());d.show();
         d.getButton(-1).setOnClickListener(v->{
             if(pass.length()<8){pass.setError("8+");return;}
             char[] password=new char[pass.length()];pass.getText().getChars(0,password.length,password,0);pass.setText("");

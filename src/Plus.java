@@ -34,13 +34,14 @@ final class Plus {
                 SharedPreferences p=Smart.p(h);
                 if(key.equals("tokenDays")&&!p.contains("tokenBorn"))p.edit().putLong("tokenBorn",System.currentTimeMillis()).apply();
                 p.edit().putInt(key,values[i]).apply();
-                expire(h);PadWidget.refresh(h);AutoMonitor.sync(h);h.show(h.page);
+                expire(h);PadWidget.refresh(h);AutoMonitor.sync(h);h.refreshPage();
             }).show();
         }),8);
     }
     static void toggle(Home h,LinearLayout c,String label,String key){
         h.add(c,h.toggleRow(Lang.t(h,label),null,key,false,()->{
             PadWidget.refresh(h);AutoMonitor.sync(h);
+            if(key.equals("swap")||key.equals("widgetRate"))h.refreshPage();
             if(key.equals("beta")){h.updates.available=false;h.updates.check(true);}
         }),8);
     }

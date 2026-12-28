@@ -9,6 +9,7 @@ import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.Arrays;
 import org.json.JSONObject;
 
 /** Opt-in, foreground-only status input. No command handling. */
@@ -16,7 +17,7 @@ final class PhoneReply {
     private final Home h;
     private volatile ServerSocket listener;
     private volatile int generation;
-    private String address="",result="";
+    private String address="",result="",binding="";
     private long received;
     private TextView label;
     PhoneReply(Home h){this.h=h;}
@@ -33,15 +34,16 @@ final class PhoneReply {
                 if(!(a instanceof Inet4Address)||!a.isSiteLocalAddress())continue;
                 for(RouteInfo r:lp.getRoutes()){
                     InetAddress g=r.getGateway();
-                    if(r.isDefaultRoute()&&g instanceof Inet4Address&&g.isSiteLocalAddress())return new String[]{a.getHostAddress(),g.getHostAddress()};
+                    if(r.isDefaultRoute()&&g instanceof Inet4Address&&g.isSiteLocalAddress())return new String[]{a.getHostAddress(),g.getHostAddress(),Long.toString(net.getNetworkHandle())};
                 }
             }
         }
         return null;
     }
     void clear(){result="";received=0;}
+    void detachLabel(){label=null;}
     void stop(){
-        generation++;address="";
+        generation++;address="";binding="";clear();
         ServerSocket old=listener;listener=null;
         if(old!=null)try{old.close();}catch(IOException ignored){}
     }
@@ -49,8 +51,8 @@ final class PhoneReply {
         String key=Smart.p(h).getString("replyKey","");
         String[] pair=null;
         try{if(h.resumed&&!key.isEmpty())pair=endpoint(h);}catch(RuntimeException ignored){}
-        String addr=pair==null?"":pair[0];
-        if(!address.equals(addr)){stop();if(pair!=null)start(pair,key);}
+        String next=pair==null?"":Arrays.toString(pair);
+        if(!binding.equals(next)){stop();if(pair!=null){binding=next;start(pair,key);}}
         if(label!=null){
             boolean fresh=received!=0&&SystemClock.elapsedRealtime()-received<300000;
             label.setText("iPhone · "+(fresh?result:Lang.t(h,"응답 대기"))+"\n"+(address.isEmpty()?"—":address+":8765"));
@@ -73,6 +75,7 @@ final class PhoneReply {
                         if(id!=generation)break;
                         h.runOnUiThread(()->{
                             if(id==generation&&h.resumed){
+                                refresh();if(id!=generation)return;
                                 result=report;received=SystemClock.elapsedRealtime();refresh();
                                 h.toast("iPhone · "+report);
                             }
@@ -80,7 +83,7 @@ final class PhoneReply {
                         peer.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK".getBytes(StandardCharsets.US_ASCII));
                     }catch(SocketTimeoutException ignored){}catch(Exception bad){if(server.isClosed())break;}
                 }
-            }catch(Exception ignored){}finally{h.runOnUiThread(()->{if(generation==id)address="";});}
+            }catch(Exception ignored){}finally{h.runOnUiThread(()->{if(generation==id)stop();});}
         },"PadLink-status").start();
     }
     static String receive(InputStream in,String key)throws Exception{
@@ -94,13 +97,29 @@ final class PhoneReply {
         String[] lines=header.toString().split("\r\n");
         if(key.length()<32||!lines[0].equals("POST /"+key+" HTTP/1.1"))throw new IOException();
         int length=-1;
-        for(String l:lines)if(l.regionMatches(true,0,"Content-Length:",0,15))length=Integer.parseInt(l.substring(15).trim());
+        for(int i=1;i<lines.length;i++){
+            String line=lines[i];int colon=line.indexOf(':');
+            if(colon<1)throw new IOException();
+            String name=line.substring(0,colon);
+            if(!name.equals(name.trim())||name.equalsIgnoreCase("Transfer-Encoding"))throw new IOException();
+            if(name.equalsIgnoreCase("Content-Length")){
+                String value=line.substring(colon+1).trim();
+                if(length!=-1||!value.matches("[0-9]{1,4}"))throw new IOException();
+                length=Integer.parseInt(value);
+            }
+        }
         if(length<=0||length>1024)throw new IOException();
         byte[] raw=new byte[length];
         for(int i=0;i<length;i++){
             int b=in.read();if(b<0||System.nanoTime()>until)throw new IOException();raw[i]=(byte)b;
         }
         JSONObject o=new JSONObject(new String(raw,StandardCharsets.UTF_8));
+        if(!(o.get("battery") instanceof Number))throw new IOException();
+        double battery=o.getDouble("battery");
+        if(battery!=Math.rint(battery))throw new IOException();
+        for(String field:new String[]{"charging","low"})
+            if(o.has(field)&&!(o.get(field) instanceof Boolean))throw new IOException();
+        if(o.has("result")&&!(o.get("result") instanceof String))throw new IOException();
         int level=o.getInt("battery");
         if(level<0||level>100)throw new IOException();
         String status=o.optString("result","ok");
@@ -113,7 +132,7 @@ final class PhoneReply {
         String k=Smart.p(h).getString("replyKey","");
         h.text(c,Lang.t(h,"아이폰 응답은 등록한 핫스팟에서 앱을 열어 둔 동안만 받습니다. 로컬 HTTP 실험 기능입니다."),13,h.MUTED,false,6);
         h.add(c,h.button(Lang.t(h,k.isEmpty()?"응답 수신 켜기":"응답 수신 끄기"),h.INK,0xffe6ecf2,()->{
-            stop();received=0;Smart.p(h).edit().putString("replyKey",k.isEmpty()?UUID.randomUUID().toString():"").apply();h.show(0);
+            stop();received=0;Smart.p(h).edit().putString("replyKey",k.isEmpty()?UUID.randomUUID().toString():"").apply();h.refreshPage();
         }),8);
         if(!k.isEmpty())h.add(c,h.button(Lang.t(h,"단축어 설정"),h.INK,0xffe6ecf2,()->{
             refresh();
