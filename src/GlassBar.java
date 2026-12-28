@@ -102,33 +102,26 @@ final class GlassBar extends LinearLayout {
     private float startX;
     private boolean dragging;
     // A menu uses the same lens and gestures without capturing its own parent.
-    static GlassBar menu(Home h,LinearLayout parent,int top){
+    private String rowId;
+    static GlassBar menu(Home h,LinearLayout parent,int top,String id){
         GlassBar bar=new GlassBar(h,null);
+        bar.rowId=id;
         h.add(parent,bar,top);
         return bar;
     }
-    private String rowKey(){
-        StringBuilder key=new StringBuilder();
-        for(int i=0;i<getChildCount();i++)key.append('|').append(((TextView)getChildAt(i)).getText());
-        return key.toString();
+    private void remember(){
+        Home h=(Home)getContext();
+        h.lastRow=rowId;h.lastLens=index;
     }
     @Override protected void onAttachedToWindow(){
         super.onAttachedToWindow();
-        if(source==null)post(()->{
-            Home h=(Home)getContext();
-            if(isAttachedToWindow() && rowKey().equals(h.lastRow)){
-                h.lastRow=null;continueFrom(h.lastLens);
-            }
-        });
+        Home h=(Home)getContext();
+        if(rowId!=null && rowId.equals(h.lastRow)){
+            float from=h.lastLens;h.lastRow=null;
+            post(()->{if(isAttachedToWindow())continueFrom(from);});
+        }
     }
     void option(TextView tab,boolean selected){
-        tab.setOnTouchListener((v,event)->{
-            if(event.getActionMasked()==MotionEvent.ACTION_UP){
-                Home h=(Home)getContext();
-                h.lastRow=rowKey();h.lastLens=index;
-            }
-            return false;
-        });
         tab.setBackground(null);
         tab.setGravity(Gravity.CENTER);
         tab.setMaxLines(2);
@@ -166,7 +159,10 @@ final class GlassBar extends LinearLayout {
         }
         if(action==MotionEvent.ACTION_CANCEL || action==MotionEvent.ACTION_POINTER_DOWN){
             if(tracking){boolean restore=dragging;release();if(restore)select(current);}
-        }else if(action==MotionEvent.ACTION_UP && tracking && !dragging)release();
+        }else if(action==MotionEvent.ACTION_UP && tracking && !dragging){
+            if(source==null && Math.round(position(startX))!=current)remember();
+            release();
+        }
         return super.dispatchTouchEvent(e);
     }
     @Override public boolean onInterceptTouchEvent(MotionEvent e){
@@ -187,7 +183,7 @@ final class GlassBar extends LinearLayout {
                 index=position(e.getX());invalidate();break;
             case MotionEvent.ACTION_UP:
                 int next=Math.round(position(e.getX()));
-                if(source==null){Home h=(Home)getContext();h.lastRow=rowKey();h.lastLens=index;}
+                if(source==null && next!=current)remember();
                 release();
                 if(next==current || !getChildAt(next).performClick())select(current);
                 break;
@@ -247,22 +243,32 @@ final class GlassBar extends LinearLayout {
     @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
         super.onSizeChanged(w,h,oldW,oldH);
         bounds.set(0,0,w,h);
+        baseTint=null;
         line.set(bounds);line.inset(unit,unit);
         shine.setShader(new LinearGradient(0,0,0,Math.max(1,h),new int[]{0x70ffffff,0x06ffffff,0x00ffffff,0x21ffffff},null,Shader.TileMode.CLAMP));clip.reset();clip.addRoundRect(bounds,h/2f,h/2f,Path.Direction.CW);
         if(backdrop!=null)backdrop.setPosition(0,0,w+2*margin,h+2*margin);
         if(optics!=null){optics.setFloatUniform("extent",(float)w,(float)h);optics.setFloatUniform("pad",(float)margin);}
         invalidateOutline();
     }
-    private void fill(Canvas c,RectF rect,int... colors){
-        paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new LinearGradient(rect.left,rect.top,rect.right,rect.bottom,colors,null,Shader.TileMode.CLAMP));
-        c.drawRoundRect(rect,rect.height()/2,rect.height()/2,paint);paint.setShader(null);
+    private Shader baseTint,lensTint,edgeTint;
+    private boolean tintDark;
+    private void palette(int w,int h){
+        tintDark=dark;
+        int[] base=source==null
+            ?(dark?new int[]{0xc52a4156,0xbf102439}:new int[]{0x484fa6cd,0x549cdad9})
+            :(dark?new int[]{0xd41d2a3a,0xb4152130,0xd6192635}:new int[]{0xcaffffff,0x80e3f4ff,0x90dcf9f8,0xcaffffff});
+        baseTint=new LinearGradient(0,0,w,h,base,null,Shader.TileMode.CLAMP);
+        lensTint=new LinearGradient(0,0,0,h,dark?new int[]{0xb9537488,0x91395771,0xb332696a}:
+            new int[]{0xfaffffff,0xe1effaff,0xdacaf7f1},null,Shader.TileMode.CLAMP);
+        edgeTint=new LinearGradient(0,0,0,h,dark?new int[]{0x88ffffff,0x19ffffff,0x08ffffff,0x35ffffff}:
+            new int[]{0xffffffff,0x55ffffff,0x23000000,0xe6ffffff},null,Shader.TileMode.CLAMP);
     }
-    private void rim(Canvas c,RectF rect,float thickness){
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(unit*thickness);
-        paint.setShader(new LinearGradient(0,rect.top,0,rect.bottom,
-            dark?new int[]{0x66ffffff,0x19ffffff,0x08ffffff,0x35ffffff}:new int[]{0xffffffff,0x55ffffff,0x23000000,0xe6ffffff},null,Shader.TileMode.CLAMP));
-        c.drawRoundRect(rect,rect.height()/2,rect.height()/2,paint);paint.setShader(null);
+    private void layer(Canvas c,RectF rect,Shader shader,float thickness){
+        paint.setStyle(thickness==0?Paint.Style.FILL:Paint.Style.STROKE);
+        paint.setStrokeWidth(unit*thickness);
+        paint.setShader(shader);
+        c.drawRoundRect(rect,rect.height()/2,rect.height()/2,paint);
+        paint.setShader(null);
     }
     @Override protected void onDraw(Canvas canvas){
         int w=getWidth(),h=getHeight();
@@ -286,25 +292,22 @@ final class GlassBar extends LinearLayout {
             }else backdrop.setRenderEffect(blur);
             canvas.save();canvas.translate(-margin,-margin);canvas.drawRenderNode(backdrop);canvas.restore();
         }else if(source!=null)canvas.drawColor(dark?0xff172333:0xffdeeff4);
-        if(source==null)fill(canvas,bounds,dark?0xc52a4156:0x484fa6cd,dark?0xbf102439:0x549cdad9);
-        else
-        if(dark)fill(canvas,bounds,0xd41d2a3a,0xb4152130,0xd6192635);
-        else fill(canvas,bounds,0xcaffffff,0x80e3f4ff,0x90dcf9f8,0xcaffffff);
+        if(baseTint==null||tintDark!=dark)palette(w,h);
+        layer(canvas,bounds,baseTint,0);
         if(index>=0){
             float half=cell*.5f+Math.min(cell*.085f,6*unit)*(stretch+grab);
             half=Math.min(half,Math.min(mid,w-mid)-unit);
             float edge=inset-grab*2.8f*unit+stretch*unit;
             lens.set(mid-half,edge,mid+half,h-edge);
-            if(dark)fill(canvas,lens,0xb9537488,0x91395771,0xb332696a);
-            else fill(canvas,lens,0xfaffffff,0xe1effaff,0xdacaf7f1);
+            layer(canvas,lens,lensTint,0);
             canvas.drawRoundRect(lens,lens.height()/2,lens.height()/2,shine);
-            rim(canvas,lens,1.15f);
+            layer(canvas,lens,edgeTint,1.15f);
         }
         if(badge){
             paint.setStyle(Paint.Style.FILL);paint.setColor(0xfff04e57);
             canvas.drawCircle(inset+2.5f*cell+10*unit,h*.5f-16*unit,3*unit,paint);
         }
-        rim(canvas,line,0.85f);
+        layer(canvas,line,edgeTint,0.85f);
         canvas.restoreToCount(save);
     }
     static final class Symbol extends Drawable {

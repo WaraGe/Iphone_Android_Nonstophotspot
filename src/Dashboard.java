@@ -56,7 +56,7 @@ final class Dashboard {
         }
     }
     static void sections(Home h){
-        GlassBar r=GlassBar.menu(h,h.body,12);
+        GlassBar r=GlassBar.menu(h,h.body,12,"group");
         String[] labels={Lang.t(h,"기본 동작"),Lang.t(h,"스마트"),Lang.t(h,"예약·연동")};
         for(int j=0;j<3;j++){
             final int id=j;

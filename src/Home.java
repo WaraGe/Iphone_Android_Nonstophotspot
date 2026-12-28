@@ -262,6 +262,11 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         super.onConfigurationChanged(config);
         nav.resetDock();
         if(page==0)show(0);
+        else if(page==3){
+            int y=scroll.getScrollY();
+            show(3);
+            scroll.post(()->{scroll.scrollTo(0,y);nav.resetDock();});
+        }
         if(prompt!=null)prompt.fit();
         if(mode()==0&&dark!=systemDark())applyTheme(true);
     }
@@ -464,7 +469,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     final Runnable refreshWidget=()->PadWidget.refresh(this);
     void widgetOptions(LinearLayout panel,String key,int value,String... names){
-        GlassBar row=GlassBar.menu(this,panel,10);
+        GlassBar row=GlassBar.menu(this,panel,10,key);
         for(int i=0;i<names.length;i++){
             int id=i;
             boolean selected=id==value;
@@ -816,7 +821,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void settingTabs(LinearLayout wrap,int from,int to){
-        GlassBar row=GlassBar.menu(this,wrap,wrap.getChildCount()>0?4:0);
+        GlassBar row=GlassBar.menu(this,wrap,from==0?0:4,"section"+from);
         for(int i=from;i<to;i++){
             final int id=i;
             boolean selected=section==id;
@@ -834,7 +839,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         LinearLayout c=card();
         text(c,"테마 선택",18,INK,true,0);
         text(c,mode()==0?"시스템 설정에 따라 전환합니다.":"시스템 설정과 관계없이 선택한 모드를 유지합니다.",13,MUTED,false,5);
-        GlassBar row=GlassBar.menu(this,c,14);
+        GlassBar row=GlassBar.menu(this,c,14,"theme");
         String[] choices={"자동","켜기","끄기"};
         for(int i=0;i<3;i++){
             final int id=i;
@@ -862,7 +867,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         for(int i=0;i<names.length;i++){
             final int id=i-1;
             boolean selected=Lang.selection(this)==id;
-            if(i%2==0){choicesRow=GlassBar.menu(this,language,10);}
+            if(i%2==0){choicesRow=GlassBar.menu(this,language,10,"language"+i);}
             TextView t=button(names[i],selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{
                 if(Lang.selection(Home.this)==id)return;
                 updates.prefs.edit().putInt("language",id).apply();
@@ -945,7 +950,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         int[] minutes={0,30,60,120};
         String[] minuteLabels={"끄기","30분","1시간","2시간"};
         int currentMinutes=updates.prefs.getInt("autoOffMinutes",0);
-        GlassBar minuteRow=GlassBar.menu(this,timer,14);
+        GlassBar minuteRow=GlassBar.menu(this,timer,14,"timer");
         for(int i=0;i<minutes.length;i++){
             final int value=minutes[i];
             boolean chosen=currentMinutes==value;
