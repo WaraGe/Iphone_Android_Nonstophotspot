@@ -19,7 +19,12 @@ final class GlassBar extends LinearLayout {
     private final Path clip=new Path();
     private RuntimeShader optics;
     boolean dark,badge;
-    private float index=-1,stretch;
+    private float index=-1,stretch,grab;
+    private float startY;
+    private boolean tracking;
+    private ValueAnimator pulse;
+    private final RectF line=new RectF();
+    private final Paint shine=new Paint(Paint.ANTI_ALIAS_FLAG);
     private ValueAnimator motion;
     private final int margin;
     private static final String SHADER=
@@ -38,11 +43,16 @@ final class GlassBar extends LinearLayout {
     GlassBar(Context context,ScrollView source){
         super(context);this.source=source;unit=getResources().getDisplayMetrics().density;
         margin=Math.round(14*unit);
-        setWillNotDraw(false);setOrientation(HORIZONTAL);
+        setWillNotDraw(false);setLayoutDirection(LAYOUT_DIRECTION_LTR);setOrientation(HORIZONTAL);
         int inset=Math.round(4*unit);setPadding(inset,inset,inset,inset);
         setOutlineProvider(new ViewOutlineProvider(){
             public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),v.getHeight()/2f);}
         });
+        if(source==null){
+            dark=((Home)context).dark;
+            current=-1;
+            return;
+        }
         setElevation(7*unit);setOutlineSpotShadowColor(0xff111111);
         setOutlineAmbientShadowColor(0xff151515);
         if(Build.VERSION.SDK_INT>=31){
@@ -55,7 +65,7 @@ final class GlassBar extends LinearLayout {
         }
         source.setOnScrollChangeListener((v,x,y,oldX,oldY)->{
             if(!Smart.p(getContext()).getBoolean("autoDock",true)||y<=0 || !source.canScrollVertically(-1)) resetDock();
-            else if(!dragging && !touchExploration()){
+            else if(!tracking && !dragging && !touchExploration()){
                 int delta=y-oldY;
                 if((travel>0 && delta<0)||(travel<0 && delta>0)) travel=0;
                 travel+=delta;
@@ -87,25 +97,84 @@ final class GlassBar extends LinearLayout {
             .setUpdateListener(a->invalidate())
             .withEndAction(()->{if(hidden)setVisibility(INVISIBLE);}).start();
     }
+    private final android.animation.ArgbEvaluator colors=new android.animation.ArgbEvaluator();
     private int current;
     private float startX;
     private boolean dragging;
+    // A menu uses the same lens and gestures without capturing its own parent.
+    private String rowId;
+    static GlassBar menu(Home h,LinearLayout parent,int top,String id){
+        GlassBar bar=new GlassBar(h,null);
+        bar.rowId=id;
+        h.add(parent,bar,top);
+        return bar;
+    }
+    private void remember(){
+        Home h=(Home)getContext();
+        h.lastRow=rowId;h.lastLens=index;
+    }
+    @Override protected void onAttachedToWindow(){
+        super.onAttachedToWindow();
+        Home h=(Home)getContext();
+        if(rowId!=null && rowId.equals(h.lastRow)){
+            float from=h.lastLens;h.lastRow=null;
+            post(()->{if(isAttachedToWindow())continueFrom(from);});
+        }
+    }
+    void option(TextView tab,boolean selected){
+        tab.setBackground(null);
+        tab.setGravity(Gravity.CENTER);
+        tab.setMaxLines(2);
+        tab.setMinHeight(((Home)getContext()).dp(48));
+        tab.setPadding((int)(5*unit),0,(int)(5*unit),0);
+        tab.setHorizontallyScrolling(false);
+        tab.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        tab.setSelected(selected);
+        tab.setFocusable(true);
+        if(selected)index=current=getChildCount();
+        addView(tab,new LinearLayout.LayoutParams(0,-2,1));
+    }
     private float position(float x){
-        float width=(getWidth()-2f*getPaddingLeft())/Home.TABS.length;
-        return Math.max(0,Math.min(Home.TABS.length-1,(x-getPaddingLeft())/width-.5f));
+        float width=Math.max(1,(getWidth()-2f*getPaddingLeft())/getChildCount());
+        return Math.max(0,Math.min(getChildCount()-1,(x-getPaddingLeft())/width-.5f));
+    }
+    private void lift(float to){
+        if(pulse!=null)pulse.cancel();
+        if(!ValueAnimator.areAnimatorsEnabled()){grab=0;invalidate();return;}
+        pulse=ValueAnimator.ofFloat(grab,to);
+        pulse.setDuration(to>0?110:190);
+        pulse.addUpdateListener(a->{grab=(float)a.getAnimatedValue();invalidate();});
+        pulse.start();
+    }
+    private void release(){
+        tracking=dragging=false;
+        lift(0);
+        if(getParent()!=null)getParent().requestDisallowInterceptTouchEvent(false);
+    }
+    @Override public boolean dispatchTouchEvent(MotionEvent e){
+        int action=e.getActionMasked();
+        if(action==MotionEvent.ACTION_DOWN && !touchExploration() && getChildCount()>1){
+            startX=e.getX();startY=e.getY();tracking=true;
+            if(Math.round(position(startX))==current)lift(1);
+        }
+        if(action==MotionEvent.ACTION_CANCEL || action==MotionEvent.ACTION_POINTER_DOWN){
+            if(tracking){boolean restore=dragging;release();if(restore)select(current);}
+        }else if(action==MotionEvent.ACTION_UP && tracking && !dragging){
+            if(source==null && Math.round(position(startX))!=current)remember();
+            release();
+        }
+        return super.dispatchTouchEvent(e);
     }
     @Override public boolean onInterceptTouchEvent(MotionEvent e){
-        switch(e.getActionMasked()){
-            case MotionEvent.ACTION_DOWN:
-                startX=e.getX();dragging=false;break;
-            case MotionEvent.ACTION_MOVE:
-                if(Math.abs(e.getX()-startX)>ViewConfiguration.get(getContext()).getScaledTouchSlop()){
-                    if(motion!=null)motion.cancel();
-                    dragging=true;index=position(e.getX());stretch=.45f;invalidate();
-                    return true;
-                }
-        }
-        return false;
+        if(!tracking || e.getActionMasked()!=MotionEvent.ACTION_MOVE)return false;
+        float dx=Math.abs(e.getX()-startX),dy=Math.abs(e.getY()-startY);
+        int slop=ViewConfiguration.get(getContext()).getScaledTouchSlop();
+        if(dy>slop && dy>dx){release();return false;}
+        if(dx<=slop)return false;
+        getParent().requestDisallowInterceptTouchEvent(true);
+        if(motion!=null)motion.cancel();
+        dragging=true;index=position(e.getX());stretch=0;lift(1);invalidate();
+        return true;
     }
     @Override public boolean onTouchEvent(MotionEvent e){
         if(!dragging)return super.onTouchEvent(e);
@@ -113,49 +182,97 @@ final class GlassBar extends LinearLayout {
             case MotionEvent.ACTION_MOVE:
                 index=position(e.getX());invalidate();break;
             case MotionEvent.ACTION_UP:
-                dragging=false;
                 int next=Math.round(position(e.getX()));
-                if(next==current)select(current);else getChildAt(next).performClick();
+                if(source==null && next!=current)remember();
+                release();
+                if(next==current || !getChildAt(next).performClick())select(current);
                 break;
-            case MotionEvent.ACTION_CANCEL:
-                dragging=false;select(current);break;
         }
         return true;
     }
+    // Rebuilt menus retain the finger's last position for the settling animation.
+    private void continueFrom(float from){
+        if(from>=0 && current>=0 && from<getChildCount()){
+            index=from;select(current);
+        }
+    }
+
     void select(int target){
         current=target;
         if(motion!=null)motion.cancel();
-        if(index<0||index==target){index=target;stretch=0;invalidate();return;}
+        if(index<0||target<0||index==target||!ValueAnimator.areAnimatorsEnabled()){
+            index=target;stretch=0;invalidate();return;
+        }
         float from=index;
-        motion=ValueAnimator.ofFloat(0f,1f);motion.setDuration(260);
-        motion.setInterpolator(new PathInterpolator(.2f,.76f,.22f,1f));
+        motion=ValueAnimator.ofFloat(0f,1f);
+        motion.setDuration(Smart.p(getContext()).getInt("dockMs",200)+100);
+        motion.setInterpolator(new android.view.animation.OvershootInterpolator(.95f));
         motion.addUpdateListener(a->{
             float f=(float)a.getAnimatedValue();
-            index=from+(target-from)*f;stretch=(float)Math.sin(Math.PI*f);invalidate();
+            index=Math.max(0,Math.min(getChildCount()-1,from+(target-from)*f));
+            stretch=(float)Math.sin(Math.PI*Math.min(1,f));invalidate();
         });
         motion.start();
     }
+    @Override protected void onDetachedFromWindow(){
+        if(motion!=null)motion.cancel();
+        if(pulse!=null)pulse.cancel();
+        tracking=dragging=false;grab=stretch=0;index=current;
+        super.onDetachedFromWindow();
+    }
+    @Override protected void dispatchDraw(Canvas c){
+        Home h=(Home)getContext();
+        for(int i=0;i<getChildCount();i++){
+            View v=getChildAt(i);
+            float proximity=index<0?0:Math.max(0,1-Math.abs(index-i));
+            float wave=proximity*proximity*(3-2*proximity);
+            float power=ValueAnimator.areAnimatorsEnabled()?Math.max(grab,stretch):0;
+            float scale=1+wave*(source==null?.032f:.09f)*power;
+            v.setScaleX(scale);v.setScaleY(scale);
+            v.setTranslationY(-wave*power*unit*1.5f);
+            int tint=(int)colors.evaluate(wave,h.MUTED,h.TEAL);
+            if(v instanceof TextView){
+                TextView t=(TextView)v;
+                if(t.getCurrentTextColor()!=tint)t.setTextColor(tint);
+                Drawable icon=t.getCompoundDrawables()[1];
+                if(icon instanceof Symbol)((Symbol)icon).p.setColor(tint);
+            }
+        }
+        super.dispatchDraw(c);
+    }
     @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
         super.onSizeChanged(w,h,oldW,oldH);
-        bounds.set(0,0,w,h);clip.reset();clip.addRoundRect(bounds,h/2f,h/2f,Path.Direction.CW);
+        bounds.set(0,0,w,h);
+        baseTint=null;
+        line.set(bounds);line.inset(unit,unit);
+        shine.setShader(new LinearGradient(0,0,0,Math.max(1,h),new int[]{0x70ffffff,0x06ffffff,0x00ffffff,0x21ffffff},null,Shader.TileMode.CLAMP));clip.reset();clip.addRoundRect(bounds,h/2f,h/2f,Path.Direction.CW);
         if(backdrop!=null)backdrop.setPosition(0,0,w+2*margin,h+2*margin);
         if(optics!=null){optics.setFloatUniform("extent",(float)w,(float)h);optics.setFloatUniform("pad",(float)margin);}
         invalidateOutline();
     }
-    private void fill(Canvas c,RectF rect,int... colors){
-        paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new LinearGradient(rect.left,rect.top,rect.right,rect.bottom,colors,null,Shader.TileMode.CLAMP));
-        c.drawRoundRect(rect,rect.height()/2,rect.height()/2,paint);paint.setShader(null);
+    private Shader baseTint,lensTint,edgeTint;
+    private boolean tintDark;
+    private void palette(int w,int h){
+        tintDark=dark;
+        int[] base=source==null
+            ?(dark?new int[]{0xc52a4156,0xbf102439}:new int[]{0x484fa6cd,0x549cdad9})
+            :(dark?new int[]{0xd41d2a3a,0xb4152130,0xd6192635}:new int[]{0xcaffffff,0x80e3f4ff,0x90dcf9f8,0xcaffffff});
+        baseTint=new LinearGradient(0,0,w,h,base,null,Shader.TileMode.CLAMP);
+        lensTint=new LinearGradient(0,0,0,h,dark?new int[]{0xb9537488,0x91395771,0xb332696a}:
+            new int[]{0xfaffffff,0xe1effaff,0xdacaf7f1},null,Shader.TileMode.CLAMP);
+        edgeTint=new LinearGradient(0,0,0,h,dark?new int[]{0x88ffffff,0x19ffffff,0x08ffffff,0x35ffffff}:
+            new int[]{0xffffffff,0x55ffffff,0x23000000,0xe6ffffff},null,Shader.TileMode.CLAMP);
     }
-    private void rim(Canvas c,RectF rect,float thickness){
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(unit*thickness);
-        paint.setShader(new LinearGradient(0,rect.top,0,rect.bottom,
-            dark?new int[]{0x66ffffff,0x19ffffff,0x08ffffff,0x35ffffff}:new int[]{0xffffffff,0x55ffffff,0x23000000,0xe6ffffff},null,Shader.TileMode.CLAMP));
-        c.drawRoundRect(rect,rect.height()/2,rect.height()/2,paint);paint.setShader(null);
+    private void layer(Canvas c,RectF rect,Shader shader,float thickness){
+        paint.setStyle(thickness==0?Paint.Style.FILL:Paint.Style.STROKE);
+        paint.setStrokeWidth(unit*thickness);
+        paint.setShader(shader);
+        c.drawRoundRect(rect,rect.height()/2,rect.height()/2,paint);
+        paint.setShader(null);
     }
     @Override protected void onDraw(Canvas canvas){
         int w=getWidth(),h=getHeight();
-        float inset=getPaddingLeft(),cell=(w-inset*2)/Home.TABS.length,mid=inset+cell*(index+.5f);
+        float inset=getPaddingLeft(),cell=(w-inset*2)/Math.max(1,getChildCount()),mid=inset+cell*(index+.5f);
         int save=canvas.save();canvas.clipPath(clip);
         if(Build.VERSION.SDK_INT>=31&&backdrop!=null&&canvas.isHardwareAccelerated()&&source.getChildCount()>0){
             RecordingCanvas rc=backdrop.beginRecording();
@@ -174,18 +291,23 @@ final class GlassBar extends LinearLayout {
                 backdrop.setRenderEffect(RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(optics,"image"),blur));
             }else backdrop.setRenderEffect(blur);
             canvas.save();canvas.translate(-margin,-margin);canvas.drawRenderNode(backdrop);canvas.restore();
-        }else canvas.drawColor(0xffdeeff4);
-        if(dark)fill(canvas,bounds,0xd41d2a3a,0xb4152130,0xd6192635);
-        else fill(canvas,bounds,0xcaffffff,0x80e3f4ff,0x90dcf9f8,0xcaffffff);
-        float half=cell*(.5f+.09f*stretch);
-        lens.set(mid-half,inset+stretch*unit*2,mid+half,h-inset-stretch*unit*2);
-        if(dark)fill(canvas,lens,0x44ffffff,0x31ffffff,0x20ffffff);
-        else fill(canvas,lens,0xffffffff,0xeaffffff,0xcfffffff);
+        }else if(source!=null)canvas.drawColor(dark?0xff172333:0xffdeeff4);
+        if(baseTint==null||tintDark!=dark)palette(w,h);
+        layer(canvas,bounds,baseTint,0);
+        if(index>=0){
+            float half=cell*.5f+Math.min(cell*.085f,6*unit)*(stretch+grab);
+            half=Math.min(half,Math.min(mid,w-mid)-unit);
+            float edge=inset-grab*2.8f*unit+stretch*unit;
+            lens.set(mid-half,edge,mid+half,h-edge);
+            layer(canvas,lens,lensTint,0);
+            canvas.drawRoundRect(lens,lens.height()/2,lens.height()/2,shine);
+            layer(canvas,lens,edgeTint,1.15f);
+        }
         if(badge){
             paint.setStyle(Paint.Style.FILL);paint.setColor(0xfff04e57);
-            canvas.drawCircle(inset+2.5f*cell+10*unit,h*.5f-10*unit,3*unit,paint);
+            canvas.drawCircle(inset+2.5f*cell+10*unit,h*.5f-16*unit,3*unit,paint);
         }
-        RectF line=new RectF(bounds);line.inset(unit,unit);rim(canvas,line,0.85f);
+        layer(canvas,line,edgeTint,0.85f);
         canvas.restoreToCount(save);
     }
     static final class Symbol extends Drawable {

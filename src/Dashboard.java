@@ -56,13 +56,13 @@ final class Dashboard {
         }
     }
     static void sections(Home h){
-        LinearLayout r=h.box(true);h.add(h.body,r,12);
+        GlassBar r=GlassBar.menu(h,h.body,12,"group");
         String[] labels={Lang.t(h,"기본 동작"),Lang.t(h,"스마트"),Lang.t(h,"예약·연동")};
         for(int j=0;j<3;j++){
             final int id=j;
             boolean selected=h.group==id;
             TextView tab=h.button(labels[j],selected?h.WHITE:h.INK,selected?h.TEAL:0xffe6ecf2,()->{h.group=id;h.show(3);});
-            tab.setSelected(selected);tab.setTextSize(13);h.half(r,tab,j==0?0:6);
+            r.option(tab,selected);
         }
     }
 }
