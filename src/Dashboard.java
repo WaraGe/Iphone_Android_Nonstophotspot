@@ -13,20 +13,17 @@ final class Dashboard {
     Dashboard(Home home){
         h=home;
         LinearLayout panel=h.card();
-        panel.setBackground(h.glass(h.dark?0xff102c43:0xff173a61,h.dark?0xff114442:0xff036763,27));
         LinearLayout top=h.box(true);top.setGravity(Gravity.CENTER_VERTICAL);h.add(panel,top,0);
-        TextView logo=h.label("PADLINK    /    3.0",12,0xffaef1df,true);
+        TextView logo=h.label("PADLINK    /    3.0",12,h.MUTED,true);
         logo.setLetterSpacing(.11f);h.half(top,logo,0);
-        badge=h.label("",12,0xffd9ffef,true);badge.setGravity(Gravity.END);h.half(top,badge,4);
-        state=h.text(panel,"",25,h.WHITE,true,18);
-        info=h.text(panel,"",14,0xffd1e8f0,false,6);
-        next=h.button("",0xff073639,0xffcbf6eb,this::act);
-        next.setTextColor(0xff073639);
-        next.setBackground(h.glass(0xffd1fff0,0xffa5ebdf,16));h.add(panel,next,18);
+        badge=h.label("",12,h.MUTED,true);badge.setGravity(Gravity.END);h.half(top,badge,4);
+        state=h.text(panel,"",26,h.INK,true,16);
+        info=h.text(panel,"",14,h.MUTED,false,8);
+        next=h.button("",h.WHITE,h.TEAL,this::act);h.add(panel,next,16);
         LinearLayout links=h.box(true);h.add(h.body,links,12);
-        h.half(links,h.button("자동화",h.INK,0xffe6ecf2,()->{h.section=1;h.show(3);}),0);
-        h.half(links,h.button(Lang.t(h,"일시정지"),h.INK,0xffe6ecf2,()->Smart.pause(h)),8);
-        h.half(links,h.button(Lang.t(h,"연결 진단"),h.INK,0xffe6ecf2,()->{h.section=2;h.show(3);}),8);
+        h.half(links,h.button("자동화",h.INK,h.secondary(),()->{h.section=1;h.show(3);}),0);
+        h.half(links,h.button(Lang.t(h,"일시정지"),h.INK,h.secondary(),()->Smart.pause(h)),8);
+        h.half(links,h.button(Lang.t(h,"연결 진단"),h.INK,h.secondary(),()->{h.section=2;h.show(3);}),8);
         update();
     }
     void update(){
@@ -61,7 +58,7 @@ final class Dashboard {
         for(int j=0;j<3;j++){
             final int id=j;
             boolean selected=h.group==id;
-            TextView tab=h.button(labels[j],selected?h.WHITE:h.INK,selected?h.TEAL:0xffe6ecf2,()->{h.group=id;h.show(3);});
+            TextView tab=h.button(labels[j],selected?h.WHITE:h.INK,selected?h.TEAL:h.secondary(),()->{h.group=id;h.show(3);});
             r.option(tab,selected);
         }
     }
