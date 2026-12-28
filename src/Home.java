@@ -19,6 +19,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     int INK=0xff0f2c4c,MUTED=0xff455f7b,FAINT=0xff52708c,TEAL=0xff0a63ae,WHITE=0xffffffff;
     static final String[] TABS={"핫스팟","사용법","업데이트","설정"};
     static final String[] SETTING_TABS={"화면 · 테마","동작 · 자동화","연결 확인","빠른 실행"};
+    String lastRow;
+    float lastLens;
     LinearLayout body;
     View chart,trend;
     TextView month;
@@ -76,7 +78,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     GradientDrawable glass(int a,int b,int radius){
         GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});
-        d.setCornerRadius(dp(radius));d.setStroke(dp(1),dark?0x24ffffff:0xafffffff);return d;
+        d.setCornerRadius(dp(radius));d.setStroke(dp(1),dark?0x42ffffff:0xe0ffffff);return d;
     }
     int dividerColor(){return dark?0x24ffffff:0x16245a8a;}
     LinearLayout box(boolean horizontal){
@@ -102,15 +104,15 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         TextView t=label(s,15,color,true);t.setGravity(Gravity.CENTER);t.setMinHeight(dp(48));
         t.setPadding(dp(10),dp(10),dp(10),dp(10));
         boolean primary=bg==TEAL||bg==INK;
-        int start=dark?(primary?0xff1d6ca6:0xff2a3c52):(primary?0xff145ab0:0xffeaf4ff);
-        int end=dark?(primary?0xff0f7b80:0xff223347):(primary?0xff006d6a:0xffe2f5fb);
+        int start=dark?(primary?0xff1d6ca6:0xff2a3c52):(primary?0xff145ab0:0xbfe7f3ff);
+        int end=dark?(primary?0xff0f7b80:0xff223347):(primary?0xff006d6a:0xb9daf5f5);
         int disabled=color==WHITE?0x80ffffff:(dark?0x70a9b7c7:0x7080a0bd);
         t.setTextColor(new android.content.res.ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{disabled,color}));
-        t.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(dark?0x40a8efe0:0x3343acaa),glass(start,end,16),null));
+        t.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(dark?0x40a8efe0:0x3343acaa),glass(start,end,26),null));
         t.setFocusable(true);t.setOnClickListener(v->{if(updates.prefs.getBoolean("haptic",false))v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);click.run();});return t;
     }
     LinearLayout card(){
-        LinearLayout c=box(false);c.setBackground(dark?glass(0xf51b2838,0xe7152130,24):glass(0xfaffffff,0xeaffffff,26));c.setPadding(dp(20),dp(18),dp(20),dp(18));
+        LinearLayout c=box(false);c.setBackground(dark?glass(0xe5223042,0xc5121d2c,28):glass(0xeaffffff,0xaffaffff,28));c.setPadding(dp(20),dp(18),dp(20),dp(18));
         if(!dark){
             c.setElevation(dp(2));
             c.setOutlineSpotShadowColor(0xff468acb);
@@ -189,7 +191,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         nav=new GlassBar(this,scroll);
         root.addView(scroll,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL));
         FrameLayout.LayoutParams dock=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
-        dock.bottomMargin=dp(6);root.addView(nav,dock);
+        dock.bottomMargin=dp(10);root.addView(nav,dock);
         nav.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,or,ob)->{
             int gap=bottom-t+dp(32);
             if(body.getPaddingBottom()!=gap)body.setPadding(dp(2),dp(8),dp(2),gap);
@@ -197,7 +199,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         root.addOnLayoutChangeListener((v,l,t,r,bt,ol,ot,or,ob)->{
             int available=r-l-v.getPaddingLeft()-v.getPaddingRight();
             for(View item:new View[]{scroll,nav}){
-                int width=item==nav?Math.min(dp(352),Math.min(available,Math.max(dp(248),Math.round(available*.59f)))):Math.min(dp(Plus.wide(this)&&page==0?1130:660),available);
+                int width=item==nav?Math.min(dp(400),Math.max(0,available-dp(24))):Math.min(dp(Plus.wide(this)&&page==0?1130:660),available);
                 if(width<=0||item.getLayoutParams().width==width)continue;
                 ViewGroup.LayoutParams p=item.getLayoutParams();p.width=width;item.setLayoutParams(p);
             }
@@ -222,15 +224,19 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         for(int i=0;i<TABS.length;i++){
             final int id=i;
             int color=dark?(i==page?WHITE:0xffc8c9ce):(i==page?TEAL:0xff52708c);
-            ImageButton tab=new ImageButton(this);
-            tab.setBackground(null);
-            tab.setImageDrawable(new GlassBar.Symbol(new int[]{0,1,2,4}[i],color));
-            tab.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            tab.setPadding(0,dp(14),0,dp(14));
+            TextView tab=label(TABS[i],11,color,true);
+            tab.setGravity(Gravity.CENTER);
+            tab.setSingleLine(true);
+            tab.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            tab.setAutoSizeTextTypeUniformWithConfiguration(9,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            GlassBar.Symbol icon=new GlassBar.Symbol(new int[]{0,1,2,4}[i],color);
+            icon.setBounds(0,0,dp(22),dp(22));
+            tab.setCompoundDrawables(null,icon,null,null);
+            tab.setCompoundDrawablePadding(dp(3));
             tab.setContentDescription(Lang.t(this,TABS[i]));tab.setTooltipText(Lang.t(this,TABS[i]));
             tab.setSelected(i==page);tab.setFocusable(true);
             tab.setOnClickListener(v->{if(id!=page)show(id);else scroll.smoothScrollTo(0,0);});
-            nav.addView(tab,new LinearLayout.LayoutParams(0,dp(48),1));
+            nav.addView(tab,new LinearLayout.LayoutParams(0,dp(56),1));
         }
         nav.select(index);
         nav.setAlpha(updates.prefs.getInt("barOpacity",100)/100f);
@@ -458,7 +464,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
     }
     final Runnable refreshWidget=()->PadWidget.refresh(this);
     void widgetOptions(LinearLayout panel,String key,int value,String... names){
-        LinearLayout row=box(true);add(panel,row,10);
+        GlassBar row=GlassBar.menu(this,panel,10);
         for(int i=0;i<names.length;i++){
             int id=i;
             boolean selected=id==value;
@@ -469,9 +475,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 int y=scroll.getScrollY();
                 show(3);scroll.post(()->{scroll.scrollTo(0,y);nav.resetDock();});
             });
-            choice.setSelected(selected);
-            choice.setTextSize(14);
-            half(row,choice,i==0?0:6);
+            row.option(choice,selected);
         }
     }
     void launchOptions(){
@@ -801,8 +805,6 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         if(section<0||section>3)section=0;
         boolean compact=getResources().getConfiguration().screenWidthDp<420||getResources().getConfiguration().fontScale>1.15f;
         LinearLayout wrap=box(false);
-        wrap.setPadding(dp(4),dp(4),dp(4),dp(4));
-        wrap.setBackground(dark?glass(0xff131e2d,0xff192534,22):glass(0x99d3e9ff,0x99c4f3ea,22));
         if(compact){settingTabs(wrap,0,2);settingTabs(wrap,2,4);}
         else settingTabs(wrap,0,4);
         add(body,wrap,16);
@@ -814,10 +816,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void settingTabs(LinearLayout wrap,int from,int to){
-        LinearLayout row=box(true);
-        LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);
-        if(wrap.getChildCount()>0)rp.topMargin=dp(4);
-        wrap.addView(row,rp);
+        GlassBar row=GlassBar.menu(this,wrap,wrap.getChildCount()>0?4:0);
         for(int i=from;i<to;i++){
             final int id=i;
             boolean selected=section==id;
@@ -827,19 +826,15 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             tab.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
             tab.setMinHeight(dp(46));
             tab.setPadding(dp(4),0,dp(4),0);
-            if(selected)tab.setBackground(dark?glass(0xff2f465c,0xff273c51,16):glass(WHITE,0xfaffffff,16));
-            tab.setSelected(selected);tab.setFocusable(true);
             tab.setOnClickListener(v->{if(section!=id){section=id;show(3);}});
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);
-            if(i>from)lp.leftMargin=dp(4);
-            row.addView(tab,lp);
+            row.option(tab,selected);
         }
     }
     void appearancePanel(){
         LinearLayout c=card();
         text(c,"테마 선택",18,INK,true,0);
         text(c,mode()==0?"시스템 설정에 따라 전환합니다.":"시스템 설정과 관계없이 선택한 모드를 유지합니다.",13,MUTED,false,5);
-        LinearLayout row=box(true);add(c,row,14);
+        GlassBar row=GlassBar.menu(this,c,14);
         String[] choices={"자동","켜기","끄기"};
         for(int i=0;i<3;i++){
             final int id=i;
@@ -848,7 +843,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 if(mode()==id)return;
                 updates.prefs.edit().putInt("theme",id).apply();applyTheme(true);
             });
-            t.setSelected(chosen);t.setTextSize(14);half(row,t,i==0?0:6);
+            row.option(t,chosen);
         }
         text(c,Lang.t(this,"현재 화면")+"   ·   "+Lang.t(this,dark?"다크":"라이트"),13,TEAL,true,14);
         LinearLayout dock=card();
@@ -863,18 +858,18 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         LinearLayout language=card();
         text(language,"언어",18,INK,true,0);
         String[] names={"시스템 자동","한국어","English","简体中文","日本語","Русский"};
-        LinearLayout choicesRow=null;
+        GlassBar choicesRow=null;
         for(int i=0;i<names.length;i++){
             final int id=i-1;
             boolean selected=Lang.selection(this)==id;
-            if(i%2==0){choicesRow=box(true);add(language,choicesRow,10);}
+            if(i%2==0){choicesRow=GlassBar.menu(this,language,10);}
             TextView t=button(names[i],selected?WHITE:INK,selected?TEAL:0xffe6ecf2,()->{
                 if(Lang.selection(Home.this)==id)return;
                 updates.prefs.edit().putInt("language",id).apply();
                 int y=scroll.getScrollY();show(3);scroll.post(()->{scroll.scrollTo(0,y);nav.resetDock();});
                 PadWidget.refresh(Home.this);Quick.refresh();
             });
-            t.setSelected(selected);t.setTextSize(14);half(choicesRow,t,i%2==0?0:6);
+            choicesRow.option(t,selected);
         }
     }
     void applyHideFromRecents(){
@@ -950,7 +945,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         int[] minutes={0,30,60,120};
         String[] minuteLabels={"끄기","30분","1시간","2시간"};
         int currentMinutes=updates.prefs.getInt("autoOffMinutes",0);
-        LinearLayout minuteRow=box(true);add(timer,minuteRow,14);
+        GlassBar minuteRow=GlassBar.menu(this,timer,14);
         for(int i=0;i<minutes.length;i++){
             final int value=minutes[i];
             boolean chosen=currentMinutes==value;
@@ -959,7 +954,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 if(value==0)AutoMonitor.cancelAutoOff(this);
                 int y=scroll.getScrollY();show(3);scroll.post(()->{scroll.scrollTo(0,y);nav.resetDock();});
             });
-            t.setSelected(chosen);t.setTextSize(14);half(minuteRow,t,i==0?0:6);
+            minuteRow.option(t,chosen);
         }
         text(body,"자동 켜기는 잠금 해제 상태에서만 동작하며 90초 안에 반복하지 않습니다.",13,FAINT,false,16);
     }

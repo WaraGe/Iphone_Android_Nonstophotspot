@@ -1,0 +1,35 @@
+name: PadLink · glass1
+on:
+  push:
+    branches: [check/liquid-menu]
+    paths: ['.github/workflows/glass.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: glass1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          bash build.sh
+          bash test.sh
+          cp unsigned.apk glass1.apk
+          sha256sum glass1.apk
+      - name: Save results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > glass1.txt
+          for f in glass1.apk glass1.txt; do
+            test -f "$f" || continue
+            base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
+          done
