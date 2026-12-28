@@ -1,4 +1,4 @@
-name: PadLink · glass2
+name: PadLink · glass3
 on:
   push:
     branches: [check/liquid-menu]
@@ -13,24 +13,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: glass2
+      - name: glass3
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          bash test.sh
           sed -i "s/versionName=\"3.0.0\"/versionName=\"3.0.0-glass\"/" AndroidManifest.xml
           bash build.sh
-          bash test.sh
-          cp unsigned.apk glass2.apk
-          sha256sum glass2.apk
+          cp unsigned.apk glass3.apk
+          sha256sum glass3.apk
       - name: Save results
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > glass2.txt
-          for f in glass2.apk glass2.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > glass3.txt
+          for f in glass3.apk glass3.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
