@@ -184,8 +184,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
             Insets i=insets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
             int bottom=Math.max(i.bottom,insets.getInsets(WindowInsets.Type.mandatorySystemGestures()|WindowInsets.Type.tappableElement()).bottom);
             // Some tablet taskbars float over the app while reporting a zero bottom inset.
-            if(Build.VERSION.SDK_INT>=32 && getResources().getConfiguration().smallestScreenWidthDp>=600 && bottom<dp(32))
-                bottom=dp(72);
+            if(Build.VERSION.SDK_INT>=32 && getResources().getConfiguration().smallestScreenWidthDp>=600)
+                bottom=Math.max(bottom,dp(72));
             v.setPadding(i.left+dp(16),i.top+dp(6),i.right+dp(16),bottom+dp(10));return insets;
         });
         else root.setPadding(dp(16),dp(6),dp(16),dp(10));
