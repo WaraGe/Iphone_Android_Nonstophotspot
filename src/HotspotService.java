@@ -226,8 +226,8 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     void lost(){
         if(waiting)releaseHid();else finish("키보드 연결 끊김",true);
     }
-    static boolean gesture(BluetoothHidDevice device,BluetoothDevice host,int command,boolean slow){
-        return ShortcutKeys.send(command,slow,report->{
+    static boolean gesture(BluetoothHidDevice device,BluetoothDevice host,int command,boolean slow,boolean single){
+        return ShortcutKeys.send(command,slow,single,report->{
             if(slow && device.getConnectionState(host)!=BluetoothProfile.STATE_CONNECTED)return false;
             return device.sendReport(host,1,report);
         },ms->SystemClock.sleep(ms));
@@ -240,14 +240,15 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         final int command=key;
         final boolean twice=doubleSend();
         final boolean slow=prefs(this).getBoolean("hidSlow",true);
+        final boolean single=prefs(this).getBoolean("hidSingle",false);
         status(command==30?"켜기 전송 중":"끄기 전송 중");
         sendingGesture=true;
         new Thread(()->{
             boolean ok=false;
             try{
                 SystemClock.sleep(180);
-                ok=gesture(device,host,command,slow);
-                for(int j=1;ok&&twice&&j<prefs(this).getInt("repeat",2);j++){SystemClock.sleep(800);ok=gesture(device,host,command,slow);}
+                ok=gesture(device,host,command,slow,single);
+                for(int j=1;ok&&twice&&j<prefs(this).getInt("repeat",2);j++){SystemClock.sleep(800);ok=gesture(device,host,command,slow,single);}
             }catch(RuntimeException ignored){ok=false;}
             finally{
                 try{ok&=device.sendReport(host,1,new byte[8]);}catch(RuntimeException e){ok=false;}

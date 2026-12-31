@@ -924,6 +924,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         add(notify,toggleRow("알림 제어 버튼","알림에 끄기와 다시 켜기 버튼을 표시합니다.","notifControls",true,null),8);
         divider(notify,12);
         add(notify,toggleRow("아이폰 단축키 호환 모드","연결 상태를 확인하고 Ctrl, Shift, 숫자 키를 천천히 누릅니다. 끄면 기존 속도로 전송합니다.","hidSlow",true,null),8);
+        add(notify,toggleRow("F8 / F9 단일 키 모드","켜기 F8 · 끄기 F9. 아이폰에서 두 명령을 다시 등록해야 합니다.","hidSingle",false,null),8);
         divider(notify,8);
         Smart.choice(this,notify,"반복 사용 시 전송 횟수","repeat",2,new int[]{2,3},"회");
         add(notify,toggleRow("단축키 반복 전송","아래 설정에서 반복 횟수를 선택하세요.","doubleSend",false,null),12);
@@ -1205,7 +1206,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         tile.addView(icon,new LinearLayout.LayoutParams(dp(30),dp(30)));
         String title=on?"켜기":"끄기";
-        String keys="Ctrl + Shift + "+(on?"1":"2");
+        String keys=updates.prefs.getBoolean("hidSingle",false)?(on?"F8":"F9"):"Ctrl + Shift + "+(on?"1":"2");
         text(tile,title,19,fg,true,6).setGravity(Gravity.CENTER);
         text(tile,keys,13,fg,false,3).setGravity(Gravity.CENTER);
         tile.setContentDescription(Lang.t(this,"핫스팟")+" "+Lang.t(this,title)+", "+keys);
@@ -1532,12 +1533,13 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         HotspotService.sendingGesture=true;
         final boolean twice=updates.prefs.getBoolean("doubleSend",false);
         final boolean slow=updates.prefs.getBoolean("hidSlow",true);
+        final boolean single=updates.prefs.getBoolean("hidSingle",false);
         note(key==30?"켜기 전송 중":"끄기 전송 중");
         keys.execute(()->{
             boolean ok=false;
             try{
-                ok=HotspotService.gesture(h,d,key,slow);
-                for(int j=1;ok&&twice&&j<updates.prefs.getInt("repeat",2);j++){SystemClock.sleep(800);ok=HotspotService.gesture(h,d,key,slow);}
+                ok=HotspotService.gesture(h,d,key,slow,single);
+                for(int j=1;ok&&twice&&j<updates.prefs.getInt("repeat",2);j++){SystemClock.sleep(800);ok=HotspotService.gesture(h,d,key,slow,single);}
             }catch(RuntimeException e){ok=false;}
             finally{
                 try{ok&=h.sendReport(d,1,new byte[8]);}catch(RuntimeException e){ok=false;}

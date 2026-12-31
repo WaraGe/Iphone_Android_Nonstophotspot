@@ -1,0 +1,35 @@
+name: PadLink · build311
+on:
+  push:
+    branches: [check/hid311]
+    paths: ['.github/workflows/hid311.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: build311
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          bash test.sh
+          bash build.sh
+          cp unsigned.apk build311.apk
+          sha256sum build311.apk
+      - name: Save results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > build311.txt
+          for f in build311.apk build311.txt; do
+            test -f "$f" || continue
+            base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
+          done

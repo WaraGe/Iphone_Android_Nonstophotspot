@@ -114,6 +114,8 @@ final class Lang {
   words.put("예약·연동",new String[]{"Schedules & apps","计划与联动","予約・連携","План и связь"});
   words.put("반복 사용 시 전송 횟수",new String[]{"Repeat count","发送次数","送信回数","Число отправок"});
   words.put("회",new String[]{" times","次","回"," раз"});
+  words.put("F8 / F9 단일 키 모드",new String[]{"F8 / F9 single keys","F8 / F9 单键模式","F8 / F9 単独キー","Одиночные клавиши F8 / F9"});
+  words.put("켜기 F8 · 끄기 F9. 아이폰에서 두 명령을 다시 등록해야 합니다.",new String[]{"F8 on, F9 off. Reassign both commands on iPhone.","F8 开，F9 关。请在 iPhone 上重新绑定两个命令。","F8 でオン、F9 でオフ。iPhone で両方のコマンドを再登録してください。","F8 вкл., F9 выкл. Переназначьте обе команды на iPhone."});
   words.put("아이폰 단축키 호환 모드",new String[]{"iPhone shortcut compatibility","iPhone 快捷键兼容模式","iPhone キー互換モード","Совместимость с iPhone"});
   words.put("연결 상태를 확인하고 Ctrl, Shift, 숫자 키를 천천히 누릅니다. 끄면 기존 속도로 전송합니다.",new String[]{"Checks the connection and presses Ctrl, Shift and the number in sequence. Turn off for original timing.","检查连接并依次按下 Ctrl、Shift 和数字。关闭可恢复原速。","接続を確認し、Ctrl、Shift、数字の順にゆっくり押します。オフで元の速度に戻ります。","Проверяет связь и последовательно нажимает Ctrl, Shift и цифру. Отключите для прежней скорости."});
   words.put("켜기 단축키 전송됨 · 실행 미확인",new String[]{"On keys sent · action unconfirmed","已发送开启键 · 未确认执行","オンを送信 · 実行未確認","Включение отправлено · не подтверждено"});
