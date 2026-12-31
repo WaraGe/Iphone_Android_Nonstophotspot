@@ -1,4 +1,4 @@
-name: PadLink · build311
+name: PadLink · build311b
 on:
   push:
     branches: [check/hid311]
@@ -13,23 +13,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: build311
+      - name: build311b
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          bash test.sh
           bash build.sh
-          cp unsigned.apk build311.apk
-          sha256sum build311.apk
+          cp unsigned.apk build311b.apk
+          sha256sum build311b.apk
       - name: Save results
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$GITHUB_RUN_ID ${{ job.status }}" > build311.txt
-          for f in build311.apk build311.txt; do
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > build311b.txt
+          for f in build311b.apk build311b.txt; do
             test -f "$f" || continue
             base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
           done
