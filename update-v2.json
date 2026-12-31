@@ -1,1 +1,1 @@
-{"versionCode":51,"version":"3.1.0","package":"com.ukbuild.padlink","sha256":"1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249","notesKo":"흑백 테마, 드래그 하단바, 설정 백업 확대 및 아이폰 응답 검증 강화","notes":"Monochrome themes, draggable navigation, expanded backups and stricter iPhone reply checks"}
+{"versionCode":52,"version":"3.1.1","package":"com.ukbuild.padlink","sha256":"2fdc8000ab5977a14d6d1eb079e2285f4b2a7e175cec08ccf8dcde65d75cae35","notesKo":"아이폰 단축키 호환 모드 및 선택형 F8/F9 단일 키 지원","notes":"iPhone compatibility mode and optional F8/F9 shortcuts"}
