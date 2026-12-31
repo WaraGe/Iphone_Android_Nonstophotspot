@@ -923,6 +923,8 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         text(notify,"알림 · 단축키",18,INK,true,0);
         add(notify,toggleRow("알림 제어 버튼","알림에 끄기와 다시 켜기 버튼을 표시합니다.","notifControls",true,null),8);
         divider(notify,12);
+        add(notify,toggleRow("아이폰 단축키 호환 모드","연결 상태를 확인하고 Ctrl, Shift, 숫자 키를 천천히 누릅니다. 끄면 기존 속도로 전송합니다.","hidSlow",true,null),8);
+        divider(notify,8);
         Smart.choice(this,notify,"반복 사용 시 전송 횟수","repeat",2,new int[]{2,3},"회");
         add(notify,toggleRow("단축키 반복 전송","아래 설정에서 반복 횟수를 선택하세요.","doubleSend",false,null),12);
         LinearLayout auto=card();
@@ -1529,11 +1531,13 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         setWatch(false);sending=true;
         HotspotService.sendingGesture=true;
         final boolean twice=updates.prefs.getBoolean("doubleSend",false);
+        final boolean slow=updates.prefs.getBoolean("hidSlow",true);
+        note(key==30?"켜기 전송 중":"끄기 전송 중");
         keys.execute(()->{
             boolean ok=false;
             try{
-                ok=HotspotService.gesture(h,d,key);
-                for(int j=1;ok&&twice&&j<updates.prefs.getInt("repeat",2);j++){SystemClock.sleep(800);ok=HotspotService.gesture(h,d,key);}
+                ok=HotspotService.gesture(h,d,key,slow);
+                for(int j=1;ok&&twice&&j<updates.prefs.getInt("repeat",2);j++){SystemClock.sleep(800);ok=HotspotService.gesture(h,d,key,slow);}
             }catch(RuntimeException e){ok=false;}
             finally{
                 try{ok&=h.sendReport(d,1,new byte[8]);}catch(RuntimeException e){ok=false;}
@@ -1541,7 +1545,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
                 final boolean sent=ok;sending=false;
                 runOnUiThread(()->{
                     if(h!=hid||!d.equals(target))return;
-                    note(sent?(key==30?"켜기 단축키 전송됨":"끄기 단축키 전송됨"):"전송 실패 · 다시 연결하세요.");
+                    note(sent?(key==30?"켜기 단축키 전송됨 · 실행 미확인":"끄기 단축키 전송됨 · 실행 미확인"):"전송 실패 · 다시 연결하세요.");
                     if(sent)HotspotService.sent(this,key);else HotspotService.result(this,"단축키 전송 실패");
                     setWatch(sent&&key==30);
                     if(watching&&autoClose()&&!wifiAccess())toast("자동 종료를 위해 위치 권한과 위치 기능을 확인하세요.");

@@ -226,17 +226,11 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
     void lost(){
         if(waiting)releaseHid();else finish("키보드 연결 끊김",true);
     }
-    static boolean gesture(BluetoothHidDevice device,BluetoothDevice host,int command){
-        try{
-            byte[] mod={3,0,0,0,0,0,0,0};
-            if(!device.sendReport(host,1,mod))return false;
-            SystemClock.sleep(40);
-            if(!device.sendReport(host,1,new byte[]{3,0,(byte)command,0,0,0,0,0}))return false;
-            SystemClock.sleep(85);
-            if(!device.sendReport(host,1,mod))return false;
-            SystemClock.sleep(35);
-            return device.sendReport(host,1,new byte[8]);
-        }catch(RuntimeException e){return false;}
+    static boolean gesture(BluetoothHidDevice device,BluetoothDevice host,int command,boolean slow){
+        return ShortcutKeys.send(command,slow,report->{
+            if(slow && device.getConnectionState(host)!=BluetoothProfile.STATE_CONNECTED)return false;
+            return device.sendReport(host,1,report);
+        },ms->SystemClock.sleep(ms));
     }
     void transmit(){
         if(ended||transmitting||waiting)return;
@@ -245,14 +239,15 @@ public final class HotspotService extends Service implements BluetoothProfile.Se
         final BluetoothDevice host=phone;
         final int command=key;
         final boolean twice=doubleSend();
+        final boolean slow=prefs(this).getBoolean("hidSlow",true);
         status(command==30?"켜기 전송 중":"끄기 전송 중");
         sendingGesture=true;
         new Thread(()->{
             boolean ok=false;
             try{
                 SystemClock.sleep(180);
-                ok=gesture(device,host,command);
-                for(int j=1;ok&&twice&&j<prefs(this).getInt("repeat",2);j++){SystemClock.sleep(800);ok=gesture(device,host,command);}
+                ok=gesture(device,host,command,slow);
+                for(int j=1;ok&&twice&&j<prefs(this).getInt("repeat",2);j++){SystemClock.sleep(800);ok=gesture(device,host,command,slow);}
             }catch(RuntimeException ignored){ok=false;}
             finally{
                 try{ok&=device.sendReport(host,1,new byte[8]);}catch(RuntimeException e){ok=false;}

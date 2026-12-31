@@ -1,0 +1,36 @@
+name: PadLink · buildkeys
+on:
+  push:
+    branches: [check/hid311]
+    paths: ['.github/workflows/hid311.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: buildkeys
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          bash test.sh
+          sed -i "s/versionName=\"3.1.0\"/versionName=\"3.1.0-hid1\"/" AndroidManifest.xml
+          bash build.sh
+          cp unsigned.apk buildkeys.apk
+          sha256sum buildkeys.apk
+      - name: Save results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_RUN_ID ${{ job.status }}" > buildkeys.txt
+          for f in buildkeys.apk buildkeys.txt; do
+            test -f "$f" || continue
+            base64 -w0 "$f" | jq -Rs --arg b "$GITHUB_REF_NAME" '{branch:$b,message:"Save verification results",content:.}' | gh api "repos/$GITHUB_REPOSITORY/contents/$(basename "$f")" -X PUT --input - --jq .content.sha
+          done
