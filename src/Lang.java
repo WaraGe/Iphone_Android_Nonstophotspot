@@ -51,6 +51,7 @@ final class Lang {
   words.put("아이폰 응답 설정 안내",new String[]{"iPhone reply guide","iPhone 回应指南","iPhone応答ガイド","Ответы iPhone"});
   words.put("베타 업데이트 포함",new String[]{"Include beta updates","包含测试版","ベータ版も確認","Включить бета-версии"});
   words.put("다시 알림",new String[]{"Remind later","稍后提醒","再通知","Повторное напоминание"});
+  words.put("흑백 테마, 드래그 하단바, 설정 백업 확대 및 아이폰 응답 검증 강화",new String[]{"Monochrome themes, draggable navigation, expanded backups and stricter iPhone reply checks","黑白主题、可拖动导航、扩展备份和更严格的 iPhone 回复验证","白黒テーマ、ドラッグ操作、バックアップの拡充、iPhone 応答の検証強化","Монохромные темы, навигация жестами, расширенные резервные копии и проверка ответов iPhone"});
   words.put("아이폰 응답, 자동화 조건, 월간 통계 및 암호화 백업",new String[]{"iPhone replies, automation, monthly usage and encrypted backups","iPhone 回应、自动化、月度统计和加密备份","iPhone応答、自動化、月次統計、暗号化バックアップ","Ответы iPhone, автоматизация, расход за месяц и шифрование"});
   words.put("월간 추정량",new String[]{"Monthly estimate","月度估算","月間推定","За месяц"});
   words.put("연결 성공률",new String[]{"Connection success","连接成功率","接続成功率","Успешные подключения"});
