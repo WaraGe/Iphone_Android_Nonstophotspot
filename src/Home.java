@@ -1307,7 +1307,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         }
     }
     void updatePanel(){
-        LinearLayout c=card();text(c,"PadLink   ·   "+versionName()+"   (50)",13,TEAL,true,0);
+        LinearLayout c=card();text(c,"PadLink   ·   "+versionName()+"   (51)",13,TEAL,true,0);
         versionInfo=text(c,updates.state,18,INK,true,8);
         downloadBar=new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         downloadBar.setMax(100);downloadBar.setVisibility(View.GONE);add(c,downloadBar,8);
@@ -1321,6 +1321,7 @@ public final class Home extends Activity implements BluetoothProfile.ServiceList
         Plus.toggle(this,c,"베타 업데이트 포함","beta");
         Plus.choice(this,c,"다시 알림","laterHours",6,new int[]{1,6,12,24}," h");
         LinearLayout changes=card();text(changes,"변경 내역",18,INK,true,0);
+        text(changes,"3.1.0",15,TEAL,true,10);text(changes,Lang.t(this,"흑백 테마, 드래그 하단바, 설정 백업 확대 및 아이폰 응답 검증 강화"),14,MUTED,false,6);
         text(changes,"3.0.0",15,TEAL,true,10);text(changes,Lang.t(this,"아이폰 응답, 자동화 조건, 월간 통계 및 암호화 백업"),14,MUTED,false,6);
         text(changes,"2.1.0",15,TEAL,true,10);text(changes,Lang.t(this,"자동화 프로필, 사용량 통계와 하단 바 설정을 추가했습니다."),14,MUTED,false,6);
         text(changes,"2.0.1",15,TEAL,true,10);text(changes,"아래로 스크롤하면 하단 바가 숨고 위로 스크롤하면 다시 나타납니다.",14,MUTED,false,6);

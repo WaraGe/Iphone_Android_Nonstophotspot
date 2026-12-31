@@ -6,13 +6,13 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 3.0.0
+# PadLink 3.1.0
 
-[Скачать APK · v3.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk)
+[Скачать APK · v3.1.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk)
 
 </div>
 
-> **Перед удалением 1.x сделайте снимки настроек.** Ключ подписи сменился. Один раз удалите старую версию и установите 3.0.0. Данные приложения будут удалены. Сохраните команды iPhone, заново выдайте разрешения Android и выберите устройство и Wi-Fi.
+> **Перед удалением 1.x сделайте снимки настроек.** Ключ подписи сменился. Один раз удалите старую версию и установите 3.1.0. Данные приложения будут удалены. Сохраните команды iPhone, заново выдайте разрешения Android и выберите устройство и Wi-Fi.
 
 <div align="center">
 
@@ -27,20 +27,33 @@
 
 <a id="changes"></a>
 
-## PadLink 3.0.0 · Обновления приложения
+## PadLink 3.1.0 · Обновления приложения
+
+<div align="left">
+
+Версии 2.x, 3.0.0 и сборки Glass, Mono и Mono 2 обновляются без удаления. Проверьте обновления и подтвердите установку в Android. У 1.x другая подпись, поэтому запишите настройки перед удалением.
+
+- Белый и чёрный фон, переключение вкладок и меню настроек жестом. Цвета виджетов сохранены.
+- На планшетах панель больше не перекрывает системные кнопки. При отключении анимации вкладки переключаются мгновенно. Сохраняется позиция прокрутки настроек.
+- В резервную копию добавлены параметры панели, виджетов и карточек. Новые параметры, отсутствующие в старой копии, сохраняют текущие значения.
+- Усилена проверка [ответов iPhone](docs/phone.md). При смене сети старые данные сбрасываются. Для экспериментальной функции нужны отдельная команда, подключение к точке доступа и открытый PadLink.
+
+</div>
+
+<img src="docs/v310/home.jpg" width="31%" alt="PadLink 3.1 · home"> <img src="docs/v310/settings.jpg" width="31%" alt="PadLink 3.1 · settings"> <img src="docs/v310/automation.jpg" width="31%" alt="PadLink 3.1 · automation">
+
+[PadLink-3.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk) · `com.ukbuild.padlink` · 51 · [JSON](update-v2.json)
+
+SHA-256 `1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249`
+
+<details>
+<summary>Предыдущие версии</summary>
+
+### [PadLink 3.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)
 
 Официальную версию 2.x можно обновить без удаления. Настройте домашнюю и рабочую сети Wi-Fi, Bluetooth автомобиля, дни недели и тихие часы. Проверьте условия автоматизации.
 
 Добавлены переключение iPhone, месячные отчёты CSV, график скорости, две колонки на широком экране, чёрная тема OLED, настройки виджета и шифрование резервных копий. Сохраните пароль. Расход оценивается по трафику устройства в сохранённой сети, без VPN и длительных перерывов. [Ответы iPhone](docs/phone.md) экспериментальны. Нужны отдельная команда, активная точка доступа и открытый PadLink.
-
-<img src="docs/v300/home.jpg" width="27%" alt="PadLink 3.0 · portrait"> <img src="docs/v300/wide.jpg" width="68%" alt="PadLink 3.0 · landscape">
-
-[PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) · `com.ukbuild.padlink` · 50 · [JSON](update-v2.json)
-
-SHA-256 `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
-
-<details>
-<summary>Предыдущие версии</summary>
 
 ## 1.6.0 · Скрытие PadLink из недавних приложений
 
@@ -150,6 +163,6 @@ PadLink подтверждает отправку клавиш, но не вып
 
 [Подробное руководство на английском](README.en.md) · [Релизы](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [Сообщить о проблеме](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
-SHA-256 · `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
+SHA-256 · `1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249`
 
 </div>

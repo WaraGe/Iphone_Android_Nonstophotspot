@@ -6,18 +6,18 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 3.0.0
+# PadLink 3.1.0
 
 **안드로이드 기기에서 아이폰 핫스팟을 켜고 끕니다.**  
 PadLink가 블루투스 키보드로 연결되어 아이폰에 등록한 단축어를 실행합니다.
 
-Android 9+　·　[3.0.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)
+Android 9+　·　[3.1.0 · 정식 출시](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.1.0)
 
-[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk)
+[![APK 다운로드](https://img.shields.io/badge/APK_%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk)
 
 </div>
 
-> **1.x 사용자는 삭제 전에 설정을 캡처하세요.** 서명키가 바뀌어 기존 PadLink를 한 번 삭제하고 3.0.0을 설치해야 합니다. 삭제하면 앱 데이터가 사라집니다. iPhone 단축어는 그대로 두고 Android에서 권한과 기기, Wi-Fi를 다시 설정하세요.
+> **1.x 사용자는 삭제 전에 설정을 캡처하세요.** 서명키가 바뀌어 기존 PadLink를 한 번 삭제하고 3.1.0을 설치해야 합니다. 삭제하면 앱 데이터가 사라집니다. iPhone 단축어는 그대로 두고 Android에서 권한과 기기, Wi-Fi를 다시 설정하세요.
 
 <div align="center">
 
@@ -34,7 +34,36 @@ Lab에서 옮긴다면 **설정 → 동작 · 자동화 → 예약·연동 → �
 
 <a id="changes"></a>
 
-## PadLink 3.0.0 · 앱 업데이트
+## PadLink 3.1.0 · 앱 업데이트
+
+<div align="left">
+
+2.x·3.0.0 정식판과 Glass·Mono·Mono 2 시험판은 **앱을 삭제하지 않고** 업데이트할 수 있습니다. 업데이트 탭에서 **업데이트 확인**을 누르고 Android 설치 화면에서 승인하세요. 1.x는 서명이 달라 삭제 전 설정을 따로 기록해야 합니다.
+
+- 화면 배경을 라이트는 흰색, 다크는 검은색으로 통일했습니다. 하단바와 설정 메뉴를 옆으로 끌어 이동할 수 있습니다. 위젯의 기존 색상은 유지됩니다.
+- 태블릿에서 시스템 버튼과 하단바가 겹치는 문제를 수정했습니다. 애니메이션을 끄면 탭 전환도 즉시 끝나고, 설정 변경 후 스크롤 위치가 유지됩니다.
+- 설정 백업에 하단바·위젯·카드 표시 옵션을 추가했습니다. 이전 백업에서 빠진 새 옵션은 현재 값을 유지합니다.
+- 아이폰 상태 응답의 데이터 검사를 강화하고 연결이 바뀌면 이전 수치를 지웁니다. [아이폰 응답](docs/phone.md)은 별도 단축어와 연결된 핫스팟, 열린 앱 화면이 필요한 실험 기능입니다.
+
+</div>
+
+<img src="docs/v310/ko-home.jpg" width="23%" alt="PadLink 3.1 · ko-home"> <img src="docs/v310/night-home.jpg" width="23%" alt="PadLink 3.1 · night-home"> <img src="docs/v310/ko-settings.jpg" width="23%" alt="PadLink 3.1 · ko-settings"> <img src="docs/v310/dark.jpg" width="23%" alt="PadLink 3.1 · dark">
+
+<details>
+<summary>태블릿 가로 화면 보기</summary>
+
+![PadLink 3.1 가로 화면](docs/v310/night-wide.jpg)
+
+</details>
+
+[PadLink-3.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk) · `com.ukbuild.padlink` · 51 · [JSON](update-v2.json)
+
+SHA-256 `1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249`
+
+<details>
+<summary>이전 버전의 변경 사항</summary>
+
+### [PadLink 3.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)
 
 2.x 정식판은 삭제 없이 업데이트할 수 있습니다. **업데이트 → 업데이트 확인**에서 설치를 승인하세요.
 
@@ -46,15 +75,6 @@ Lab에서 옮긴다면 **설정 → 동작 · 자동화 → 예약·연동 → �
 - [아이폰 상태 응답 설정](docs/phone.md)은 선택 사항입니다. 실험 기능으로, 별도 단축어와 연결된 핫스팟, 열린 PadLink 화면이 필요합니다.
 
 </div>
-
-<img src="docs/v300/ko-home.jpg" width="27%" alt="PadLink 3.0 · portrait"> <img src="docs/v300/wide.jpg" width="68%" alt="PadLink 3.0 · landscape">
-
-[PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) · `com.ukbuild.padlink` · 50 · [JSON](update-v2.json)
-
-SHA-256 `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
-
-<details>
-<summary>이전 버전의 변경 사항</summary>
 
 ## 1.6.0 · 최근 앱에서 숨기기
 
@@ -189,7 +209,7 @@ PadLink는 안드로이드 스마트폰이나 태블릿을 **가상 블루투스
 <div align="left">
 
 1. 두 기기를 블루투스로 페어링합니다. 이미 페어링했다면 기존 연결을 유지하세요.
-2. 안드로이드 기기에 [PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)에서도 받을 수 있습니다.
+2. 안드로이드 기기에 [PadLink-3.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk)를 설치합니다. [릴리즈 페이지](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.1.0)에서도 받을 수 있습니다.
 3. PadLink에서 **아이폰 선택**을 누르고 주변 기기 권한을 허용합니다. 필요하면 아이폰 선택을 다시 누릅니다.
 4. 목록에서 아이폰을 선택하고 **가상 키보드 연결됨**이 표시될 때까지 앱을 열어 둡니다.
 
@@ -299,7 +319,7 @@ bash build.sh
 <div align="left">
 
 - AndroidManifest.xml 버전 이름과 코드를 올리고 앱 화면의 버전 표기를 갱신합니다.
-- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v3.0.0라면 파일명은 PadLink-3.0.0.apk입니다.
+- 기존 인증서로 서명한 파일을 GitHub 릴리즈에 올립니다. 예를 들어 태그가 v3.1.0라면 파일명은 PadLink-3.1.0.apk입니다.
 - 릴리즈 파일을 확인한 다음 main의 update-v2.json을 한 줄 JSON으로 갱신하세요. versionCode는 이전보다 큰 정수, version은 v를 제외한 문자열, sha256은 최종 APK의 소문자 해시입니다.
 
 </div>
@@ -309,8 +329,8 @@ bash build.sh
 | 항목 | 값 |
 | --- | --- |
 | 패키지 | `com.ukbuild.padlink` |
-| APK | [PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) |
-| SHA-256 | `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55` |
+| APK | [PadLink-3.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk) |
+| SHA-256 | `1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249` |
 
 ### 참고 문서
 

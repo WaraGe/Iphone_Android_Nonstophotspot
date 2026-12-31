@@ -6,17 +6,17 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 3.0.0
+# PadLink 3.1.0
 
 **Control your iPhone hotspot from your Android phone or tablet.**
 
-Android 9+　·　[3.0.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)
+Android 9+　·　[3.1.0 · Stable release](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.1.0)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-1766CA?style=for-the-badge&logo=android&logoColor=white)](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk)
 
 </div>
 
-> **Before removing 1.x, take screenshots of your settings.** The signing key changed. Uninstall PadLink once, then install 3.0.0. Uninstalling clears app data. Keep your iPhone shortcuts and set up Android permissions, device and Wi-Fi again.
+> **Before removing 1.x, take screenshots of your settings.** The signing key changed. Uninstall PadLink once, then install 3.1.0. Uninstalling clears app data. Keep your iPhone shortcuts and set up Android permissions, device and Wi-Fi again.
 
 <div align="center">
 
@@ -33,20 +33,33 @@ From Lab, export settings as JSON in Settings → Behavior · Automation → Sch
 
 <a id="changes"></a>
 
-## PadLink 3.0.0 · App updates
+## PadLink 3.1.0 · App updates
+
+<div align="left">
+
+Update in place from official 2.x, 3.0.0 or the Glass, Mono and Mono 2 previews. Check for updates and confirm installation in Android. Users of 1.x must record their settings before uninstalling because the signing key changed.
+
+- Swipe across the bottom bar and settings menus. Light and dark backgrounds are white and black. Widgets retain their colors.
+- Tablet navigation clears the system buttons. Disabling motion now covers tab changes. Settings retain the scroll position.
+- Backups include more bar, widget and card options. Older backups leave missing new preferences unchanged.
+- [iPhone replies](docs/phone.md) have stricter checks and clear on network changes. This experiment requires a separate shortcut, a connected hotspot and PadLink in the foreground.
+
+</div>
+
+<img src="docs/v310/home.jpg" width="31%" alt="PadLink 3.1 · home"> <img src="docs/v310/settings.jpg" width="31%" alt="PadLink 3.1 · settings"> <img src="docs/v310/automation.jpg" width="31%" alt="PadLink 3.1 · automation">
+
+[PadLink-3.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk) · `com.ukbuild.padlink` · 51 · [JSON](update-v2.json)
+
+SHA-256 `1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249`
+
+<details>
+<summary>Previous releases</summary>
+
+### [PadLink 3.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)
 
 Update directly from official 2.x builds. Under **Settings → Behavior · Automation → Smart**, assign home and work Wi-Fi or a car Bluetooth device, set days and quiet hours and test conditions. Manual-off holds survive pauses.
 
 Switch iPhones, export monthly CSV reports and see speed history. Usage estimates cover observed device traffic on the saved Wi-Fi, excluding VPN and long gaps. Wide layouts, OLED black, widget controls and encrypted backups are available. Keep your backup password safe. [Optional iPhone replies](docs/phone.md) require a separate shortcut, a connected hotspot and PadLink in the foreground. This feature is experimental.
-
-<img src="docs/v300/home.jpg" width="27%" alt="PadLink 3.0 · portrait"> <img src="docs/v300/wide.jpg" width="68%" alt="PadLink 3.0 · landscape">
-
-[PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) · `com.ukbuild.padlink` · 50 · [JSON](update-v2.json)
-
-SHA-256 `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
-
-<details>
-<summary>Previous releases</summary>
 
 ## 1.6.0 · Hide PadLink from recent apps
 
@@ -207,7 +220,7 @@ Open both links on your iPhone or scan the QR codes under **Guide** with the iPh
 <div align="left">
 
 1. Pair the devices over Bluetooth. If they are already paired, keep that pairing.
-2. Install [PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0).
+2. Install [PadLink-3.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk) on your Android device. The APK is also on the [release page](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.1.0).
 3. In PadLink, tap **Select iPhone** and grant the Nearby devices permission. Tap again if needed.
 4. Choose your iPhone and keep PadLink open until **Keyboard connected** appears.
 
@@ -307,7 +320,7 @@ An APK signed with a different key cannot replace the official build in place. T
 <div align="left">
 
 - Increment the version name and code in AndroidManifest.xml and update the version shown in the app.
-- Sign the APK with the existing key. Publish PadLink-3.0.0.apk under v3.0.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
+- Sign the APK with the existing key. Publish PadLink-3.1.0.apk under v3.1.0, with [release notes](.github/RELEASE_TEMPLATE.md) in Korean, English, Simplified Chinese, Japanese and Russian.
 - Verify the published file before updating update-v2.json on main. Use a one-line JSON object with an increasing integer versionCode, a version string without v and the lowercase sha256 of the final APK.
 
 </div>
@@ -317,8 +330,8 @@ An APK signed with a different key cannot replace the official build in place. T
 | Field | Value |
 | --- | --- |
 | Package | `com.ukbuild.padlink` |
-| APK | [PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) |
-| SHA-256 | `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55` |
+| APK | [PadLink-3.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk) |
+| SHA-256 | `1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249` |
 
 ### References
 

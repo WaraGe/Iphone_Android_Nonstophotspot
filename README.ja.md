@@ -6,13 +6,13 @@
 
 <img src="res/mipmap-xxxhdpi/aurora.webp" width="92" alt="PadLink">
 
-# PadLink 3.0.0
+# PadLink 3.1.0
 
-[APK をダウンロード · v3.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk)
+[APK をダウンロード · v3.1.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk)
 
 </div>
 
-> **1.x を削除する前に設定画面を保存してください。** 署名鍵が変わったため、旧版を一度削除して 3.0.0 をインストールします。削除するとアプリデータが消えます。iPhone のショートカットはそのまま使えます。Android の権限、端末、Wi-Fi を再設定してください。
+> **1.x を削除する前に設定画面を保存してください。** 署名鍵が変わったため、旧版を一度削除して 3.1.0 をインストールします。削除するとアプリデータが消えます。iPhone のショートカットはそのまま使えます。Android の権限、端末、Wi-Fi を再設定してください。
 
 <div align="center">
 
@@ -27,20 +27,33 @@ Lab から移行する場合は設定のスケジュール画面で JSON をエ�
 
 <a id="changes"></a>
 
-## PadLink 3.0.0 · アプリの更新
+## PadLink 3.1.0 · アプリの更新
+
+<div align="left">
+
+2.x・3.0.0 正式版、Glass・Mono・Mono 2 試用版から上書きできます。更新タブで確認し、Android でインストールを承認してください。1.x は署名が異なるため、削除前に設定を控えてください。
+
+- 背景を白と黒に統一し、下部バーや設定メニューをドラッグで切り替えられるようにしました。ウィジェットの配色は維持されます。
+- タブレットのシステムボタンとの重なりを修正しました。アニメーションを無効にするとタブも即時に切り替わります。設定変更後もスクロール位置を保持します。
+- バー、ウィジェット、カードの設定をバックアップに追加しました。古いバックアップにない新項目は現在の値を維持します。
+- [iPhone の応答](docs/phone.md)の検証を強化し、ネットワーク変更時に古い値を消去します。実験機能には専用ショートカット、テザリング接続、前面の PadLink が必要です。
+
+</div>
+
+<img src="docs/v310/home.jpg" width="31%" alt="PadLink 3.1 · home"> <img src="docs/v310/settings.jpg" width="31%" alt="PadLink 3.1 · settings"> <img src="docs/v310/automation.jpg" width="31%" alt="PadLink 3.1 · automation">
+
+[PadLink-3.1.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.1.0/PadLink-3.1.0.apk) · `com.ukbuild.padlink` · 51 · [JSON](update-v2.json)
+
+SHA-256 `1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249`
+
+<details>
+<summary>以前のバージョン</summary>
+
+### [PadLink 3.0.0](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/tag/v3.0.0)
 
 2.x 正式版から上書き更新できます。自宅・勤務先の Wi-Fi や車の Bluetooth、曜日、休止時間を設定し、自動化の条件を確認できます。
 
 iPhone の切り替え、月間 CSV、速度グラフ、横画面の2列表示、OLED 黒、ウィジェット設定、暗号化バックアップを追加しました。パスワードは保管してください。通信量は登録 Wi-Fi で観測した端末全体の推定値で、VPN と長い計測の中断を除きます。[iPhone からの応答](docs/phone.md)は実験機能です。専用ショートカット、接続中のテザリング、前面の PadLink が必要です。
-
-<img src="docs/v300/home.jpg" width="27%" alt="PadLink 3.0 · portrait"> <img src="docs/v300/wide.jpg" width="68%" alt="PadLink 3.0 · landscape">
-
-[PadLink-3.0.0.apk](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases/download/v3.0.0/PadLink-3.0.0.apk) · `com.ukbuild.padlink` · 50 · [JSON](update-v2.json)
-
-SHA-256 `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
-
-<details>
-<summary>以前のバージョン</summary>
 
 ## 1.6.0 · 最近使ったアプリから PadLink を隠す
 
@@ -150,6 +163,6 @@ JDK 17、Android SDK 35、Build Tools 35.0.0 を使用し、`bash build.sh` を�
 
 [詳細な英語ガイド](README.en.md) · [リリース](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/releases) · [問題報告](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/issues)
 
-SHA-256 · `4b07af33cfe045608a17d7a78d466f2beb9b4eb3cd39d1fc4aec9e7f32025a55`
+SHA-256 · `1e47a9c61e374e80eeefcadda74fd83ccf08890e89538b8b891536acffa82249`
 
 </div>
