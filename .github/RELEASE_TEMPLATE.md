@@ -12,28 +12,28 @@
 - [What changed]
 - [Setup steps and limitations]
 
-[Setup guide](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/README.en.md#setup)
+[Setup guide](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/docs/README.en.md#setup)
 
 ## 简体中文
 
 - [主要更新]
 - [设置步骤和注意事项]
 
-[设置指南](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/README.zh-CN.md#setup)
+[设置指南](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/docs/README.zh-CN.md#setup)
 
 ## 日本語
 
 - [主な変更点]
 - [設定と注意事項]
 
-[設定ガイド](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/README.ja.md#setup)
+[設定ガイド](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/docs/README.ja.md#setup)
 
 ## Русский
 
 - [Что изменилось]
 - [Настройка и ограничения]
 
-[Руководство по настройке](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/README.ru.md#setup)
+[Руководство по настройке](https://github.com/WaraGe/Iphone_Android_Nonstophotspot/blob/main/docs/README.ru.md#setup)
 
 ---
 
